@@ -1,0 +1,56 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Policy dan Gate, dipanggil lewat authorize() atau middleware can" },
+		{ when: "Next.js", use: "Cek sesi dan izin di dalam setiap Server Action, Route Handler, dan fungsi akses data" },
+		{ when: "NestJS", use: "Guard dengan decorator role atau izin" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Browser", "Server", "Database"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "DELETE /orders/42. Request ini bisa dikirim langsung lewat curl, tanpa lewat tombol di UI." },
+		{ from: "Server", text: "Siapa pengguna ini? Ambil dari sesi, bukan dari body, query, atau header yang dikirim klien." },
+		{ from: "Server", to: "Database", text: "Ambil order 42 beserta pemiliknya." },
+		{ from: "Server", text: "Cek aturan di policy pusat: apakah pengguna ini boleh menghapus order ini?" },
+		{ from: "Server", to: "Browser", failed: true, text: "Tidak boleh? Tolak dengan 403, atau 404 supaya keberadaan datanya tidak bocor." },
+		{ from: "Server", to: "Database", text: "Boleh: jalankan aksinya." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Cek izin di server untuk setiap request",
+		"Tolak secara default, izinkan yang jelas boleh",
+		"Aturan izin di satu tempat: policy, guard, atau middleware",
+		"Identitas pengguna diambil dari sesi",
+		"Next.js: cek di dalam setiap Server Action dan Route Handler",
+		"Tes dengan akun lain dan tanpa login",
+	]}
+	donts={[
+		"Cuma menyembunyikan tombol atau menu",
+		"Cek izin hanya di frontend atau di proxy",
+		"Percaya user_id, role, atau isAdmin dari request",
+		"Endpoint tanpa cek karena \"tidak ada link-nya\"",
+		"Pesan error yang membocorkan detail data",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa dan perbaiki otorisasi di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Setiap endpoint, Route Handler, dan Server Action memeriksa login dan izin di server, karena semuanya bisa dipanggil langsung tanpa lewat UI.
+- Tolak secara default. Hanya izinkan aksi yang jelas diperbolehkan.
+- Taruh aturan izin di satu tempat (Policy/Gate di Laravel, Guard di NestJS, atau fungsi akses data di Next.js), lalu panggil dari setiap aksi.
+- Identitas dan role pengguna diambil dari sesi di server. Abaikan user_id, role, atau isAdmin yang dikirim dari request.
+- Jika tidak boleh, balas 403 (atau 404 untuk data milik orang lain) tanpa membocorkan detail.
+- Tambahkan tes yang mencoba setiap aksi penting dengan akun tanpa izin dan tanpa login.
+Tunjukkan daftar endpoint yang sebelumnya belum dicek.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP Authorization", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" },
+		{ title: "OWASP Top 10: Broken Access Control", url: "https://owasp.org/Top10/A01_2021-Broken_Access_Control/" },
+		{ title: "Next.js Data Security", url: "https://nextjs.org/docs/app/guides/data-security" },
+	]}
+/>
