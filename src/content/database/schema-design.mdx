@@ -7,14 +7,57 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Kebutuhan", "Tabel", "Constraint"]}
-	steps={[
-		{ from: "Kebutuhan", text: "Tulis kata bendanya: pengguna, toko, produk, pesanan." },
-		{ from: "Kebutuhan", to: "Tabel", text: "Satu kata benda jadi satu tabel, dengan primary key id." },
-		{ from: "Tabel", text: "Hubungkan dengan foreign key: orders.user_id → users.id." },
-		{ from: "Tabel", to: "Constraint", text: "Aturan bisnis dijaga database: NOT NULL, UNIQUE, CHECK (qty >= 0)." },
-		{ from: "Constraint", failed: true, text: "Data rusak (stok minus, email ganda) ditolak database walau kode lupa mengecek." },
+<RelationDiagram
+	modes={[
+		{
+			key: "one-to-many",
+			label: "1 – banyak",
+			note: "Satu pengguna punya banyak pesanan. Foreign key selalu ada di sisi banyak: orders.user_id.",
+			tables: [
+				{ name: "users", columns: [{ name: "id", tag: "PK" }, { name: "email", tag: "UNIQUE" }] },
+				{ name: "orders", columns: [{ name: "id", tag: "PK" }, { name: "user_id", tag: "FK" }, { name: "total", tag: "CHECK ≥ 0" }] },
+			],
+			links: [{ from: "orders.user_id", to: "users.id", fromLabel: "∞", toLabel: "1" }],
+			attempts: [
+				{ label: "Pesanan user 1", sql: "INSERT INTO orders (user_id, total) VALUES (1, 50000);", ok: true, message: "Masuk. users.id = 1 ada, jadi foreign key terpenuhi.", table: "orders", mark: ["orders.user_id", "users.id"] },
+				{ label: "Pesanan user 99", sql: "INSERT INTO orders (user_id, total) VALUES (99, 50000);", ok: false, message: "Ditolak foreign key: tidak ada users.id = 99.", table: "orders", mark: ["orders.user_id"], link: 0 },
+				{ label: "Total minus", sql: "INSERT INTO orders (user_id, total) VALUES (1, -5000);", ok: false, message: "Ditolak CHECK: total tidak boleh kurang dari 0.", table: "orders", mark: ["orders.total"] },
+				{ label: "Email kembar", sql: "INSERT INTO users (email) VALUES ('budi@mail.com'); -- sudah ada", ok: false, message: "Ditolak UNIQUE: email budi@mail.com sudah dipakai.", table: "users", mark: ["users.email"] },
+			],
+		},
+		{
+			key: "one-to-one",
+			label: "1 – 1",
+			note: "Satu pengguna punya tepat satu profil. Kuncinya UNIQUE di profiles.user_id.",
+			tables: [
+				{ name: "users", columns: [{ name: "id", tag: "PK" }, { name: "email", tag: "UNIQUE" }] },
+				{ name: "profiles", columns: [{ name: "id", tag: "PK" }, { name: "user_id", tag: "FK · UNIQUE" }, { name: "bio" }] },
+			],
+			links: [{ from: "profiles.user_id", to: "users.id", fromLabel: "1", toLabel: "1" }],
+			attempts: [
+				{ label: "Profil user 2", sql: "INSERT INTO profiles (user_id, bio) VALUES (2, 'Halo');", ok: true, message: "Masuk. User 2 belum punya profil.", table: "profiles", mark: ["profiles.user_id", "users.id"] },
+				{ label: "Profil kedua user 1", sql: "INSERT INTO profiles (user_id, bio) VALUES (1, 'Lagi');", ok: false, message: "Ditolak UNIQUE: user 1 sudah punya profil. Tanpa UNIQUE ini relasinya diam-diam jadi 1 – banyak.", table: "profiles", mark: ["profiles.user_id"] },
+			],
+		},
+		{
+			key: "many-to-many",
+			label: "banyak – banyak",
+			note: "Produk punya banyak tag dan sebaliknya. Butuh tabel penghubung dengan UNIQUE pada pasangan kolomnya.",
+			tables: [
+				{ name: "products", columns: [{ name: "id", tag: "PK" }, { name: "name" }] },
+				{ name: "product_tag", pivot: true, columns: [{ name: "product_id", tag: "FK" }, { name: "tag_id", tag: "FK" }], footer: "UNIQUE (product_id, tag_id)" },
+				{ name: "tags", columns: [{ name: "id", tag: "PK" }, { name: "name", tag: "UNIQUE" }] },
+			],
+			links: [
+				{ from: "product_tag.product_id", to: "products.id", fromLabel: "∞", toLabel: "1" },
+				{ from: "product_tag.tag_id", to: "tags.id", fromLabel: "∞", toLabel: "1" },
+			],
+			attempts: [
+				{ label: "Tag promo ke produk 1", sql: "INSERT INTO product_tag (product_id, tag_id) VALUES (1, 3);", ok: true, message: "Masuk. Produk 1 dan tag 3 sama-sama ada.", table: "product_tag", mark: ["product_tag.product_id", "product_tag.tag_id"] },
+				{ label: "Tag yang sama lagi", sql: "INSERT INTO product_tag (product_id, tag_id) VALUES (1, 3);", ok: false, message: "Ditolak UNIQUE: pasangan (1, 3) sudah ada, jadi tag tidak dobel.", table: "product_tag", mark: ["product_tag.unique"] },
+				{ label: "Tag 99", sql: "INSERT INTO product_tag (product_id, tag_id) VALUES (1, 99);", ok: false, message: "Ditolak foreign key: tidak ada tags.id = 99.", table: "product_tag", mark: ["product_tag.tag_id"], link: 1 },
+			],
+		},
 	]}
 />
 
