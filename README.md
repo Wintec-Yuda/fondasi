@@ -15,7 +15,7 @@ npm run dev
 2. Daftarkan file itu di `src/content/registry.ts`.
 3. Tandai subtopiknya `ready: true` di `src/content/topics.ts`.
 
-Setiap halaman adalah contekan singkat, bukan materi belajar panjang. Komponen yang bisa dipakai di MDX: `AnimatedFlow` (alur beranimasi), `RelationDiagram` (relasi tabel dan uji constraint), `DomainMap` (peta tabel per domain, monolith ↔ microservice), `DoDont` (wajib dan jangan), `QuickPick` (pakai yang mana), `AiPrompt`, dan `Sources`. Ringkasan satu kalimat di `topics.ts` tampil sebagai intinya di atas halaman.
+Setiap halaman adalah contekan singkat, bukan materi belajar panjang. Komponen yang bisa dipakai di MDX: `AnimatedFlow` (alur beranimasi), `RelationDiagram` (relasi tabel dan uji constraint), `DomainMap` (peta tabel per domain, monolith ↔ microservice), `Deliverable` (contoh dokumen hasil yang bisa disalin), `ScreenStates` (state layar: loading, kosong, error, berhasil), `DoDont` (wajib dan jangan), `QuickPick` (pakai yang mana), `AiPrompt`, dan `Sources`. Ringkasan satu kalimat di `topics.ts` tampil sebagai intinya di atas halaman.
 
 Aturan AI per topik ada di `src/content/ai-rules.ts` dan bisa diunduh di `/ai-rules/<topic>.md`.
 

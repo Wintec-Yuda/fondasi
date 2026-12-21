@@ -1,0 +1,106 @@
+<QuickPick
+	items={[
+		{ when: "Menentukan pengguna", use: "Daftar role dulu: pembeli, penjual (pemilik dan staf toko), admin" },
+		{ when: "Menulis kebutuhan", use: "User story: sebagai [role], saya ingin [aksi], supaya [tujuan]" },
+		{ when: "Kapan sebuah story dianggap selesai", use: "Kriteria terima yang bisa dicek: diberikan [kondisi], ketika [aksi], maka [hasil]" },
+		{ when: "Fitur kebanyakan", use: "MVP: alur utama sampai transaksi pertama berhasil. Sisanya masuk backlog" },
+		{ when: "Mengurutkan prioritas", use: "MoSCoW: must, should, could, won't (belum sekarang)" },
+		{ when: "Siapa boleh apa", use: "Tabel role × aksi. Nanti langsung jadi permission di RBAC" },
+		{ when: "Aturan bisnis", use: "Tulis eksplisit dengan angka: stok tidak boleh minus, pesanan batal otomatis jika 24 jam belum dibayar" },
+		{ when: "Hal yang belum pasti", use: "Catat sebagai pertanyaan terbuka, jangan diputuskan diam-diam saat coding" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Dari ide ke MVP"
+	nodes={["Ide", "Role", "Story", "MVP"]}
+	steps={[
+		{ from: "Ide", text: "Marketplace: banyak toko berjualan, pembeli memesan dan membayar di satu tempat." },
+		{ from: "Ide", to: "Role", text: "Daftar siapa saja yang memakai: pembeli, penjual, admin." },
+		{ from: "Role", to: "Story", text: "Tulis alur utama setiap role sebagai user story, lengkap dengan kriteria terima." },
+		{ from: "Story", text: "Tambahkan aturan bisnis: stok, batas waktu bayar, siapa yang boleh membatalkan." },
+		{ from: "Story", to: "MVP", text: "Pilih yang must: daftar, buka toko, tambah produk, pesan, bayar." },
+		{ from: "MVP", failed: true, text: "Chat, voucher, dan ulasan masuk backlog. Fitur di luar MVP jangan ikut dikerjakan diam-diam." },
+	]}
+/>
+
+<Deliverable
+	file="docs/requirements.md"
+	text={`# Marketplace: kebutuhan
+
+## Role
+- Pembeli: mencari produk, memesan, membayar
+- Penjual: pemilik toko dan staf, mengelola produk dan pesanan
+- Admin: memantau toko dan menangani laporan
+
+## User story (MVP)
+1. Sebagai pembeli, saya ingin mendaftar dengan email, supaya bisa memesan.
+2. Sebagai penjual, saya ingin membuka toko, supaya bisa berjualan.
+3. Sebagai penjual, saya ingin menambah produk dengan harga dan stok.
+4. Sebagai pembeli, saya ingin memesan beberapa produk dari satu toko.
+   - Diberikan stok 2, ketika pembeli memesan 3, maka pesanan ditolak dengan pesan stok kurang.
+5. Sebagai pembeli, saya ingin membayar pesanan, supaya penjual memprosesnya.
+6. Sebagai penjual, saya ingin mengubah status pesanan menjadi dikirim.
+
+## Role × aksi
+| Aksi                | Pembeli | Penjual      | Admin |
+| ------------------- | ------- | ------------ | ----- |
+| Lihat produk        | ya      | ya           | ya    |
+| Tambah produk       | -       | toko sendiri | -     |
+| Buat pesanan        | ya      | -            | -     |
+| Ubah status pesanan | -       | toko sendiri | ya    |
+| Nonaktifkan toko    | -       | -            | ya    |
+
+## Aturan bisnis
+- Stok tidak boleh minus.
+- Pesanan batal otomatis jika 24 jam belum dibayar, dan stoknya kembali.
+- Harga di pesanan tidak berubah walau harga produk diubah.
+
+## Di luar MVP (backlog)
+- Chat penjual dan pembeli, voucher, ulasan, multi-toko dalam satu checkout
+
+## Pertanyaan terbuka
+- Ongkir dihitung otomatis atau diisi penjual?`}
+/>
+
+<DoDont
+	dos={[
+		"Mulai dari role dan alur utamanya",
+		"Setiap story punya kriteria terima yang bisa dicek",
+		"Aturan bisnis ditulis eksplisit dengan angka",
+		"MVP berhenti di transaksi pertama yang berhasil",
+		"Yang di luar MVP dicatat di backlog, bukan dibuang",
+		"Dokumen disimpan di repo dan diberikan ke AI saat coding",
+	]}
+	donts={[
+		"Langsung coding dari ide di kepala",
+		"Story tanpa role, misalnya hanya 'fitur keranjang'",
+		"Kriteria seperti 'harus cepat' atau 'mudah dipakai' tanpa ukuran",
+		"Semua fitur dianggap must",
+		"Keputusan bisnis diambil diam-diam saat menulis kode",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya menyusun kebutuhan untuk aplikasi berikut: [jelaskan ide aplikasi dalam 2-3 kalimat]
+
+Keluarkan dalam satu file markdown docs/requirements.md berisi:
+- Daftar role beserta tujuannya.
+- User story format "Sebagai [role], saya ingin [aksi], supaya [tujuan]", dikelompokkan per role.
+- Kriteria terima untuk setiap story dengan format diberikan, ketika, maka.
+- Tabel role × aksi untuk hak akses.
+- Aturan bisnis yang eksplisit dan bisa diuji.
+- Prioritas MoSCoW, dengan MVP berhenti di alur utama sampai transaksi pertama berhasil.
+- Backlog untuk fitur di luar MVP, dan daftar pertanyaan terbuka yang perlu saya jawab.
+Jangan mengarang aturan bisnis yang tidak saya sebutkan: tulis sebagai pertanyaan terbuka.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Martin Fowler: User Story", url: "https://martinfowler.com/bliki/UserStory.html" },
+		{ title: "Agile Alliance: User Stories", url: "https://www.agilealliance.org/glossary/user-stories/" },
+		{ title: "Agile Alliance: Given When Then", url: "https://www.agilealliance.org/glossary/given-when-then/" },
+		{ title: "Agile Alliance: Minimum Viable Product", url: "https://www.agilealliance.org/glossary/mvp/" },
+		{ title: "MoSCoW method", url: "https://en.wikipedia.org/wiki/MoSCoW_method" },
+	]}
+/>

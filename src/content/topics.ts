@@ -31,12 +31,12 @@ export const topics: Topic[] = [
 		title: "Core",
 		summary: "Merancang app sebelum coding: kebutuhan, data, arsitektur, API, layar, dan rilis. Setiap langkah menghasilkan dokumen yang siap diberikan ke AI.",
 		subtopics: [
-			{ slug: "requirements", title: "Kebutuhan & ruang lingkup", summary: "Siapa penggunanya, alur utamanya, dan apa yang masuk MVP. Hasilnya daftar user story dan tabel role dan aksi.", level: "required" },
+			{ slug: "requirements", title: "Kebutuhan & ruang lingkup", summary: "Siapa penggunanya, alur utamanya, dan apa yang masuk MVP. Hasilnya daftar user story dan tabel role dan aksi.", level: "required", ready: true },
 			{ slug: "erd", title: "ERD", summary: "Dari cerita bisnis ke entitas, tanya relasi dari dua arah, lalu kelompokkan per domain. Monolith memakai FK, microservice merujuk lewat id.", level: "required", ready: true },
-			{ slug: "architecture", title: "Arsitektur", summary: "Monolith atau microservice, modul per domain, dan layer controller, service, repository. Hasilnya diagram modul dan struktur folder.", level: "required" },
-			{ slug: "api-contract", title: "Kontrak API", summary: "Daftar endpoint dengan input, output, dan format error yang disepakati sebelum backend dan frontend dikerjakan.", level: "required" },
-			{ slug: "screen-flow", title: "Alur layar", summary: "Peta halaman, perpindahannya, dan state setiap layar: kosong, loading, error, dan berhasil.", level: "important" },
-			{ slug: "release-plan", title: "Rencana rilis", summary: "Urutan pengerjaan, checklist deploy (env, migrasi), dan cara memantau aplikasi setelah live.", level: "important" },
+			{ slug: "architecture", title: "Arsitektur", summary: "Monolith atau microservice, modul per domain, dan layer controller, service, repository. Hasilnya diagram modul dan struktur folder.", level: "required", ready: true },
+			{ slug: "api-contract", title: "Kontrak API", summary: "Daftar endpoint dengan input, output, dan format error yang disepakati sebelum backend dan frontend dikerjakan.", level: "required", ready: true },
+			{ slug: "screen-flow", title: "Alur layar", summary: "Peta halaman, perpindahannya, dan state setiap layar: kosong, loading, error, dan berhasil.", level: "important", ready: true },
+			{ slug: "release-plan", title: "Rencana rilis", summary: "Urutan pengerjaan, checklist deploy (env, migrasi), dan cara memantau aplikasi setelah live.", level: "important", ready: true },
 		],
 	},
 	{

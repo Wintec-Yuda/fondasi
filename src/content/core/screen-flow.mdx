@@ -1,0 +1,108 @@
+<QuickPick
+	items={[
+		{ when: "Mulai dari mana", use: "Peta halaman dari user story: daftar layar per role, lalu panah perpindahannya" },
+		{ when: "Sketsa layar", use: "Wireframe kotak abu-abu (Excalidraw atau Figma). Warna dan font belakangan" },
+		{ when: "Layar yang menampilkan data", use: "Empat state: loading, kosong, error, berhasil" },
+		{ when: "Form", use: "State: validasi per field, sedang mengirim (tombol dikunci), gagal, berhasil" },
+		{ when: "Filter, halaman, dan tab", use: "Simpan di URL (?q=&page=) supaya bisa di-refresh dan dibagikan" },
+		{ when: "Aksi berbahaya (hapus, batalkan)", use: "Konfirmasi dengan menyebut akibatnya, atau sediakan undo" },
+		{ when: "Ukuran layar", use: "Rancang layar sempit (ponsel) dulu, lalu lebarkan" },
+		{ when: "React atau Vue", use: "Data lewat TanStack Query: isPending, isError, dan data kosong langsung jadi state" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Alur utama pembeli"
+	nodes={["Beranda", "Produk", "Keranjang", "Bayar"]}
+	steps={[
+		{ from: "Beranda", to: "Produk", text: "Pembeli mencari dan membuka detail produk." },
+		{ from: "Produk", to: "Keranjang", text: "Tambah ke keranjang. Isinya dikelompokkan per toko." },
+		{ from: "Keranjang", to: "Bayar", text: "Checkout: alamat, ongkir, lalu metode bayar." },
+		{ from: "Bayar", text: "Halaman status pesanan dengan state menunggu pembayaran." },
+		{ from: "Bayar", failed: true, text: "Pembayaran gagal: tampilkan alasannya dan tombol coba lagi. Keranjang tidak hilang." },
+	]}
+/>
+
+<ScreenStates
+	title="Empat state: daftar produk toko"
+	screen="Produk saya"
+	states={[
+		{ kind: "loading", label: "Loading" },
+		{ kind: "empty", label: "Kosong", title: "Belum ada produk", body: "Tambahkan produk pertama supaya tokomu bisa dilihat pembeli.", action: "Tambah produk" },
+		{ kind: "error", label: "Error", title: "Gagal memuat produk", body: "Koneksi terputus. Data tidak hilang, coba muat ulang.", action: "Coba lagi" },
+		{
+			kind: "success",
+			label: "Berhasil",
+			items: [
+				{ name: "Kopi Arabika 250 g", meta: "Rp85.000 · stok 12" },
+				{ name: "Kopi Robusta 250 g", meta: "Rp60.000 · stok 0" },
+				{ name: "V60 dripper", meta: "Rp120.000 · stok 4" },
+			],
+		},
+	]}
+/>
+
+<Deliverable
+	file="docs/screens.md"
+	text={`# Marketplace: peta layar (MVP)
+
+## Pembeli
+/                       beranda, cari produk
+/products/:id           detail produk -> tambah ke keranjang
+/cart                   keranjang per toko -> checkout
+/checkout               alamat, ongkir, metode bayar -> bayar
+/orders                 riwayat pesanan (filter status di URL)
+/orders/:id             status pesanan, tombol bayar ulang
+
+## Penjual
+/seller/store/new       buka toko
+/seller/products        daftar produk (kosong: ajakan tambah produk)
+/seller/products/new    form produk
+/seller/orders          pesanan masuk -> kirim
+
+## Akun
+/login, /register, /forgot-password
+
+## State wajib setiap layar data
+loading   skeleton, bukan layar putih
+kosong    jelaskan dan beri aksi berikutnya
+error     alasan singkat dan tombol coba lagi
+berhasil  data, dengan pagination jika daftar`}
+/>
+
+<DoDont
+	dos={[
+		"Peta halaman diturunkan dari user story",
+		"Setiap layar data punya empat state",
+		"State kosong mengajak ke aksi berikutnya",
+		"Filter dan halaman disimpan di URL",
+		"Tombol dikunci saat form sedang dikirim",
+		"Rancang layar ponsel dulu",
+	]}
+	donts={[
+		"Mendesain warna dan detail sebelum alurnya jelas",
+		"Layar putih kosong saat data dimuat",
+		"Pesan error teknis seperti 500 Internal Server Error",
+		"Data hilang setelah halaman di-refresh",
+		"Aksi hapus tanpa konfirmasi atau undo",
+	]}
+/>
+
+<AiPrompt
+	text={`Buat peta layar dan alur untuk aplikasi dengan kebutuhan dan kontrak API berikut: [tempel docs/requirements.md dan docs/api.md]
+
+Aturan:
+- Kelompokkan layar per role, sebutkan path URL-nya dan layar tujuan setelah setiap aksi.
+- Untuk setiap layar yang menampilkan data, jelaskan state loading, kosong, error, dan berhasil, termasuk teks dan tombolnya.
+- Untuk setiap form, jelaskan validasi per field, state saat mengirim, dan pesan gagal.
+- Filter, halaman, dan tab disimpan di query string.
+- Aksi berbahaya memakai konfirmasi yang menyebut akibatnya.
+Keluarkan docs/screens.md, lalu wireframe teks sederhana untuk alur utama sampai pesanan dibayar.`}
+/>
+
+<Sources
+	items={[
+		{ title: "NN/g: Visibility of System Status", url: "https://www.nngroup.com/articles/visibility-system-status/" },
+		{ title: "NN/g: Empty States in Complex Applications", url: "https://www.nngroup.com/articles/empty-state-interface-design/" },
+	]}
+/>

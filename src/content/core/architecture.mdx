@@ -1,0 +1,97 @@
+<QuickPick
+	items={[
+		{ when: "Produk baru, tim kecil", use: "Modular monolith: satu app dan satu database, kode dibagi per domain dari ERD" },
+		{ when: "Kapan microservice", use: "Hanya jika ada tim terpisah per domain, skala yang sangat berbeda, atau deploy yang harus independen" },
+		{ when: "Struktur folder", use: "Per domain (modules/orders, modules/catalog), bukan per jenis file (controllers/, models/)" },
+		{ when: "Layer di setiap modul", use: "Controller (HTTP) → service (aturan bisnis) → repository (query)" },
+		{ when: "Modul butuh data modul lain", use: "Panggil service publik modul itu, jangan query tabelnya langsung" },
+		{ when: "Pekerjaan lambat (email, gambar, laporan)", use: "Queue dan worker, request langsung membalas" },
+		{ when: "Laravel", use: "app/Modules/<Domain> berisi Controller, Service, dan Model. Aturan bisnis di Service atau Action, bukan di controller" },
+		{ when: "Next.js", use: "app/ untuk route, src/modules/<domain> untuk service dan query. Server Action dan route handler hanya memanggil service" },
+		{ when: "NestJS", use: "Satu module per domain, yang lain memakai service yang di-export" },
+		{ when: "Go", use: "internal/<domain> berisi handler, service, repository. cmd/api untuk main" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Satu request melewati layer"
+	nodes={["Request", "Controller", "Service", "Repository"]}
+	steps={[
+		{ from: "Request", to: "Controller", text: "POST /orders masuk. Controller hanya memvalidasi input dan mengecek login." },
+		{ from: "Controller", to: "Service", text: "OrderService.checkout menjalankan aturan bisnis: cek stok, hitung total, simpan harga." },
+		{ from: "Service", text: "Butuh data toko? Panggil StoreService, bukan query tabel stores langsung." },
+		{ from: "Service", to: "Repository", text: "Repository menyimpan orders dan order_items dalam satu transaksi." },
+		{ from: "Controller", failed: true, text: "Query dan aturan bisnis ditulis di controller: perubahan kecil merusak banyak tempat dan sulit dites." },
+	]}
+/>
+
+<Deliverable
+	file="docs/architecture.md"
+	text={`# Marketplace: arsitektur
+
+Bentuk: modular monolith, satu database PostgreSQL.
+Modul mengikuti domain di ERD. Antar modul hanya lewat service publik.
+
+src/
+  modules/
+    account/      users, profiles, sesi
+    store/        stores, store_members
+    catalog/      products, categories, tags
+    stock/        stock_movements, reservasi
+    order/        orders, order_items, checkout
+    payment/      payments, webhook gateway
+    shipping/     shipments
+      (setiap modul berisi)
+      controller    terima HTTP, validasi input
+      service       aturan bisnis, satu-satunya pintu modul
+      repository    query ke tabel milik modul ini
+  shared/         auth, error, logger, config
+  jobs/           worker queue: email, batal otomatis
+
+## Aturan antar modul
+- order memanggil catalog.service untuk harga dan stock.service untuk reservasi.
+- Tidak ada modul yang query tabel milik modul lain.
+- Pekerjaan lambat dikirim ke queue: email pesanan, batal otomatis setelah 24 jam.
+
+## Jika nanti dipecah
+- Kandidat pertama: payment dan shipping (integrasi pihak ketiga, beban berbeda).`}
+/>
+
+<DoDont
+	dos={[
+		"Mulai dari modular monolith",
+		"Folder per domain, sama dengan pengelompokan di ERD",
+		"Controller tipis, aturan bisnis di service",
+		"Antar modul lewat service publik",
+		"Pekerjaan lambat lewat queue",
+		"Tulis alasan keputusan arsitektur di docs",
+	]}
+	donts={[
+		"Microservice sejak hari pertama tanpa alasan nyata",
+		"Folder controllers/ dan models/ raksasa berisi semua domain",
+		"Query database di controller atau komponen UI",
+		"Modul membaca tabel modul lain langsung",
+		"Satu file utils berisi semua hal",
+	]}
+/>
+
+<AiPrompt
+	text={`Rancang arsitektur untuk aplikasi dengan kebutuhan dan ERD berikut: [tempel docs/requirements.md dan DBML]
+
+Stack: [Laravel / Next.js / NestJS / Go].
+Aturan:
+- Modular monolith dengan satu database, kecuali saya menyebut alasan untuk microservice.
+- Satu modul per domain di ERD. Setiap modul punya controller (HTTP), service (aturan bisnis), dan repository (query).
+- Modul hanya mengakses tabel miliknya sendiri. Kebutuhan data modul lain lewat service publik modul itu.
+- Pekerjaan lambat (email, laporan, batal otomatis) lewat queue.
+Keluarkan docs/architecture.md berisi struktur folder, tanggung jawab setiap modul, dependensi antar modul, dan alasan setiap keputusan. Tandai modul yang paling masuk akal dipecah lebih dulu jika nanti perlu.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Martin Fowler: MonolithFirst", url: "https://martinfowler.com/bliki/MonolithFirst.html" },
+		{ title: "Martin Fowler: Presentation Domain Data Layering", url: "https://martinfowler.com/bliki/PresentationDomainDataLayering.html" },
+		{ title: "Shopify: Deconstructing the Monolith", url: "https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity" },
+		{ title: "NestJS: Modules", url: "https://docs.nestjs.com/modules" },
+	]}
+/>

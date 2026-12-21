@@ -1,0 +1,119 @@
+<QuickPick
+	items={[
+		{ when: "Format kontrak", use: "OpenAPI (YAML) di repo: sumber dokumentasi, mock, dan tipe untuk frontend" },
+		{ when: "Menurunkan endpoint", use: "Dari user story: satu aksi satu endpoint, resource-nya dari tabel di ERD" },
+		{ when: "Nama endpoint", use: "Kata benda jamak: GET /stores/{id}/products, POST /orders" },
+		{ when: "Aksi yang bukan CRUD", use: "Sub-resource: POST /orders/{id}/cancel, POST /orders/{id}/pay" },
+		{ when: "Respons error", use: "Satu format untuk semua endpoint, dengan kode error yang tetap" },
+		{ when: "Endpoint daftar", use: "Selalu dibatasi, dengan cursor atau page di meta" },
+		{ when: "Frontend mau jalan duluan", use: "Mock server dari OpenAPI (Prism) selagi backend dikerjakan" },
+		{ when: "Tipe di frontend", use: "Generate dari OpenAPI (openapi-typescript), jangan diketik ulang" },
+		{ when: "Laravel", use: "Scramble membuat OpenAPI dari kode, atau tulis YAML dulu lalu dicek di test" },
+		{ when: "Go", use: "Tulis YAML dulu, lalu oapi-codegen membuat tipe dan interface handler" },
+		{ when: "NestJS", use: "@nestjs/swagger dari decorator DTO" },
+		{ when: "Next.js tanpa klien lain", use: "Server Action atau tRPC boleh tanpa OpenAPI, tapi tetap tulis daftar aksi dan error-nya" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Kontrak dulu, kerja paralel"
+	nodes={["Story", "Kontrak", "Frontend", "Backend"]}
+	steps={[
+		{ from: "Story", text: "Pembeli memesan beberapa produk dari satu toko." },
+		{ from: "Story", to: "Kontrak", text: "POST /orders: body items[], respons 201 berisi order, error 422 jika stok kurang." },
+		{ from: "Kontrak", to: "Frontend", text: "Frontend membuat layar checkout memakai mock dari kontrak dan tipe hasil generate." },
+		{ from: "Kontrak", to: "Backend", text: "Backend mengimplementasi endpoint dan diuji terhadap kontrak yang sama." },
+		{ from: "Backend", failed: true, text: "Respons beda dari kontrak (field berganti nama): test kontrak gagal sebelum sampai produksi." },
+	]}
+/>
+
+<Deliverable
+	title="Contoh hasil: daftar endpoint"
+	file="docs/api.md"
+	text={`# Marketplace: kontrak API (MVP)
+
+Auth: cookie sesi. Error: { "error": { "code": "...", "message": "...", "fields": {} } }
+
+| Method | Path                         | Role     | Keterangan                        |
+| ------ | ---------------------------- | -------- | --------------------------------- |
+| POST   | /auth/register               | publik   | 201, 422 email sudah dipakai      |
+| POST   | /auth/login                  | publik   | 200, 401 email/password salah     |
+| POST   | /stores                      | user     | buka toko, pembuat jadi owner     |
+| GET    | /stores/{id}/products        | publik   | cursor, filter category, q        |
+| POST   | /stores/{id}/products        | penjual  | 403 jika bukan anggota toko       |
+| PATCH  | /products/{id}               | penjual  | ubah harga, stok lewat /stock     |
+| POST   | /orders                      | pembeli  | 201, 422 stok kurang              |
+| GET    | /orders/{id}                 | pemilik  | 404 jika bukan miliknya           |
+| POST   | /orders/{id}/pay             | pembeli  | 202, hasil lewat webhook          |
+| POST   | /orders/{id}/ship            | penjual  | 409 jika belum dibayar            |
+| POST   | /webhooks/payment            | gateway  | cek tanda tangan, idempotent      |`}
+/>
+
+<Deliverable
+	title="Contoh hasil: potongan OpenAPI"
+	file="openapi.yaml"
+	text={`paths:
+  /orders:
+    post:
+      summary: Buat pesanan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [store_id, items]
+              properties:
+                store_id: { type: string, format: uuid }
+                items:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [product_id, qty]
+                    properties:
+                      product_id: { type: string, format: uuid }
+                      qty: { type: integer, minimum: 1 }
+      responses:
+        "201": { description: Pesanan dibuat }
+        "422": { description: Validasi gagal atau stok kurang }`}
+/>
+
+<DoDont
+	dos={[
+		"Kontrak ditulis dan disepakati sebelum coding",
+		"Setiap endpoint menyebut role, respons sukses, dan error-nya",
+		"Satu format error untuk semua endpoint",
+		"Kontrak di repo dan ikut di-review",
+		"Tipe frontend di-generate dari kontrak",
+		"Test memastikan respons sesuai kontrak",
+	]}
+	donts={[
+		"Frontend menebak bentuk respons dari backend yang belum jadi",
+		"Kata kerja di path, misalnya /getOrders atau /createProduct",
+		"Endpoint daftar tanpa batas",
+		"Mengubah field yang sudah dipakai klien tanpa versi",
+		"Dokumentasi API ditulis terpisah dan tidak pernah diperbarui",
+	]}
+/>
+
+<AiPrompt
+	text={`Buat kontrak API dari kebutuhan, ERD, dan arsitektur berikut: [tempel docs/requirements.md, DBML, dan docs/architecture.md]
+
+Aturan:
+- REST dengan kata benda jamak. Aksi yang bukan CRUD jadi sub-resource, misalnya POST /orders/{id}/cancel.
+- Setiap endpoint menyebut role yang boleh memanggil, body, respons sukses, dan semua kemungkinan error beserta status code-nya.
+- Satu format error: { "error": { "code", "message", "fields" } }.
+- Endpoint daftar memakai cursor pagination dengan batas maksimal.
+- Endpoint yang mengubah uang atau stok mendukung Idempotency-Key.
+Keluarkan docs/api.md berisi tabel endpoint, lalu openapi.yaml (OpenAPI 3.1) untuk semua endpoint MVP.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OpenAPI Specification", url: "https://spec.openapis.org/oas/latest.html" },
+		{ title: "OpenAPI: Getting started", url: "https://learn.openapis.org/" },
+		{ title: "Prism: mock server dari OpenAPI", url: "https://stoplight.io/open-source/prism" },
+		{ title: "openapi-typescript", url: "https://openapi-ts.dev/" },
+	]}
+/>

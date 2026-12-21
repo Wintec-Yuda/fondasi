@@ -1,0 +1,89 @@
+<QuickPick
+	items={[
+		{ when: "Urutan pengerjaan", use: "Per alur utuh (database → API → layar), bukan per lapisan. Alur pertama: penjual daftar, buka toko, tambah produk" },
+		{ when: "Membagi pekerjaan", use: "Milestone per domain yang bisa didemokan: akun dan toko, katalog, pesanan dan bayar, pengiriman" },
+		{ when: "Lingkungan", use: "Local, staging (data palsu, mirip produksi), production" },
+		{ when: "Env dan secret", use: ".env.example di repo, nilai asli di dashboard hosting atau secret manager" },
+		{ when: "Migrasi database", use: "Jalan otomatis saat deploy. Perubahan yang merusak dipecah jadi beberapa rilis" },
+		{ when: "Fitur belum selesai tapi kode sudah di main", use: "Feature flag, bukan branch yang hidup berminggu-minggu" },
+		{ when: "Setelah live", use: "Error tracking (Sentry), uptime check, dan log terstruktur" },
+		{ when: "Rilis bermasalah", use: "Rollback ke deploy sebelumnya. Pastikan caranya diketahui sebelum rilis" },
+		{ when: "Rilis pertama", use: "Soft launch ke sedikit pengguna, lalu dibuka bertahap" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Dari alur pertama sampai live"
+	nodes={["Alur", "Staging", "Produksi", "Pantau"]}
+	steps={[
+		{ from: "Alur", text: "Kerjakan satu alur utuh dulu: penjual daftar, buka toko, tambah produk." },
+		{ from: "Alur", to: "Staging", text: "Push ke main. CI menjalankan test, lalu deploy otomatis ke staging." },
+		{ from: "Staging", to: "Produksi", text: "Checklist rilis lolos: env, migrasi, backup, domain, dan HTTPS." },
+		{ from: "Produksi", to: "Pantau", text: "Sentry dan uptime check memantau error dan downtime." },
+		{ from: "Pantau", failed: true, text: "Error naik setelah rilis: rollback ke deploy sebelumnya, perbaiki, lalu rilis ulang." },
+	]}
+/>
+
+<Deliverable
+	file="docs/release-plan.md"
+	text={`# Marketplace: rencana rilis
+
+## Milestone
+M1 Akun dan toko      register, login, buka toko, undang staf
+M2 Katalog            produk, kategori, stok, pencarian
+M3 Pesanan dan bayar  keranjang, checkout, payment gateway, batal otomatis
+M4 Pengiriman         status kirim, nomor resi
+Setiap milestone selesai = bisa didemokan di staging.
+
+## Checklist sebelum production
+- [ ] Semua env terisi di hosting, sesuai .env.example
+- [ ] Migrasi diuji di staging dengan salinan data
+- [ ] Backup otomatis aktif dan pernah dicoba restore
+- [ ] Domain dan HTTPS aktif
+- [ ] Payment gateway mode live, webhook terdaftar
+- [ ] Sentry dan uptime check aktif, notifikasi ke email atau chat
+- [ ] Cara rollback sudah dicoba
+
+## Setelah rilis
+- Pantau error 24 jam pertama
+- Soft launch ke 10 toko, lalu dibuka bertahap`}
+/>
+
+<DoDont
+	dos={[
+		"Kerjakan per alur utuh yang bisa didemokan",
+		"Staging yang mirip production",
+		"Checklist rilis tertulis dan diikuti",
+		"Error tracking aktif sejak rilis pertama",
+		"Tahu cara rollback sebelum rilis",
+		"Rilis kecil dan sering",
+	]}
+	donts={[
+		"Mengerjakan semua tabel dulu, semua API, baru semua layar",
+		"Secret ditulis di kode atau di-commit",
+		"Migrasi dijalankan manual di production",
+		"Rilis besar sekaligus di hari Jumat sore",
+		"Tahu ada error dari laporan pengguna, bukan dari monitoring",
+	]}
+/>
+
+<AiPrompt
+	text={`Buat rencana rilis untuk aplikasi dengan dokumen berikut: [tempel docs/requirements.md, docs/architecture.md, dan docs/api.md]
+
+Hosting: [Vercel / VPS dengan Docker / lainnya]. Database: [PostgreSQL di ...].
+Aturan:
+- Bagi pekerjaan jadi milestone per alur utuh (database, API, layar) yang bisa didemokan, urut dari alur paling inti.
+- Setiap milestone berisi daftar tugas kecil yang masing-masing bisa selesai dalam sehari.
+- Lingkungan local, staging, production, dengan daftar env yang dibutuhkan (tanpa nilai rahasia).
+- Checklist sebelum production: env, migrasi, backup, domain dan HTTPS, monitoring, dan cara rollback.
+- Fitur yang belum selesai disembunyikan dengan feature flag.
+Keluarkan docs/release-plan.md.`}
+/>
+
+<Sources
+	items={[
+		{ title: "The Twelve-Factor App: Config", url: "https://12factor.net/config" },
+		{ title: "Martin Fowler: Feature Toggles", url: "https://martinfowler.com/articles/feature-toggles.html" },
+		{ title: "Sentry Docs", url: "https://docs.sentry.io/" },
+	]}
+/>
