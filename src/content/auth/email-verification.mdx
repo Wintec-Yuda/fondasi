@@ -1,0 +1,49 @@
+<AnimatedFlow
+	nodes={["Browser", "Server", "Email"]}
+	steps={[
+		{ from: "Server", to: "Email", text: "Setelah register: buat token acak, simpan hash-nya dengan batas waktu, kirim link lewat queue." },
+		{ from: "Email", to: "Browser", text: "Pengguna membuka link verifikasi di HTTPS." },
+		{ from: "Browser", to: "Server", text: "Token dikirim ke server." },
+		{ from: "Server", to: "Browser", failed: true, text: "Token salah atau kedaluwarsa? Tolak, lalu tawarkan kirim ulang link." },
+		{ from: "Server", text: "Token cocok: tandai email terverifikasi dan hapus token." },
+		{ from: "Server", to: "Browser", text: "Fitur yang tadinya dikunci sekarang terbuka." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Token acak, disimpan sebagai hash, sekali pakai, dan ada batas waktu",
+		"Atau pakai signed URL bawaan framework",
+		"Kirim email lewat queue",
+		"Tombol kirim ulang dengan rate limit",
+		"Kunci fitur penting sampai email terverifikasi",
+		"Ganti email: minta password, konfirmasi ke alamat lama dan baru",
+		"URL link dari domain yang ditulis tetap, bukan dari header Host",
+	]}
+	donts={[
+		"Token berupa ID pengguna atau email yang di-encode",
+		"Link verifikasi berlaku selamanya",
+		"Menganggap email valid hanya karena formatnya benar",
+		"Langsung mengganti email tanpa konfirmasi",
+		"Pesan kirim ulang \"email tidak ditemukan\"",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan fitur verifikasi email untuk aplikasi web [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Setelah register, akun berstatus belum terverifikasi.
+- Link verifikasi berisi token acak kriptografis yang disimpan sebagai hash, sekali pakai, dan berlaku singkat. Signed URL bawaan framework juga boleh.
+- URL link memakai domain dari konfigurasi, bukan dari header Host.
+- Email dikirim lewat queue, bukan di dalam request.
+- Sediakan tombol kirim ulang dengan rate limit. Balasannya selalu sama, tanpa memberi tahu apakah email terdaftar.
+- Fitur penting (misalnya transaksi atau mengundang orang) dikunci sampai email terverifikasi.
+- Untuk ganti email: minta password saat ini, simpan alamat baru sebagai perubahan tertunda, kirim konfirmasi ke alamat lama dan alamat baru, dan baru ganti setelah dikonfirmasi.
+Jelaskan di mana setiap aturan diterapkan dalam kode.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP Authentication (ganti email)", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" },
+		{ title: "OWASP Forgot Password (aturan token)", url: "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html" },
+	]}
+/>
