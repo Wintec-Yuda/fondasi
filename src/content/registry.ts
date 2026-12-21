@@ -2,6 +2,7 @@ import type { MDXContent } from "mdx/types";
 import authEmailVerification from "./auth/email-verification.mdx";
 import authLogin from "./auth/login.mdx";
 import authLogout from "./auth/logout.mdx";
+import authOauth from "./auth/oauth.mdx";
 import authPasswordReset from "./auth/password-reset.mdx";
 import authRegister from "./auth/register.mdx";
 import authSessionVsJwt from "./auth/session-vs-jwt.mdx";
@@ -16,4 +17,5 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"auth/password-reset": authPasswordReset,
 	"auth/register": authRegister,
 	"auth/email-verification": authEmailVerification,
+	"auth/oauth": authOauth,
 };
