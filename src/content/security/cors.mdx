@@ -1,0 +1,41 @@
+<AnimatedFlow
+	nodes={["Browser", "API"]}
+	steps={[
+		{ from: "Browser", to: "API", text: "Halaman di app.contoh.id memanggil api.contoh.id dengan fetch." },
+		{ from: "Browser", to: "API", text: "Untuk request yang tidak sederhana, browser mengirim preflight OPTIONS lebih dulu." },
+		{ from: "API", to: "Browser", text: "API membalas Access-Control-Allow-Origin: https://app.contoh.id" },
+		{ from: "API", to: "Browser", failed: true, text: "Origin tidak ada di daftar? Browser melarang JavaScript membaca responsnya." },
+		{ from: "API", text: "Ingat: CORS hanya aturan di browser. curl dan server lain tetap bisa memanggil API ini." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Daftar origin yang diizinkan ditulis persis",
+		"Credentials hanya untuk origin tepercaya",
+		"Sertakan header Vary: Origin",
+		"Tetap pakai autentikasi dan otorisasi di API",
+	]}
+	donts={[
+		"Allow-Origin: * bersama credentials",
+		"Memantulkan header Origin apa adanya",
+		"Menganggap CORS sebagai pengaman API",
+		"Pola origin longgar, misalnya yang juga cocok dengan contoh.id.penyerang.com",
+		"Mengizinkan origin null",
+	]}
+/>
+
+<AiPrompt
+	text={`Atur CORS untuk API [Laravel / Express / NestJS / Next.js Route Handler] saya dengan aturan berikut:
+- Hanya izinkan origin yang ditulis persis dari konfigurasi, misalnya https://app.contoh.id. Jangan memantulkan header Origin apa adanya.
+- Jika memakai cookie, aktifkan credentials hanya untuk origin tersebut, dan jangan pernah memakai * bersama credentials.
+- Sertakan Vary: Origin.
+- Batasi method dan header yang diizinkan seperlunya.
+- Jelaskan bahwa CORS bukan pengganti autentikasi, dan pastikan setiap endpoint tetap mengecek login dan izin.`}
+/>
+
+<Sources
+	items={[
+		{ title: "MDN CORS", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" },
+	]}
+/>

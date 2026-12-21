@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "@csrf di setiap form, middleware bawaan tetap aktif" },
+		{ when: "Next.js Server Actions", use: "Pengecekan Origin bawaan ditambah cookie SameSite=Lax" },
+		{ when: "API dengan token di header Authorization", use: "Umumnya tidak rawan CSRF, karena browser tidak mengirim header itu otomatis" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Situs jahat", "Browser korban", "Server"]}
+	steps={[
+		{ from: "Situs jahat", to: "Browser korban", text: "Korban yang sedang login membuka situs jahat berisi form tersembunyi ke /transfer." },
+		{ from: "Browser korban", to: "Server", text: "Form terkirim otomatis, dan browser ikut membawa cookie sesi korban." },
+		{ from: "Server", to: "Browser korban", failed: true, text: "Tanpa perlindungan: server mengira itu permintaan korban dan menjalankannya." },
+		{ from: "Server", text: "Dengan perlindungan: token CSRF tidak ada atau Origin asing, jadi request ditolak." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Token CSRF di setiap form yang mengubah data",
+		"Cookie sesi SameSite=Lax atau Strict",
+		"Cek header Origin untuk request yang mengubah data",
+		"GET hanya untuk membaca, tidak pernah mengubah data",
+		"Pakai perlindungan bawaan framework",
+	]}
+	donts={[
+		"Aksi hapus atau ubah lewat GET",
+		"Mematikan middleware CSRF karena muncul error 419",
+		"Mengira CORS sudah melindungi dari CSRF",
+		"Token CSRF yang sama untuk semua pengguna",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa perlindungan CSRF di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Semua request yang mengubah data (POST, PUT, PATCH, DELETE) dilindungi token CSRF atau pengecekan header Origin.
+- Tidak ada aksi yang mengubah data lewat GET.
+- Cookie sesi memakai SameSite=Lax (atau Strict), HttpOnly, dan Secure.
+- Middleware CSRF bawaan framework tetap aktif. Jika ada pengecualian, jelaskan alasannya.
+- Untuk API yang dipakai aplikasi mobile dengan token di header Authorization, jelaskan apakah perlu CSRF.
+Tunjukkan endpoint yang sebelumnya belum terlindungi.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP CSRF Prevention", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html" },
+		{ title: "MDN Set-Cookie (SameSite)", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie" },
+	]}
+/>

@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "RateLimiter dan middleware throttle, dengan cache Redis" },
+		{ when: "Node.js / serverless", use: "@upstash/ratelimit, atau express-rate-limit dengan store Redis" },
+		{ when: "Di depan aplikasi", use: "Aturan rate limit di CDN atau WAF, misalnya Cloudflare" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Browser", "Server", "Redis"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "Percobaan login ke-6 dalam satu menit." },
+		{ from: "Server", to: "Redis", text: "Naikkan penghitung untuk kunci per IP dan per email." },
+		{ from: "Server", to: "Browser", failed: true, text: "Melewati batas? Balas 429 dengan header Retry-After." },
+		{ from: "Server", text: "Masih di bawah batas: proses seperti biasa." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Login: batasi per IP dan per akun",
+		"Juga untuk register, reset password, OTP, upload, export, dan panggilan AI",
+		"Penghitung di Redis jika server lebih dari satu",
+		"Balas 429 dengan Retry-After",
+		"Batas berbeda per endpoint sesuai mahalnya",
+	]}
+	donts={[
+		"Penghitung di memori pada serverless atau banyak instance",
+		"Mengunci akun permanen setelah beberapa kali gagal",
+		"Percaya X-Forwarded-For tanpa mengatur proxy tepercaya",
+		"Endpoint mahal tanpa batas sama sekali",
+	]}
+/>
+
+<AiPrompt
+	text={`Tambahkan rate limiting ke aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Login dibatasi per IP dan per email. Register, lupa password, verifikasi OTP, upload, export, dan endpoint yang memanggil AI juga dibatasi.
+- Penghitung disimpan di Redis (bukan memori) supaya berlaku di semua instance.
+- Jika melewati batas, balas 429 dengan header Retry-After.
+- Jangan mengunci akun secara permanen. Pakai jeda yang makin lama.
+- Ambil IP asli hanya dari proxy tepercaya, jangan langsung percaya X-Forwarded-For.
+Tunjukkan batas yang dipasang untuk setiap endpoint dan alasannya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP API4: Unrestricted Resource Consumption", url: "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/" },
+		{ title: "MDN 429 Too Many Requests", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429" },
+	]}
+/>

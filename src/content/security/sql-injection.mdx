@@ -1,0 +1,49 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Eloquent atau Query Builder, binding sudah otomatis" },
+		{ when: "Node.js", use: "Prisma atau Drizzle. Untuk SQL mentah, pakai tagged template $queryRaw" },
+		{ when: "SQL mentah", use: "Parameter (? atau $1), nilai dikirim terpisah dari perintah" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Browser", "Server", "Database"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "Kirim pencarian berisi: ' OR 1=1 --" },
+		{ from: "Server", to: "Database", failed: true, text: "Input digabung ke string SQL: perintahnya berubah dan semua data ikut terambil." },
+		{ from: "Server", to: "Database", text: "Pakai parameter: perintah SQL dan nilainya dikirim terpisah." },
+		{ from: "Database", to: "Server", text: "Database memperlakukan input sebagai data biasa, bukan perintah." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Query dengan parameter atau prepared statement",
+		"Pakai ORM atau query builder",
+		"Nama kolom untuk ORDER BY dipilih dari daftar yang diizinkan",
+		"User database dengan hak seminimal mungkin",
+		"Validasi tipe input, misalnya ID harus angka",
+	]}
+	donts={[
+		"`SELECT … WHERE name = '${input}'`",
+		"whereRaw, DB::raw, atau $queryRawUnsafe dengan input pengguna",
+		"Escape manual dengan replace",
+		"Menampilkan pesan error SQL ke pengguna",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa aplikasi [Laravel / Next.js / NestJS] saya dari celah SQL injection dengan aturan berikut:
+- Cari semua query yang menggabungkan input ke string SQL, termasuk whereRaw, DB::raw, orderByRaw, $queryRawUnsafe, dan template string.
+- Ganti dengan query builder, ORM, atau parameter (? / $1).
+- Nama kolom atau arah urutan dari input pengguna dipilih dari daftar yang diizinkan, bukan dimasukkan langsung.
+- Error database tidak ditampilkan ke pengguna, cukup dicatat di log.
+- Sarankan hak minimal untuk user database aplikasi.
+Tunjukkan daftar query yang sebelumnya rawan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP SQL Injection Prevention", url: "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html" },
+	]}
+/>

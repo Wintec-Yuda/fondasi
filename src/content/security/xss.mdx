@@ -1,0 +1,52 @@
+<QuickPick
+	items={[
+		{ when: "Teks biasa dari pengguna", use: "Biarkan framework yang escape: {nilai} di React, {{ nilai }} di Blade dan Vue" },
+		{ when: "Pengguna boleh mengirim HTML (editor teks kaya)", use: "Bersihkan dengan DOMPurify sebelum ditampilkan" },
+		{ when: "Lapisan tambahan", use: "Content-Security-Policy dan cookie HttpOnly" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Penyerang", "Server", "Korban"]}
+	steps={[
+		{ from: "Penyerang", to: "Server", text: "Kirim komentar berisi <script>…</script>." },
+		{ from: "Server", text: "Simpan apa adanya. Yang menentukan aman atau tidak adalah saat ditampilkan." },
+		{ from: "Server", to: "Korban", failed: true, text: "Tampil tanpa escape: script jalan di browser korban dan bisa beraksi atas nama korban." },
+		{ from: "Server", to: "Korban", text: "Tampil dengan escape: muncul sebagai teks biasa, tidak dijalankan." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Biarkan template framework melakukan escape",
+		"HTML dari pengguna dibersihkan dengan DOMPurify",
+		"Link dari pengguna hanya boleh http: atau https:",
+		"Pasang Content-Security-Policy",
+		"Cookie sesi HttpOnly supaya tidak bisa dibaca script",
+	]}
+	donts={[
+		"dangerouslySetInnerHTML, v-html, atau {!! !!} dengan data pengguna",
+		"element.innerHTML = input",
+		"Link javascript: dari input pengguna",
+		"Membuat pembersih HTML sendiri pakai regex",
+		"Token login di localStorage",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa aplikasi [Laravel / Next.js / Vue] saya dari celah XSS dengan aturan berikut:
+- Cari semua dangerouslySetInnerHTML, v-html, {!! !!}, innerHTML, dan document.write yang menerima data dari pengguna atau database. Ganti dengan tampilan teks biasa, atau bersihkan dulu dengan DOMPurify.
+- Link (href, src) dari input pengguna hanya boleh berskema http: atau https:.
+- Data yang dimasukkan ke atribut, JavaScript, atau CSS di-escape sesuai konteksnya.
+- Tambahkan Content-Security-Policy yang tidak mengizinkan inline script.
+- Pastikan cookie sesi HttpOnly dan tidak ada token login di localStorage.
+Tunjukkan daftar tempat yang sebelumnya rawan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP XSS Prevention", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html" },
+		{ title: "DOMPurify", url: "https://github.com/cure53/DOMPurify" },
+		{ title: "MDN Content Security Policy", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP" },
+	]}
+/>

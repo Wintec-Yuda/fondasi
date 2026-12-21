@@ -1,0 +1,44 @@
+<AnimatedFlow
+	nodes={["Browser", "Server"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "Minta halaman." },
+		{ from: "Server", to: "Browser", text: "Kirim halaman beserta header keamanan." },
+		{ from: "Browser", text: "Strict-Transport-Security: kunjungan berikutnya selalu lewat HTTPS." },
+		{ from: "Browser", failed: true, text: "Ada script sisipan dari domain asing? Diblokir oleh Content-Security-Policy." },
+		{ from: "Browser", text: "frame-ancestors 'none': halaman tidak bisa dipasang di iframe situs lain (clickjacking)." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Strict-Transport-Security: max-age=63072000; includeSubDomains",
+		"Content-Security-Policy, mulai dari mode Report-Only",
+		"CSP frame-ancestors 'none' (atau X-Frame-Options: DENY)",
+		"X-Content-Type-Options: nosniff",
+		"Referrer-Policy: strict-origin-when-cross-origin",
+		"Permissions-Policy untuk mematikan fitur yang tidak dipakai",
+	]}
+	donts={[
+		"CSP dengan 'unsafe-inline' atau 'unsafe-eval' untuk script",
+		"X-XSS-Protection, karena sudah usang dan bisa menimbulkan celah",
+		"Mendaftarkan HSTS preload sebelum semua subdomain siap HTTPS",
+		"Header hanya dipasang di sebagian halaman",
+	]}
+/>
+
+<AiPrompt
+	text={`Tambahkan header keamanan ke aplikasi [Laravel / Next.js / Express] saya dengan aturan berikut:
+- Strict-Transport-Security dengan max-age minimal satu tahun dan includeSubDomains.
+- Content-Security-Policy tanpa 'unsafe-inline' dan 'unsafe-eval' untuk script (pakai nonce jika perlu), dengan frame-ancestors 'none'. Mulai dari Content-Security-Policy-Report-Only lalu aktifkan setelah tidak ada pelanggaran.
+- X-Content-Type-Options: nosniff, Referrer-Policy: strict-origin-when-cross-origin, dan Permissions-Policy yang mematikan kamera, mikrofon, dan lokasi jika tidak dipakai.
+- Jangan pakai X-XSS-Protection.
+- Pasang di satu tempat (middleware atau konfigurasi) supaya berlaku di semua halaman.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP HTTP Headers", url: "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html" },
+		{ title: "MDN Content Security Policy", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP" },
+		{ title: "MDN Strict-Transport-Security", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security" },
+	]}
+/>

@@ -1,0 +1,53 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Form Request dengan rules, lalu pakai $request->validated()" },
+		{ when: "TypeScript", use: "Skema Zod atau Valibot, parse di server" },
+		{ when: "NestJS", use: "class-validator dengan ValidationPipe whitelist: true" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Browser", "Server", "Database"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "Kirim form: { qty: \"-5\", role: \"admin\" }" },
+		{ from: "Server", text: "Validasi dengan skema: tipe, panjang, rentang, format, dan field yang diizinkan." },
+		{ from: "Server", to: "Browser", failed: true, text: "Tidak valid? Balas 422 dengan pesan per field." },
+		{ from: "Server", text: "Field yang tidak dikenal, seperti role, dibuang." },
+		{ from: "Server", to: "Database", text: "Simpan data yang sudah bersih dan tipenya benar." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Validasi di server, walau sudah divalidasi di browser",
+		"Daftar yang diizinkan: tipe, rentang, enum, dan panjang maksimal",
+		"Batasi ukuran body request",
+		"Normalkan dulu, misalnya trim dan huruf kecil untuk email",
+		"Validasi juga data dari webhook dan API pihak ketiga",
+	]}
+	donts={[
+		"Validasi hanya di frontend",
+		"Daftar karakter terlarang sebagai satu-satunya pengaman",
+		"Meneruskan seluruh req.body langsung ke ORM",
+		"Menganggap validasi sudah menggantikan query parameter dan escape",
+	]}
+/>
+
+<AiPrompt
+	text={`Tambahkan validasi input di server untuk aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Setiap endpoint, Route Handler, dan Server Action memvalidasi input dengan skema (Form Request, Zod, atau class-validator).
+- Skema menentukan tipe, panjang maksimal, rentang angka, enum, dan format. Field yang tidak ada di skema dibuang.
+- Hanya data hasil validasi yang diteruskan ke database. Jangan meneruskan seluruh body request.
+- Input tidak valid dibalas 422 dengan pesan per field.
+- Batasi ukuran body request.
+- Data dari webhook dan API pihak ketiga juga divalidasi.
+Tunjukkan endpoint yang sebelumnya belum divalidasi.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP Input Validation", url: "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html" },
+		{ title: "OWASP Mass Assignment", url: "https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html" },
+		{ title: "Zod", url: "https://zod.dev/" },
+	]}
+/>
