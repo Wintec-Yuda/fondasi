@@ -1,0 +1,52 @@
+<QuickPick
+	items={[
+		{ when: "Ambil daftar / satu data", use: "GET /products, GET /products/42" },
+		{ when: "Buat / ubah sebagian / ganti / hapus", use: "POST /products, PATCH /products/42, PUT /products/42, DELETE /products/42" },
+		{ when: "Data milik data lain", use: "GET /stores/7/products" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Client", "API", "Database"]}
+	steps={[
+		{ from: "Client", to: "API", text: "POST /products dengan body JSON." },
+		{ from: "API", text: "Cek login, izin, dan validasi body." },
+		{ from: "API", to: "Database", text: "Simpan produk baru." },
+		{ from: "API", to: "Client", text: "201 Created, kirim produk yang baru dibuat." },
+		{ from: "Client", to: "API", failed: true, text: "GET /deleteProduct?id=42: kata kerja di URL dan GET mengubah data. Hindari." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"URL berisi kata benda jamak, method sebagai kata kerja",
+		"GET tidak pernah mengubah data",
+		"JSON dengan penamaan konsisten (camelCase atau snake_case, pilih satu)",
+		"Filter dan urutan lewat query: ?status=active&sort=-created_at",
+		"Kembalikan hanya field yang dibutuhkan",
+	]}
+	donts={[
+		"Kata kerja di URL: /createProduct, /getUsers",
+		"Selalu membalas 200 walau gagal",
+		"Mengirim seluruh isi baris database, termasuk password hash",
+		"Bentuk respons yang berbeda-beda antar endpoint",
+	]}
+/>
+
+<AiPrompt
+	text={`Rancang endpoint REST API untuk resource [nama resource] di [Laravel / Next.js Route Handler / NestJS] dengan aturan berikut:
+- URL berupa kata benda jamak, method HTTP menentukan aksinya (GET, POST, PATCH, PUT, DELETE).
+- GET tidak mengubah data.
+- Status code tepat: 200, 201 untuk data baru, 204 tanpa isi, 400/422 untuk input salah, 401, 403, 404.
+- Respons hanya berisi field yang aman dan dibutuhkan (pakai resource/DTO), dengan penamaan konsisten.
+- Daftar mendukung filter, urutan, dan pagination lewat query string.
+- Setiap endpoint mengecek login, izin, dan validasi input.
+Berikan daftar endpoint beserta contoh request dan respons.`}
+/>
+
+<Sources
+	items={[
+		{ title: "MDN HTTP Methods", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods" },
+		{ title: "OWASP REST Security", url: "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html" },
+	]}
+/>

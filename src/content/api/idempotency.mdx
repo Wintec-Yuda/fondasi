@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Pembayaran, checkout, atau buat pesanan", use: "Header Idempotency-Key dari client, disimpan di server" },
+		{ when: "Data yang tidak boleh ganda secara alami", use: "UNIQUE constraint, misalnya (user_id, external_id)" },
+		{ when: "Form di browser", use: "Matikan tombol saat dikirim, tetap dijaga di server" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Client", "API", "Database"]}
+	steps={[
+		{ from: "Client", to: "API", text: "POST /orders dengan Idempotency-Key: abc123." },
+		{ from: "API", to: "Database", text: "Simpan kunci, buat pesanan, simpan respons untuk kunci itu." },
+		{ from: "Client", failed: true, text: "Koneksi putus sebelum respons sampai. Client mengulang request." },
+		{ from: "Client", to: "API", text: "POST /orders lagi dengan kunci yang sama: abc123." },
+		{ from: "API", to: "Client", text: "Kunci sudah ada: kirim respons yang tersimpan, tanpa membuat pesanan baru." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Kunci dibuat client (UUID) per aksi, bukan per request",
+		"Kunci disimpan dengan UNIQUE dan dikaitkan ke pengguna",
+		"Request kedua dengan isi berbeda tapi kunci sama ditolak",
+		"Kunci kedaluwarsa setelah beberapa waktu, misalnya 24 jam",
+	]}
+	donts={[
+		"Mengandalkan tombol disabled di frontend saja",
+		"Mengecek \"sudah ada\" lalu insert tanpa UNIQUE",
+		"Memakai satu kunci untuk aksi yang berbeda",
+		"Retry otomatis untuk POST tanpa idempotency",
+	]}
+/>
+
+<AiPrompt
+	text={`Tambahkan idempotency ke endpoint [nama endpoint, misalnya POST /orders] di [Laravel / Next.js / NestJS] dengan aturan berikut:
+- Client mengirim header Idempotency-Key (UUID) untuk setiap aksi.
+- Server menyimpan kunci beserta user_id, hash isi request, status, dan respons, dengan UNIQUE pada (user_id, kunci).
+- Request dengan kunci yang sama dan isi sama mendapat respons yang tersimpan. Isi berbeda ditolak dengan 422 atau 409.
+- Request yang masih diproses dengan kunci sama dibalas 409.
+- Kunci dihapus setelah 24 jam.
+- Proses pembuatan data dan penyimpanan kunci berada dalam satu transaksi.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Stripe Idempotent Requests", url: "https://docs.stripe.com/api/idempotent_requests" },
+		{ title: "IETF Idempotency-Key Header", url: "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/" },
+	]}
+/>

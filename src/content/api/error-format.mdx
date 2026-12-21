@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Standar yang sudah ada", use: "RFC 9457 Problem Details: type, title, status, detail" },
+		{ when: "Validasi gagal", use: "Tambahkan errors per field: { email: [\"Format email salah\"] }" },
+		{ when: "Laravel / NestJS", use: "Atur di exception handler atau exception filter global" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Client", "API", "Log"]}
+	steps={[
+		{ from: "Client", to: "API", text: "Request yang memicu error tak terduga." },
+		{ from: "API", to: "Log", text: "Catat detail lengkap (stack trace) dengan ID request." },
+		{ from: "API", to: "Client", text: "Balas 500 dengan pesan umum dan ID request yang sama." },
+		{ from: "API", to: "Client", failed: true, text: "Jangan kirim stack trace, query SQL, atau path file ke client." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Satu bentuk error untuk semua endpoint",
+		"Pesan yang bisa dipahami dan ditindaklanjuti pengguna",
+		"Kode error yang stabil untuk dicek aplikasi, misalnya \"email_taken\"",
+		"ID request di respons dan di log",
+		"Detail hanya di log server",
+	]}
+	donts={[
+		"Stack trace atau pesan SQL di respons production",
+		"APP_DEBUG=true di production",
+		"Bentuk error berbeda-beda per endpoint",
+		"Pesan yang membocorkan data, misalnya \"email ini sudah terdaftar\" saat login",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan format error yang konsisten untuk API [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Semua error memakai bentuk RFC 9457 (type, title, status, detail) ditambah code yang stabil dan requestId.
+- Error validasi menambahkan errors per field.
+- Ditangani di satu tempat (exception handler, middleware, atau exception filter global).
+- Error tak terduga dibalas 500 dengan pesan umum. Stack trace, query, dan path file hanya dicatat di log bersama requestId.
+- Pastikan mode debug mati di production.
+Berikan contoh respons untuk 401, 403, 404, 422, dan 500.`}
+/>
+
+<Sources
+	items={[
+		{ title: "RFC 9457 Problem Details", url: "https://www.rfc-editor.org/rfc/rfc9457" },
+		{ title: "OWASP Error Handling", url: "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html" },
+	]}
+/>

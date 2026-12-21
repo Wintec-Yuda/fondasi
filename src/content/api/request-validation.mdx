@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Form Request, lalu $request->validated()" },
+		{ when: "Next.js / Node", use: "Zod: schema.safeParse(body) di Route Handler atau Server Action" },
+		{ when: "NestJS", use: "DTO dengan class-validator, ValidationPipe({ whitelist: true })" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Client", "API", "Database"]}
+	steps={[
+		{ from: "Client", to: "API", text: "POST /orders { productId: \"abc\", qty: 0 }" },
+		{ from: "API", text: "Parse dengan skema: params, query, dan body." },
+		{ from: "API", to: "Client", failed: true, text: "Tidak valid: 422 dengan pesan per field." },
+		{ from: "API", to: "Database", text: "Valid: teruskan hanya data hasil parse, yang tipenya sudah benar." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Validasi params, query, header penting, dan body",
+		"Satu skema dipakai bersama oleh form dan API jika bisa",
+		"Ubah tipe dengan jelas, misalnya string ke angka",
+		"Batas ukuran body dan panjang array",
+		"Field asing dibuang",
+	]}
+	donts={[
+		"Memakai body mentah setelah validasi",
+		"Validasi hanya dengan if satu per satu yang tersebar",
+		"Percaya tipe dari TypeScript saja, padahal data dari luar bisa apa saja",
+		"Array atau string tanpa batas panjang",
+	]}
+/>
+
+<AiPrompt
+	text={`Tambahkan validasi request ke semua endpoint API [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Validasi params, query, dan body dengan skema (Form Request, Zod, atau DTO class-validator).
+- Hanya data hasil validasi yang dipakai selanjutnya, field asing dibuang.
+- Tentukan tipe, panjang maksimal, rentang angka, enum, dan batas panjang array.
+- Gagal validasi dibalas 422 dengan pesan per field.
+- Jika memakai TypeScript, tipe diturunkan dari skema supaya tidak ditulis dua kali.
+Tunjukkan endpoint yang sebelumnya belum divalidasi.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP Input Validation", url: "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html" },
+		{ title: "Zod", url: "https://zod.dev/" },
+	]}
+/>

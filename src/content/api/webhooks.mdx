@@ -1,0 +1,52 @@
+<QuickPick
+	items={[
+		{ when: "Menerima webhook (Stripe, Midtrans, Xendit, GitHub)", use: "Verifikasi tanda tangan dengan SDK atau cara resmi dari penyedia" },
+		{ when: "Proses yang berat", use: "Simpan event, balas 2xx cepat, proses lewat queue" },
+		{ when: "Mengirim webhook sendiri", use: "Tanda tangan HMAC, timestamp, ID event, dan retry" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Penyedia", "Endpoint", "Queue"]}
+	steps={[
+		{ from: "Penyedia", to: "Endpoint", text: "POST /webhooks/payment dengan header tanda tangan." },
+		{ from: "Endpoint", text: "Hitung tanda tangan dari body mentah dan secret, lalu bandingkan. Cek juga timestamp." },
+		{ from: "Endpoint", to: "Penyedia", failed: true, text: "Tanda tangan tidak cocok? Tolak dengan 400." },
+		{ from: "Endpoint", to: "Queue", text: "Event ID sudah pernah diproses? Abaikan. Kalau belum, masukkan ke queue." },
+		{ from: "Endpoint", to: "Penyedia", text: "Balas 200 secepatnya." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Verifikasi tanda tangan dari body mentah",
+		"Tolak event yang timestamp-nya terlalu lama",
+		"Simpan ID event untuk mencegah proses ganda",
+		"Balas cepat, proses berat lewat queue",
+		"Untuk status penting, cek ulang ke API penyedia",
+	]}
+	donts={[
+		"Percaya isi webhook tanpa verifikasi",
+		"Parse JSON lalu stringify ulang sebelum verifikasi",
+		"Memproses event yang sama dua kali",
+		"Proses lama sebelum membalas, sehingga penyedia mengirim ulang",
+		"Membandingkan tanda tangan dengan == biasa",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan endpoint penerima webhook dari [Stripe / Midtrans / Xendit / layanan lain] di [Laravel / Next.js / NestJS] dengan aturan berikut:
+- Verifikasi tanda tangan memakai body mentah dan secret dari environment variable, dengan cara resmi dari penyedia atau perbandingan waktu-konstan.
+- Tolak event dengan timestamp terlalu lama.
+- Simpan ID event dengan UNIQUE supaya event yang sama tidak diproses dua kali.
+- Balas 2xx secepatnya dan proses isinya lewat queue.
+- Untuk perubahan status penting (misalnya pembayaran), cek ulang status ke API penyedia sebelum mengubah data.
+- Endpoint ini dikecualikan dari CSRF, tapi tetap dibatasi ukuran body-nya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Stripe Webhooks", url: "https://docs.stripe.com/webhooks" },
+		{ title: "OWASP REST Security", url: "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html" },
+	]}
+/>

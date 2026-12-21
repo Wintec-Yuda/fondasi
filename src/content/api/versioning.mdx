@@ -1,0 +1,48 @@
+<QuickPick
+	items={[
+		{ when: "API publik atau dipakai aplikasi mobile", use: "Versi di URL: /v1/products" },
+		{ when: "API hanya untuk frontend sendiri yang deploy bersamaan", use: "Biasanya tidak perlu versi, cukup perubahan yang kompatibel" },
+		{ when: "Banyak klien dengan jadwal berbeda", use: "Versi lewat header atau tanggal, seperti Stripe" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Aplikasi lama", "API", "Aplikasi baru"]}
+	steps={[
+		{ from: "API", text: "Menambah field atau endpoint baru: aman, tidak perlu versi baru." },
+		{ from: "API", failed: true, text: "Menghapus atau mengganti nama field: aplikasi lama bisa rusak." },
+		{ from: "Aplikasi baru", to: "API", text: "Perubahan yang merusak masuk ke /v2." },
+		{ from: "Aplikasi lama", to: "API", text: "/v1 tetap jalan, diberi header Deprecation dan Sunset, lalu dimatikan sesuai jadwal." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Utamakan perubahan yang kompatibel: tambah, jangan ubah",
+		"Versi baru hanya untuk perubahan yang merusak",
+		"Umumkan jadwal penghentian versi lama",
+		"Catat perubahan di changelog",
+	]}
+	donts={[
+		"Mengubah arti field yang sudah ada",
+		"Menghapus field tanpa pemberitahuan",
+		"Membuat versi baru untuk setiap perubahan kecil",
+		"Mempertahankan terlalu banyak versi lama",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya merencanakan perubahan API [jelaskan perubahan] di [Laravel / Next.js / NestJS] dengan aturan berikut:
+- Tentukan apakah perubahan ini kompatibel (menambah) atau merusak (menghapus, mengganti nama, mengubah tipe atau arti).
+- Jika bisa, ubah menjadi perubahan yang kompatibel.
+- Jika harus merusak, buat versi baru (/v2) dan pertahankan /v1 sementara dengan header Deprecation dan Sunset.
+- Struktur kode supaya logika bersama tidak disalin per versi.
+- Tulis changelog dan jadwal penghentian versi lama.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Stripe API Versioning", url: "https://docs.stripe.com/api/versioning" },
+		{ title: "RFC 8594 Sunset Header", url: "https://datatracker.ietf.org/doc/html/rfc8594" },
+	]}
+/>

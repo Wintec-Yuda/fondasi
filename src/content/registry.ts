@@ -1,4 +1,11 @@
 import type { MDXContent } from "mdx/types";
+import apiErrorFormat from "./api/error-format.mdx";
+import apiIdempotency from "./api/idempotency.mdx";
+import apiRequestValidation from "./api/request-validation.mdx";
+import apiRestBasics from "./api/rest-basics.mdx";
+import apiStatusCodes from "./api/status-codes.mdx";
+import apiVersioning from "./api/versioning.mdx";
+import apiWebhooks from "./api/webhooks.mdx";
 import auth2faPasskey from "./auth/2fa-passkey.mdx";
 import authEmailVerification from "./auth/email-verification.mdx";
 import authLogin from "./auth/login.mdx";
@@ -33,6 +40,13 @@ import securityXss from "./security/xss.mdx";
 // Setiap kunci di sini harus punya `ready: true` di topics.ts (dicek saat render).
 // Import statis, bukan dinamis: validasi prefetch Next.js gagal memuat komponen client dari MDX yang di-import dinamis.
 export const contentRegistry: Record<string, MDXContent> = {
+	"api/error-format": apiErrorFormat,
+	"api/idempotency": apiIdempotency,
+	"api/request-validation": apiRequestValidation,
+	"api/rest-basics": apiRestBasics,
+	"api/status-codes": apiStatusCodes,
+	"api/versioning": apiVersioning,
+	"api/webhooks": apiWebhooks,
 	"auth/2fa-passkey": auth2faPasskey,
 	"auth/email-verification": authEmailVerification,
 	"auth/login": authLogin,
