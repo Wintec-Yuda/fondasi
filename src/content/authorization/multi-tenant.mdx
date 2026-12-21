@@ -1,0 +1,55 @@
+<QuickPick
+	items={[
+		{ when: "Kebanyakan aplikasi SaaS", use: "Satu database, kolom tenant_id di setiap tabel milik tenant" },
+		{ when: "Pakai PostgreSQL dan ingin pengaman kedua", use: "tenant_id ditambah Row Level Security" },
+		{ when: "Klien besar atau aturan data ketat", use: "Schema atau database terpisah per tenant" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Browser", "Server", "Database"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "Request dari pengguna yang sedang membuka tenant Toko A." },
+		{ from: "Server", text: "Tentukan tenant dari sesi, lalu pastikan pengguna memang anggota Toko A dan apa role-nya di sana." },
+		{ from: "Server", to: "Database", text: "Semua query otomatis difilter tenant_id, lewat global scope atau Row Level Security." },
+		{ from: "Server", to: "Browser", failed: true, text: "Data milik tenant lain? Tidak ketemu, balas 404." },
+		{ from: "Server", to: "Browser", text: "Kirim data milik Toko A saja." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"tenant_id di setiap tabel milik tenant, plus index",
+		"Filter tenant otomatis: global scope, extension ORM, atau RLS",
+		"Role per tenant, karena satu orang bisa admin di A dan staf di B",
+		"Unique constraint ikut menyertakan tenant_id",
+		"Cache key, path file, dan job queue membawa tenant_id",
+		"Tes dengan dua tenant",
+	]}
+	donts={[
+		"Percaya tenant dari header, body, atau subdomain tanpa cek keanggotaan",
+		"Job, cron, atau export yang lupa filter tenant",
+		"Cache key tanpa tenant_id",
+		"Admin satu tenant bisa melihat tenant lain",
+		"Hanya mengandalkan ingatan untuk menambah filter di setiap query",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan dukungan multi-tenant untuk aplikasi [Laravel / Next.js / NestJS] saya dengan model satu database dan kolom tenant_id, dengan aturan berikut:
+- Setiap tabel milik tenant punya kolom tenant_id dengan index, dan unique constraint menyertakan tenant_id.
+- Tabel keanggotaan menghubungkan pengguna, tenant, dan role pengguna di tenant tersebut.
+- Tenant aktif ditentukan di server dari sesi, lalu dicek bahwa pengguna adalah anggotanya. Jangan percaya tenant dari header, body, atau subdomain tanpa cek ini.
+- Filter tenant_id dipasang otomatis di semua query (global scope, extension ORM, atau Row Level Security di PostgreSQL), bukan ditulis manual satu per satu.
+- Job queue, cron, export, cache key, dan path file menyertakan tenant_id.
+- Data tenant lain dibalas 404.
+- Tambahkan tes dengan dua tenant yang memastikan data tidak pernah bocor ke tenant lain.
+Jelaskan di mana setiap aturan diterapkan dalam kode.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP Multi Tenant Security", url: "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html" },
+		{ title: "PostgreSQL Row Security", url: "https://www.postgresql.org/docs/current/ddl-rowsecurity.html" },
+	]}
+/>

@@ -46,10 +46,10 @@ export const topics: Topic[] = [
 		title: "Otorisasi",
 		summary: "Setelah tahu siapa penggunanya, menentukan apa yang boleh ia lakukan.",
 		subtopics: [
-			{ slug: "rbac", title: "Role & permission", summary: "Mengelompokkan hak akses lewat peran seperti admin, manager, dan staf.", level: "required" },
+			{ slug: "rbac", title: "Role & permission", summary: "Role adalah kumpulan izin. Kode memeriksa izin seperti product.delete, bukan nama role.", level: "required", ready: true },
 			{ slug: "server-side-checks", title: "Cek akses di server", summary: "Setiap request dicek izinnya di server, karena tombol yang disembunyikan tetap bisa dipanggil langsung.", level: "required", ready: true },
-			{ slug: "data-ownership", title: "Kepemilikan data", summary: "Memastikan pengguna hanya bisa melihat dan mengubah datanya sendiri.", level: "required" },
-			{ slug: "multi-tenant", title: "Multi-tenant", summary: "Memisahkan data antar perusahaan atau tim dalam satu aplikasi.", level: "advanced" },
+			{ slug: "data-ownership", title: "Kepemilikan data", summary: "Setiap query difilter pemiliknya, supaya mengganti ID di URL tidak membuka data orang lain (IDOR).", level: "required", ready: true },
+			{ slug: "multi-tenant", title: "Multi-tenant", summary: "Data banyak perusahaan dalam satu aplikasi, dipisah dengan tenant_id yang difilter otomatis di setiap query.", level: "advanced", ready: true },
 		],
 	},
 	{

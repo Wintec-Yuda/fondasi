@@ -37,7 +37,7 @@ export function QuickPick({ items }: { items: { when: string; use: string }[] })
 				{items.map((item) => (
 					<div key={item.when} className="grid gap-1 py-2 text-sm leading-relaxed sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
 						<dt className="text-muted">{item.when}</dt>
-						<dd className="font-medium">{item.use}</dd>
+						<dd className="font-medium [font-variant-ligatures:none]">{item.use}</dd>
 					</div>
 				))}
 			</dl>

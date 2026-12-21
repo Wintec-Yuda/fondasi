@@ -1,0 +1,56 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Gate dan Policy, atau spatie/laravel-permission" },
+		{ when: "Next.js", use: "Tabel role dan permission sendiri, dicek di fungsi akses data" },
+		{ when: "NestJS", use: "Guard dengan CASL" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Browser", "Server", "Database"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "Pengguna dengan role staf menekan tombol Hapus produk." },
+		{ from: "Server", to: "Database", text: "Ambil role pengguna dan izinnya. Staf: product.view dan product.create." },
+		{ from: "Server", text: "Cek izin product.delete, bukan cek nama role." },
+		{ from: "Server", to: "Browser", failed: true, text: "Tidak punya izin? Balas 403." },
+		{ from: "Server", to: "Database", text: "Punya izin: hapus produk dan catat di audit log." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Cek izin (product.delete), bukan nama role",
+		"Role adalah kumpulan izin, disimpan di database",
+		"Role baru mulai tanpa izin, tambahkan seperlunya",
+		"Perubahan role langsung berlaku di request berikutnya",
+		"Hanya admin yang bisa mengubah role, dan dicatat di audit log",
+		"Tetap gabungkan dengan cek kepemilikan data",
+	]}
+	donts={[
+		"if (user.role === \"admin\") tersebar di mana-mana",
+		"Role disimpan di localStorage atau token berumur panjang",
+		"Pengguna bisa mengubah role sendiri lewat form profil",
+		"Satu role admin untuk semua hal",
+		"Izin hanya dicek di UI",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan sistem role dan permission untuk aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Tabel roles, permissions, dan relasinya ke pengguna. Role adalah kumpulan permission seperti product.view, product.create, product.delete.
+- Kode memeriksa permission, bukan nama role. Buat satu fungsi atau policy pusat, misalnya can(user, "product.delete").
+- Semua pengecekan dilakukan di server untuk setiap request. UI boleh menyembunyikan tombol, tapi itu hanya tampilan.
+- Role baru dimulai tanpa permission.
+- Perubahan role langsung berlaku di request berikutnya, jangan disimpan di token berumur panjang.
+- Hanya pengguna dengan permission role.manage yang bisa mengubah role, dan setiap perubahan dicatat di audit log.
+- Field role tidak boleh bisa diubah lewat form profil atau request lain.
+Jelaskan di mana setiap aturan diterapkan dalam kode.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP Authorization", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" },
+		{ title: "spatie/laravel-permission", url: "https://spatie.be/docs/laravel-permission/v6/introduction" },
+		{ title: "CASL", url: "https://casl.js.org/v6/en/" },
+	]}
+/>

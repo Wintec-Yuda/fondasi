@@ -1,0 +1,56 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "$request->user()->invoices()->findOrFail($id), atau Policy" },
+		{ when: "Prisma / Drizzle", use: "Selalu filter dua kolom: where { id, userId: session.userId }" },
+		{ when: "Supabase", use: "Aktifkan Row Level Security dengan aturan auth.uid() = user_id" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Browser", "Server", "Database"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "GET /invoices/1043. Penyerang cukup mengganti angkanya jadi 1044." },
+		{ from: "Server", text: "Ambil user_id dari sesi, bukan dari URL atau body." },
+		{ from: "Server", to: "Database", text: "Cari dengan filter pemilik: id = 1043 DAN user_id = pengguna dari sesi." },
+		{ from: "Server", to: "Browser", failed: true, text: "Tidak ketemu karena milik orang lain? Balas 404." },
+		{ from: "Server", to: "Browser", text: "Ketemu: kirim datanya." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Setiap query baca, ubah, dan hapus difilter pemilik",
+		"Ambil data lewat relasi pengguna, misalnya user.invoices",
+		"Daftar, pencarian, dan export juga difilter",
+		"Data bertingkat: cek pemilik induknya",
+		"Saat membuat data, isi user_id dari sesi",
+		"Pakai UUID untuk ID publik, sebagai lapisan tambahan",
+		"Tes: login sebagai A, coba buka data milik B",
+	]}
+	donts={[
+		"findById(id) lalu langsung dikirim",
+		"Mengandalkan ID acak sebagai satu-satunya pengaman",
+		"Menerima user_id dari request",
+		"Cek pemilik saat baca, tapi lupa saat ubah atau hapus",
+		"Endpoint download file tanpa cek pemilik",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa dan perbaiki celah IDOR (akses data milik orang lain) di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Setiap query yang membaca, mengubah, atau menghapus data milik pengguna harus difilter dengan pemiliknya, misalnya lewat relasi pengguna yang sedang login atau where { id, userId }.
+- user_id selalu diambil dari sesi di server. Abaikan user_id yang dikirim dari request, termasuk saat membuat data.
+- Endpoint daftar, pencarian, export, dan download file juga difilter pemilik.
+- Untuk data bertingkat (misalnya komentar di dalam proyek), cek kepemilikan induknya.
+- Data milik orang lain dibalas 404.
+- Tambahkan tes: buat pengguna A dan B, lalu pastikan A tidak bisa membaca, mengubah, atau menghapus data B.
+Tunjukkan daftar query yang sebelumnya belum difilter pemilik.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP IDOR Prevention", url: "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html" },
+		{ title: "OWASP Authorization", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" },
+		{ title: "Supabase Row Level Security", url: "https://supabase.com/docs/guides/database/postgres/row-level-security" },
+	]}
+/>
