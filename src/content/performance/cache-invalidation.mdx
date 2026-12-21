@@ -3,6 +3,8 @@
 		{ when: "Data boleh sedikit terlambat", use: "TTL pendek saja" },
 		{ when: "Harus langsung benar setelah diubah", use: "Hapus key saat data berubah (setelah commit)" },
 		{ when: "Next.js", use: "revalidateTag atau revalidatePath setelah mutasi" },
+		{ when: "Go", use: "Hapus key setelah tx.Commit() berhasil" },
+		{ when: "React / Vue", use: "TanStack Query: invalidateQueries setelah mutasi. Nuxt: refresh() dari useFetch" },
 	]}
 />
 
@@ -34,7 +36,7 @@
 />
 
 <AiPrompt
-	text={`Rapikan invalidasi cache di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Rapikan invalidasi cache di aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Kumpulkan pembuatan key cache di satu modul.
 - Setiap perubahan data menghapus key dan tag terkait setelah transaksi commit (di Next.js pakai revalidateTag atau revalidatePath).
 - Semua cache tetap punya TTL sebagai pengaman.

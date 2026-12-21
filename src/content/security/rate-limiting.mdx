@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "RateLimiter dan middleware throttle, dengan cache Redis" },
 		{ when: "Node.js / serverless", use: "@upstash/ratelimit, atau express-rate-limit dengan store Redis" },
 		{ when: "Di depan aplikasi", use: "Aturan rate limit di CDN atau WAF, misalnya Cloudflare" },
+		{ when: "Go", use: "go-redis/redis_rate untuk banyak instance. golang.org/x/time/rate hanya untuk satu proses" },
 	]}
 />
 
@@ -33,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Tambahkan rate limiting ke aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Tambahkan rate limiting ke aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Login dibatasi per IP dan per email. Register, lupa password, verifikasi OTP, upload, export, dan endpoint yang memanggil AI juga dibatasi.
 - Penghitung disimpan di Redis (bukan memori) supaya berlaku di semua instance.
 - Jika melewati batas, balas 429 dengan header Retry-After.

@@ -3,6 +3,7 @@
 		{ when: "Mengurangi angka (stok, saldo, kuota)", use: "Update atomik: UPDATE … SET stock = stock - 1 WHERE id = ? AND stock >= 1" },
 		{ when: "Baca, hitung, lalu tulis", use: "SELECT … FOR UPDATE di dalam transaksi" },
 		{ when: "Form edit yang dibuka lama", use: "Optimistic lock dengan kolom version" },
+		{ when: "Go", use: "Update atomik lalu cek RowsAffected(). FOR UPDATE di dalam tx" },
 	]}
 />
 
@@ -34,7 +35,7 @@
 />
 
 <AiPrompt
-	text={`Periksa race condition di aplikasi [Laravel / Prisma / Drizzle] saya dengan aturan berikut:
+	text={`Periksa race condition di aplikasi [Laravel / Prisma / Drizzle / Go dengan pgx atau sqlc] saya dengan aturan berikut:
 - Cari pola baca, hitung di kode, lalu tulis untuk stok, saldo, kuota, dan penghitung. Ganti dengan update atomik di database (stock = stock - 1 WHERE stock >= 1) dan cek jumlah baris yang berubah.
 - Untuk logika yang harus membaca lalu menulis, pakai transaksi dengan SELECT … FOR UPDATE.
 - Pola "cek dulu lalu insert" diganti dengan UNIQUE constraint dan penanganan error duplikat.

@@ -3,6 +3,7 @@
 		{ when: "Job yang mengubah status", use: "Cek status dulu: jika sudah \"paid\", lewati" },
 		{ when: "Job yang membuat data", use: "UNIQUE constraint pada kunci alami, lalu upsert" },
 		{ when: "Mencegah job ganda di antrean", use: "Laravel ShouldBeUnique, atau jobId tetap di BullMQ" },
+		{ when: "Go", use: "Asynq: asynq.TaskID atau asynq.Unique. River: UniqueOpts" },
 	]}
 />
 
@@ -32,7 +33,7 @@
 />
 
 <AiPrompt
-	text={`Buat job [nama job] di [Laravel / BullMQ / Inngest] aman dijalankan lebih dari sekali dengan aturan berikut:
+	text={`Buat job [nama job] di [Laravel / BullMQ / Inngest / Go dengan Asynq atau River] aman dijalankan lebih dari sekali dengan aturan berikut:
 - Di awal job, cek apakah pekerjaan sudah dilakukan (misalnya kolom status atau sent_at) lalu lewati jika sudah.
 - Pembuatan data memakai upsert dengan UNIQUE constraint.
 - Perubahan angka memakai nilai akhir atau dicatat per transaksi dengan ID unik, bukan sekadar ditambah.

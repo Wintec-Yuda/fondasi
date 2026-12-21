@@ -3,6 +3,7 @@
 		{ when: "Next.js / React", use: "React Email" },
 		{ when: "Laravel", use: "Mailable dengan Markdown mail atau Blade" },
 		{ when: "Bebas framework", use: "MJML, lalu di-compile ke HTML" },
+		{ when: "Go", use: "html/template untuk HTML (escape otomatis), ditambah text/template untuk versi teks" },
 	]}
 />
 
@@ -33,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan template email [jenis email, misalnya verifikasi akun] dengan [React Email / Laravel Mailable / MJML] dengan aturan berikut:
+	text={`Buatkan template email [jenis email, misalnya verifikasi akun] dengan [React Email / Laravel Mailable / MJML / Go html/template] dengan aturan berikut:
 - Memakai satu layout bersama (logo, isi, footer dengan alamat dan alasan pengguna menerima email).
 - Lebar maksimal 600px, aman untuk Gmail dan Outlook, tanpa JavaScript.
 - Satu tombol aksi utama dan link teks cadangan.

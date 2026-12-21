@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "Form Request dengan rules, lalu pakai $request->validated()" },
 		{ when: "TypeScript", use: "Skema Zod atau Valibot, parse di server" },
 		{ when: "NestJS", use: "class-validator dengan ValidationPipe whitelist: true" },
+		{ when: "Go", use: "json.Decoder dengan DisallowUnknownFields, http.MaxBytesReader, lalu go-playground/validator" },
 	]}
 />
 
@@ -34,7 +35,7 @@
 />
 
 <AiPrompt
-	text={`Tambahkan validasi input di server untuk aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Tambahkan validasi input di server untuk aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Setiap endpoint, Route Handler, dan Server Action memvalidasi input dengan skema (Form Request, Zod, atau class-validator).
 - Skema menentukan tipe, panjang maksimal, rentang angka, enum, dan format. Field yang tidak ada di skema dibuang.
 - Hanya data hasil validasi yang diteruskan ke database. Jangan meneruskan seluruh body request.

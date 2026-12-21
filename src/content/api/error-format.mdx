@@ -3,6 +3,7 @@
 		{ when: "Standar yang sudah ada", use: "RFC 9457 Problem Details: type, title, status, detail" },
 		{ when: "Validasi gagal", use: "Tambahkan errors per field: { email: [\"Format email salah\"] }" },
 		{ when: "Laravel / NestJS", use: "Atur di exception handler atau exception filter global" },
+		{ when: "Go", use: "Satu fungsi writeProblem yang menulis application/problem+json, dipakai semua handler" },
 	]}
 />
 
@@ -33,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan format error yang konsisten untuk API [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Buatkan format error yang konsisten untuk API [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Semua error memakai bentuk RFC 9457 (type, title, status, detail) ditambah code yang stabil dan requestId.
 - Error validasi menambahkan errors per field.
 - Ditangani di satu tempat (exception handler, middleware, atau exception filter global).

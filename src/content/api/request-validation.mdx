@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "Form Request, lalu $request->validated()" },
 		{ when: "Next.js / Node", use: "Zod: schema.safeParse(body) di Route Handler atau Server Action" },
 		{ when: "NestJS", use: "DTO dengan class-validator, ValidationPipe({ whitelist: true })" },
+		{ when: "Go", use: "json.Decoder dengan DisallowUnknownFields, http.MaxBytesReader, lalu go-playground/validator" },
 	]}
 />
 
@@ -33,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Tambahkan validasi request ke semua endpoint API [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Tambahkan validasi request ke semua endpoint API [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Validasi params, query, dan body dengan skema (Form Request, Zod, atau DTO class-validator).
 - Hanya data hasil validasi yang dipakai selanjutnya, field asing dibuang.
 - Tentukan tipe, panjang maksimal, rentang angka, enum, dan batas panjang array.

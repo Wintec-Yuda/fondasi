@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "Gate dan Policy, atau spatie/laravel-permission" },
 		{ when: "Next.js", use: "Tabel role dan permission sendiri, dicek di fungsi akses data" },
 		{ when: "NestJS", use: "Guard dengan CASL" },
+		{ when: "Go", use: "Casbin, atau tabel permission sendiri dengan fungsi can(user, permission)" },
 	]}
 />
 
@@ -36,7 +37,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan sistem role dan permission untuk aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Buatkan sistem role dan permission untuk aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Tabel roles, permissions, dan relasinya ke pengguna. Role adalah kumpulan permission seperti product.view, product.create, product.delete.
 - Kode memeriksa permission, bukan nama role. Buat satu fungsi atau policy pusat, misalnya can(user, "product.delete").
 - Semua pengecekan dilakukan di server untuk setiap request. UI boleh menyembunyikan tombol, tapi itu hanya tampilan.

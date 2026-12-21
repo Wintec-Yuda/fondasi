@@ -3,6 +3,7 @@
 		{ when: "Berhasil", use: "200 OK, 201 Created (data baru), 204 No Content (tanpa isi)" },
 		{ when: "Salah dari client", use: "400 format salah, 401 belum login, 403 tidak punya izin, 404 tidak ada, 409 bentrok, 422 validasi gagal, 429 terlalu sering" },
 		{ when: "Salah dari server", use: "500 error tak terduga, 502/503 layanan di belakang sedang bermasalah" },
+		{ when: "Go", use: "Konstanta net/http: http.StatusCreated, http.StatusUnprocessableEntity, dan seterusnya" },
 	]}
 />
 
@@ -32,7 +33,7 @@
 />
 
 <AiPrompt
-	text={`Periksa status code di API [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Periksa status code di API [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - 200 untuk berhasil, 201 untuk data baru, 204 untuk berhasil tanpa isi.
 - 400 untuk format request salah, 422 untuk validasi gagal, 401 untuk belum login, 403 untuk tidak punya izin, 404 untuk tidak ditemukan atau bukan milik pengguna, 409 untuk bentrok, 429 untuk rate limit.
 - 500 hanya untuk error tak terduga dari server, dan detail error tidak dikirim ke client.

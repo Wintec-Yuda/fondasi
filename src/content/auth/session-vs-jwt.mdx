@@ -3,6 +3,7 @@
 		{ when: "Aplikasi web milik sendiri", use: "Session + cookie HttpOnly" },
 		{ when: "Aplikasi mobile", use: "Token akses pendek + refresh token, simpan di Keychain / Keystore" },
 		{ when: "Antar layanan, OAuth, OpenID Connect", use: "JWT berumur pendek, tanda tangan asimetris (RS256 / ES256)" },
+		{ when: "Go", use: "Session: alexedwards/scs. JWT: golang-jwt/jwt/v5 dengan algoritma yang dikunci saat verifikasi" },
 	]}
 />
 

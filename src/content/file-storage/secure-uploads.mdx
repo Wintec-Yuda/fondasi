@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "Validasi file|mimes:jpg,png,pdf|max:5120, simpan dengan store() (nama acak)" },
 		{ when: "Next.js", use: "Upload langsung ke storage dengan presigned URL, ukuran dan tipe dicek di server" },
 		{ when: "Gambar dari pengguna", use: "Proses ulang dengan sharp atau Intervention Image (sekaligus membuang metadata)" },
+		{ when: "Go", use: "http.MaxBytesReader untuk batas ukuran, http.DetectContentType untuk cek isi, nama file dari UUID" },
 	]}
 />
 
@@ -35,7 +36,7 @@
 />
 
 <AiPrompt
-	text={`Buat fitur upload [jenis file] yang aman di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Buat fitur upload [jenis file] yang aman di aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Hanya ekstensi [daftar] yang diizinkan, dan isi file dicek (magic bytes), bukan hanya Content-Type dari browser.
 - Batas ukuran [X] MB di server.
 - Nama file dibuat acak (UUID). Nama asli disimpan di database sebagai data saja.

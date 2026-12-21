@@ -3,6 +3,7 @@
 		{ when: "Menerima webhook (Stripe, Midtrans, Xendit, GitHub)", use: "Verifikasi tanda tangan dengan SDK atau cara resmi dari penyedia" },
 		{ when: "Proses yang berat", use: "Simpan event, balas 2xx cepat, proses lewat queue" },
 		{ when: "Mengirim webhook sendiri", use: "Tanda tangan HMAC, timestamp, ID event, dan retry" },
+		{ when: "Go", use: "Body mentah dengan io.ReadAll, HMAC dengan crypto/hmac, bandingkan dengan hmac.Equal (atau SDK resmi seperti stripe-go)" },
 	]}
 />
 
@@ -35,7 +36,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan endpoint penerima webhook dari [Stripe / Midtrans / Xendit / layanan lain] di [Laravel / Next.js / NestJS] dengan aturan berikut:
+	text={`Buatkan endpoint penerima webhook dari [Stripe / Midtrans / Xendit / layanan lain] di [Laravel / Next.js / NestJS / Go] dengan aturan berikut:
 - Verifikasi tanda tangan memakai body mentah dan secret dari environment variable, dengan cara resmi dari penyedia atau perbandingan waktu-konstan.
 - Tolak event dengan timestamp terlalu lama.
 - Simpan ID event dengan UNIQUE supaya event yang sama tidak diproses dua kali.

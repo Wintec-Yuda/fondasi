@@ -3,6 +3,8 @@
 		{ when: "Halaman atau data yang sama untuk semua orang", use: "Cache HTTP atau CDN (Cache-Control), atau cache halaman di framework" },
 		{ when: "Hasil query atau API luar yang mahal", use: "Cache di Redis dengan TTL" },
 		{ when: "Data milik pengguna", use: "Biasanya perbaiki query dulu. Jika perlu cache, sertakan user_id di key" },
+		{ when: "Go", use: "go-redis untuk cache bersama. Cache di memori proses hanya untuk data kecil yang boleh berbeda antar instance" },
+		{ when: "Data di browser (React / Vue)", use: "TanStack Query dengan staleTime, bukan cache buatan sendiri" },
 	]}
 />
 
@@ -34,7 +36,7 @@
 />
 
 <AiPrompt
-	text={`Bantu saya menentukan dan menambahkan cache di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Bantu saya menentukan dan menambahkan cache di aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Mulai dari mengukur: tunjukkan endpoint atau query paling lambat dan penyebabnya.
 - Perbaiki query, index, dan N+1 lebih dulu.
 - Untuk data publik, pakai Cache-Control atau CDN. Untuk hasil mahal, pakai Redis dengan TTL.

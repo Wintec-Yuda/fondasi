@@ -3,6 +3,7 @@
 		{ when: "Paling aman, tahan phishing", use: "Passkey (WebAuthn)" },
 		{ when: "Umum dan mudah dipasang", use: "Aplikasi authenticator (TOTP), plus kode pemulihan" },
 		{ when: "Hindari untuk data pribadi atau uang", use: "Kode lewat SMS (rawan SIM swap)" },
+		{ when: "Go", use: "TOTP: pquerna/otp. Passkey: go-webauthn/webauthn" },
 	]}
 />
 
@@ -53,7 +54,7 @@
 />
 
 <AiPrompt
-	text={`Tambahkan 2FA dan passkey ke aplikasi web [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Tambahkan 2FA dan passkey ke aplikasi web [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Pakai library yang sudah teruji untuk TOTP dan WebAuthn (misalnya SimpleWebAuthn, atau fitur bawaan framework).
 - 2FA aplikasi authenticator (TOTP): secret disimpan terenkripsi dan tidak pernah dikirim lagi ke klien setelah pendaftaran. Terima kode untuk langkah waktu sekarang dan paling jauh satu langkah sebelumnya. Tolak kode yang sudah pernah dipakai.
 - Setelah password benar, sesi berstatus belum lengkap dan tidak boleh mengakses apa pun sampai kode 2FA benar. Setelah itu buat ID sesi baru.

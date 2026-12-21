@@ -1,8 +1,10 @@
 <QuickPick
 	items={[
-		{ when: "Next.js App Router", use: "loading.tsx dan Suspense untuk menunggu, error.tsx untuk gagal, not-found.tsx untuk 404" },
-		{ when: "Data di client", use: "isPending dan isError dari TanStack Query atau SWR" },
-		{ when: "Aksi tombol", use: "useTransition atau useActionState untuk status mengirim" },
+		{ when: "Next.js", use: "loading.tsx dan Suspense untuk menunggu, error.tsx untuk gagal, not-found.tsx untuk 404" },
+		{ when: "React (Vite)", use: "Suspense dan react-error-boundary, status isPending dan isError dari TanStack Query" },
+		{ when: "Nuxt", use: "status dan error dari useFetch, <NuxtErrorBoundary>, error.vue untuk halaman error" },
+		{ when: "Vue (Vite)", use: "isPending dan isError dari TanStack Vue Query, onErrorCaptured untuk error komponen" },
+		{ when: "Aksi tombol", use: "useTransition atau useActionState (React), ref loading saat submit (Vue)" },
 	]}
 />
 
@@ -33,7 +35,7 @@
 />
 
 <AiPrompt
-	text={`Tambahkan loading, empty, dan error state ke halaman [nama halaman] di [Next.js / React] dengan aturan berikut:
+	text={`Tambahkan loading, empty, dan error state ke halaman [nama halaman] di [React / Next.js / Vue / Nuxt] dengan aturan berikut:
 - Loading memakai skeleton yang ukurannya sama dengan isi asli (loading.tsx atau Suspense).
 - Data kosong menampilkan penjelasan dan tombol aksi pertama.
 - Error menampilkan pesan yang bisa dipahami dan tombol Coba lagi, memakai error boundary per bagian supaya bagian lain tetap jalan.

@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "Laravel Socialite" },
 		{ when: "Next.js", use: "Better Auth atau Auth.js" },
 		{ when: "NestJS / Express", use: "Passport dengan strategi OpenID Connect" },
+		{ when: "Go", use: "golang.org/x/oauth2 dengan coreos/go-oidc. PKCE lewat oauth2.GenerateVerifier dan S256ChallengeOption" },
 	]}
 />
 
@@ -41,7 +42,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan login dengan Google untuk aplikasi web [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Buatkan login dengan Google untuk aplikasi web [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Pakai library yang sudah teruji (Laravel Socialite, Better Auth / Auth.js, atau Passport), bukan alur OAuth buatan sendiri.
 - Gunakan Authorization Code flow dengan PKCE. Jangan pakai implicit flow.
 - Buat dan cek parameter state, dan nonce untuk OpenID Connect.

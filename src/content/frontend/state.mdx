@@ -1,9 +1,10 @@
 <QuickPick
 	items={[
-		{ when: "Data dari server (daftar produk, profil)", use: "Ambil di server, atau TanStack Query / SWR di client" },
-		{ when: "Filter, pencarian, tab, halaman", use: "Simpan di URL (?q=&page=)" },
-		{ when: "Hanya dipakai satu komponen (modal terbuka, input)", use: "useState lokal" },
-		{ when: "Dipakai banyak komponen yang berjauhan", use: "Context, atau Zustand jika sering berubah" },
+		{ when: "Data dari server, React", use: "Server Components di Next.js, atau TanStack Query" },
+		{ when: "Data dari server, Vue", use: "useFetch di Nuxt, atau TanStack Vue Query" },
+		{ when: "Filter, pencarian, tab, halaman", use: "Di URL: useSearchParams (React) atau route.query (Vue Router)" },
+		{ when: "Hanya dipakai satu komponen", use: "useState (React), ref (Vue)" },
+		{ when: "Dipakai banyak komponen yang berjauhan", use: "Context atau Zustand (React), Pinia (Vue)" },
 	]}
 />
 
@@ -33,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Rapikan pengelolaan state di aplikasi [React / Next.js / Vue] saya dengan aturan berikut:
+	text={`Rapikan pengelolaan state di aplikasi [React / Next.js / Vue / Nuxt] saya dengan aturan berikut:
 - Data dari server diambil di server atau dengan TanStack Query/SWR, tidak disalin ke store global.
 - Filter, pencarian, tab, dan halaman disimpan di URL.
 - State tampilan yang hanya dipakai satu komponen memakai state lokal.

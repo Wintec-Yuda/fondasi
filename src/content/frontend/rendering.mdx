@@ -3,6 +3,8 @@
 		{ when: "Isi jarang berubah (blog, dokumentasi, landing page)", use: "Static (SSG), dibangun saat build" },
 		{ when: "Isi bergantung pada pengguna atau selalu baru", use: "Dirender di server per request (SSR / Server Components)" },
 		{ when: "Bagian yang sangat interaktif (editor, grafik, drag and drop)", use: "Client component, hanya di bagian itu" },
+		{ when: "React", use: "Vite saja = CSR. Butuh SSR atau SSG: Next.js atau React Router (framework mode)" },
+		{ when: "Vue", use: "Vite saja = CSR. Butuh SSR atau SSG: Nuxt, atur per halaman dengan routeRules" },
 	]}
 />
 
@@ -32,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Tinjau cara rendering aplikasi [Next.js App Router / Nuxt / Laravel + Inertia] saya dengan aturan berikut:
+	text={`Tinjau cara rendering aplikasi [React dengan Next.js / Vue dengan Nuxt / Laravel + Inertia] saya dengan aturan berikut:
 - Halaman yang sama untuk semua orang dibuat static. Halaman yang bergantung pada pengguna dirender di server.
 - Data diambil di server, bukan di useEffect, kecuali benar-benar perlu di client.
 - "use client" hanya untuk komponen interaktif sekecil mungkin, tidak di layout atas.

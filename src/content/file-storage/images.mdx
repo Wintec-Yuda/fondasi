@@ -3,6 +3,9 @@
 		{ when: "Next.js", use: "next/image dengan sizes, atau loader dari CDN gambar" },
 		{ when: "Proses sendiri di server", use: "sharp (Node) atau Intervention Image (Laravel)" },
 		{ when: "Tidak mau repot", use: "CDN gambar: Cloudflare Images, Cloudinary, atau imgproxy" },
+		{ when: "Nuxt (Vue)", use: "@nuxt/image: <NuxtImg> dengan sizes" },
+		{ when: "React atau Vue dengan Vite", use: "<img> dengan srcset dan sizes, gambar dari CDN gambar" },
+		{ when: "Go", use: "disintegration/imaging, atau govips untuk gambar besar dan cepat" },
 	]}
 />
 
@@ -34,7 +37,7 @@
 />
 
 <AiPrompt
-	text={`Optimalkan gambar di aplikasi [Next.js / Laravel] saya dengan aturan berikut:
+	text={`Optimalkan gambar di aplikasi [Next.js / Nuxt / Laravel / Go] saya dengan aturan berikut:
 - Gambar upload pengguna diproses di background job menjadi beberapa ukuran (misalnya 400, 800, 1600) dalam WebP atau AVIF, dengan metadata dibuang.
 - Tampilkan dengan srcset dan sizes (atau next/image dengan sizes yang benar).
 - Setiap gambar punya width dan height. Gambar utama di atas layar diprioritaskan, sisanya loading="lazy".

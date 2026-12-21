@@ -3,6 +3,7 @@
 		{ when: "Deploy di Vercel atau Netlify", use: "CDN sudah bawaan, cukup atur Cache-Control" },
 		{ when: "Server sendiri", use: "Cloudflare di depan domain" },
 		{ when: "File upload pengguna", use: "Object storage dengan CDN (R2 atau S3 dengan CloudFront)" },
+		{ when: "React atau Vue dengan Vite", use: "Nama file hasil build sudah ber-hash, aman di-cache setahun. index.html jangan" },
 	]}
 />
 
@@ -31,7 +32,7 @@
 />
 
 <AiPrompt
-	text={`Atur CDN dan cache untuk aplikasi [Next.js / Laravel] saya di [Vercel / Cloudflare / lainnya] dengan aturan berikut:
+	text={`Atur CDN dan cache untuk aplikasi [Next.js / Nuxt / Laravel / Go] saya di [Vercel / Cloudflare / lainnya] dengan aturan berikut:
 - File statis dengan hash di nama memakai Cache-Control: public, max-age=31536000, immutable.
 - HTML memakai cache pendek atau revalidate.
 - Halaman dan API yang bergantung pada login memakai Cache-Control: private atau no-store.

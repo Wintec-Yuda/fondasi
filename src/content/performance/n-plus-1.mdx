@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "with('store'), dan Model::preventLazyLoading() di development" },
 		{ when: "Prisma", use: "include atau select relasi dalam satu query" },
 		{ when: "Drizzle / SQL", use: "JOIN, atau WHERE id IN (…) untuk relasi" },
+		{ when: "Go", use: "sqlc dengan JOIN atau WHERE id = ANY($1), atau GORM Preload. Jangan query di dalam loop" },
 	]}
 />
 
@@ -32,7 +33,7 @@
 />
 
 <AiPrompt
-	text={`Cari dan perbaiki N+1 query di aplikasi [Laravel / Prisma / Drizzle] saya dengan aturan berikut:
+	text={`Cari dan perbaiki N+1 query di aplikasi [Laravel / Prisma / Drizzle / Go dengan pgx atau sqlc] saya dengan aturan berikut:
 - Temukan query di dalam loop dan relasi yang diakses tanpa eager loading, termasuk di template dan serializer.
 - Perbaiki dengan eager loading (with, include) atau JOIN, dan ambil hanya kolom yang dibutuhkan.
 - Jumlah relasi dihitung dengan withCount atau _count.

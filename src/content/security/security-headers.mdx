@@ -1,3 +1,12 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Middleware sendiri yang menambah header ke setiap respons" },
+		{ when: "Next.js", use: "headers() di next.config. CSP dengan nonce lewat proxy.ts" },
+		{ when: "Express", use: "helmet" },
+		{ when: "Go", use: "Middleware yang memasang header di setiap respons, atau unrolled/secure" },
+	]}
+/>
+
 <AnimatedFlow
 	nodes={["Browser", "Server"]}
 	steps={[
@@ -27,7 +36,7 @@
 />
 
 <AiPrompt
-	text={`Tambahkan header keamanan ke aplikasi [Laravel / Next.js / Express] saya dengan aturan berikut:
+	text={`Tambahkan header keamanan ke aplikasi [Laravel / Next.js / Express / Go] saya dengan aturan berikut:
 - Strict-Transport-Security dengan max-age minimal satu tahun dan includeSubDomains.
 - Content-Security-Policy tanpa 'unsafe-inline' dan 'unsafe-eval' untuk script (pakai nonce jika perlu), dengan frame-ancestors 'none'. Mulai dari Content-Security-Policy-Report-Only lalu aktifkan setelah tidak ada pelanggaran.
 - X-Content-Type-Options: nosniff, Referrer-Policy: strict-origin-when-cross-origin, dan Permissions-Policy yang mematikan kamera, mikrofon, dan lokasi jika tidak dipakai.

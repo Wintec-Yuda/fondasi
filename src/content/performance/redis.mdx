@@ -3,6 +3,7 @@
 		{ when: "Serverless (Vercel)", use: "Upstash Redis lewat HTTP" },
 		{ when: "Server sendiri atau Docker", use: "Redis atau Valkey, klien ioredis atau phpredis" },
 		{ when: "Laravel", use: "CACHE_STORE, SESSION_DRIVER, dan QUEUE_CONNECTION ke redis" },
+		{ when: "Go", use: "redis/go-redis v9" },
 	]}
 />
 
@@ -33,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Pasang Redis di aplikasi [Laravel / Next.js / NestJS] saya memakai [Upstash / Redis sendiri] untuk [cache / sesi / rate limit / lock / queue] dengan aturan berikut:
+	text={`Pasang Redis di aplikasi [Laravel / Next.js / NestJS / Go] saya memakai [Upstash / Redis sendiri] untuk [cache / sesi / rate limit / lock / queue] dengan aturan berikut:
 - Koneksi dari environment variable, dengan password atau TLS, tidak terbuka ke publik.
 - Setiap key memakai awalan yang jelas dan TTL.
 - Data penting tetap disimpan di database. Redis hanya untuk data yang boleh hilang atau bisa dibuat ulang.

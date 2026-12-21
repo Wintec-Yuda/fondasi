@@ -1,3 +1,11 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Auth::logout(), lalu session()->invalidate() dan session()->regenerateToken()" },
+		{ when: "Next.js", use: "signOut dari Better Auth atau Auth.js" },
+		{ when: "Go", use: "alexedwards/scs: Destroy(ctx), lalu hapus cookie sesi" },
+	]}
+/>
+
 <AnimatedFlow
 	nodes={["Browser", "Server", "Redis / DB"]}
 	steps={[
@@ -27,7 +35,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan fitur logout untuk aplikasi web [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Buatkan fitur logout untuk aplikasi web [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Logout lewat POST dan dilindungi CSRF, bukan GET.
 - Hapus sesi di server, lalu hapus cookie sesi di browser.
 - Sediakan opsi "keluar dari semua perangkat" yang menghapus semua sesi milik pengguna.

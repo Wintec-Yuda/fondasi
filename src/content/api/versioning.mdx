@@ -3,6 +3,7 @@
 		{ when: "API publik atau dipakai aplikasi mobile", use: "Versi di URL: /v1/products" },
 		{ when: "API hanya untuk frontend sendiri yang deploy bersamaan", use: "Biasanya tidak perlu versi, cukup perubahan yang kompatibel" },
 		{ when: "Banyak klien dengan jadwal berbeda", use: "Versi lewat header atau tanggal, seperti Stripe" },
+		{ when: "Go", use: "Router terpisah untuk /v1/ dan /v2/, logika bersama di service" },
 	]}
 />
 
@@ -32,7 +33,7 @@
 />
 
 <AiPrompt
-	text={`Bantu saya merencanakan perubahan API [jelaskan perubahan] di [Laravel / Next.js / NestJS] dengan aturan berikut:
+	text={`Bantu saya merencanakan perubahan API [jelaskan perubahan] di [Laravel / Next.js / NestJS / Go] dengan aturan berikut:
 - Tentukan apakah perubahan ini kompatibel (menambah) atau merusak (menghapus, mengganti nama, mengubah tipe atau arti).
 - Jika bisa, ubah menjadi perubahan yang kompatibel.
 - Jika harus merusak, buat versi baru (/v2) dan pertahankan /v1 sementara dengan header Deprecation dan Sunset.

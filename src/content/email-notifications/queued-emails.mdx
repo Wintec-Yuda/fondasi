@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "Mail::to($user)->queue(new InvoiceMail($order)), atau Mailable dengan ShouldQueue" },
 		{ when: "Node.js", use: "Job BullMQ \"send-email\" yang memanggil penyedia email" },
 		{ when: "Serverless", use: "Inngest atau Trigger.dev, atau fitur kirim terjadwal dari penyedia" },
+		{ when: "Go", use: "Job Asynq atau River yang memanggil penyedia email" },
 	]}
 />
 
@@ -32,7 +33,7 @@
 />
 
 <AiPrompt
-	text={`Pindahkan semua pengiriman email di aplikasi [Laravel / Node.js / NestJS] saya ke queue dengan aturan berikut:
+	text={`Pindahkan semua pengiriman email di aplikasi [Laravel / Node.js / NestJS / Go] saya ke queue dengan aturan berikut:
 - Tidak ada email yang dikirim langsung di dalam request.
 - Job email di-dispatch setelah transaksi database commit.
 - Email penting (OTP, reset password, verifikasi) memakai antrean prioritas tinggi, dipisah dari newsletter.

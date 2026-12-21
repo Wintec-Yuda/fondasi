@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "Eloquent atau Query Builder, binding sudah otomatis" },
 		{ when: "Node.js", use: "Prisma atau Drizzle. Untuk SQL mentah, pakai tagged template $queryRaw" },
 		{ when: "SQL mentah", use: "Parameter (? atau $1), nilai dikirim terpisah dari perintah" },
+		{ when: "Go", use: "database/sql, pgx, atau sqlc dengan placeholder $1 atau ?. Jangan fmt.Sprintf untuk query" },
 	]}
 />
 
@@ -33,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Periksa aplikasi [Laravel / Next.js / NestJS] saya dari celah SQL injection dengan aturan berikut:
+	text={`Periksa aplikasi [Laravel / Next.js / NestJS / Go] saya dari celah SQL injection dengan aturan berikut:
 - Cari semua query yang menggabungkan input ke string SQL, termasuk whereRaw, DB::raw, orderByRaw, $queryRawUnsafe, dan template string.
 - Ganti dengan query builder, ORM, atau parameter (? / $1).
 - Nama kolom atau arah urutan dari input pengguna dipilih dari daftar yang diizinkan, bukan dimasukkan langsung.

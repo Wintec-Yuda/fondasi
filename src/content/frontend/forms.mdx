@@ -1,8 +1,9 @@
 <QuickPick
 	items={[
-		{ when: "Next.js", use: "Server Action dengan useActionState, skema Zod dipakai bersama" },
-		{ when: "Form besar di client", use: "React Hook Form dengan resolver Zod" },
+		{ when: "React / Next.js", use: "React Hook Form dengan Zod, atau Server Action dengan useActionState" },
+		{ when: "Vue / Nuxt", use: "VeeValidate dengan Zod (@vee-validate/zod)" },
 		{ when: "Laravel", use: "Form Request, error ditampilkan dengan @error" },
+		{ when: "Go (API)", use: "go-playground/validator, error per field dikirim sebagai JSON 422" },
 	]}
 />
 
@@ -35,7 +36,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan form [nama form] di [Next.js / React / Laravel] dengan aturan berikut:
+	text={`Buatkan form [nama form] di [React / Next.js / Vue / Nuxt / Laravel] dengan aturan berikut:
 - Satu skema validasi (Zod atau Form Request) dipakai di server, dan juga di client jika memungkinkan.
 - Setiap input punya label yang terlihat, tipe dan autocomplete yang tepat.
 - Error tampil di bawah field terkait dengan bahasa yang jelas, dan terhubung lewat aria-describedby.

@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "Driver redis (atau database untuk awal), pantau dengan Horizon" },
 		{ when: "Node.js", use: "BullMQ dengan Redis" },
 		{ when: "Serverless atau tanpa server worker", use: "Inngest, Trigger.dev, QStash, atau SQS" },
+		{ when: "Go", use: "Asynq dengan Redis, atau River di PostgreSQL (job bisa masuk dalam transaksi yang sama lewat InsertTx)" },
 	]}
 />
 
@@ -34,7 +35,7 @@
 />
 
 <AiPrompt
-	text={`Siapkan queue untuk aplikasi [Laravel / Node.js / NestJS] saya dengan [Redis / layanan terkelola] dengan aturan berikut:
+	text={`Siapkan queue untuk aplikasi [Laravel / Node.js / NestJS / Go] saya dengan [Redis / layanan terkelola] dengan aturan berikut:
 - Antrean dipisah per prioritas (misalnya high untuk email transaksional, default, low untuk laporan).
 - Job di-dispatch setelah transaksi database commit.
 - Setiap job punya timeout, jumlah percobaan, dan jeda antar percobaan.

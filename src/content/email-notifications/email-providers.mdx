@@ -3,6 +3,7 @@
 		{ when: "Email transaksional, mudah dipakai dari Next.js", use: "Resend atau Postmark lewat API" },
 		{ when: "Volume besar dan biaya murah", use: "Amazon SES" },
 		{ when: "Laravel", use: "Mailer bawaan, driver ses, postmark, resend, atau smtp" },
+		{ when: "Go", use: "SDK penyedia (Resend, Postmark, atau SES lewat aws-sdk-go-v2), atau wneessen/go-mail untuk SMTP" },
 	]}
 />
 
@@ -33,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Siapkan pengiriman email di aplikasi [Laravel / Next.js / NestJS] saya dengan [Resend / Postmark / Amazon SES] dengan aturan berikut:
+	text={`Siapkan pengiriman email di aplikasi [Laravel / Next.js / NestJS / Go] saya dengan [Resend / Postmark / Amazon SES] dengan aturan berikut:
 - API key disimpan di environment variable.
 - Pengirim memakai domain sendiri yang sudah diverifikasi, dan email transaksional dipisah dari marketing.
 - Email dikirim lewat queue, bukan di dalam request.

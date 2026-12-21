@@ -3,6 +3,7 @@
 		{ when: "Pembayaran, checkout, atau buat pesanan", use: "Header Idempotency-Key dari client, disimpan di server" },
 		{ when: "Data yang tidak boleh ganda secara alami", use: "UNIQUE constraint, misalnya (user_id, external_id)" },
 		{ when: "Form di browser", use: "Matikan tombol saat dikirim, tetap dijaga di server" },
+		{ when: "Go", use: "Middleware yang membaca Idempotency-Key dan menyimpannya dengan UNIQUE (user_id, key)" },
 	]}
 />
 
@@ -33,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Tambahkan idempotency ke endpoint [nama endpoint, misalnya POST /orders] di [Laravel / Next.js / NestJS] dengan aturan berikut:
+	text={`Tambahkan idempotency ke endpoint [nama endpoint, misalnya POST /orders] di [Laravel / Next.js / NestJS / Go] dengan aturan berikut:
 - Client mengirim header Idempotency-Key (UUID) untuk setiap aksi.
 - Server menyimpan kunci beserta user_id, hash isi request, status, dan respons, dengan UNIQUE pada (user_id, kunci).
 - Request dengan kunci yang sama dan isi sama mendapat respons yang tersimpan. Isi berbeda ditolak dengan 422 atau 409.

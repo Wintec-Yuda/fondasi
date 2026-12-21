@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "Policy dan Gate, dipanggil lewat authorize() atau middleware can" },
 		{ when: "Next.js", use: "Cek sesi dan izin di dalam setiap Server Action, Route Handler, dan fungsi akses data" },
 		{ when: "NestJS", use: "Guard dengan decorator role atau izin" },
+		{ when: "Go", use: "Middleware di router (net/http atau chi) untuk login, cek izin di handler atau service" },
 	]}
 />
 
@@ -37,7 +38,7 @@
 />
 
 <AiPrompt
-	text={`Periksa dan perbaiki otorisasi di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Periksa dan perbaiki otorisasi di aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Setiap endpoint, Route Handler, dan Server Action memeriksa login dan izin di server, karena semuanya bisa dipanggil langsung tanpa lewat UI.
 - Tolak secara default. Hanya izinkan aksi yang jelas diperbolehkan.
 - Taruh aturan izin di satu tempat (Policy/Gate di Laravel, Guard di NestJS, atau fungsi akses data di Next.js), lalu panggil dari setiap aksi.

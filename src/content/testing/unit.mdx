@@ -3,6 +3,8 @@
 		{ when: "TypeScript / Next.js", use: "Vitest" },
 		{ when: "Laravel", use: "Pest atau PHPUnit" },
 		{ when: "Komponen React", use: "Vitest dengan Testing Library" },
+		{ when: "Komponen Vue", use: "Vitest dengan Vue Test Utils atau Testing Library Vue" },
+		{ when: "Go", use: "Paket testing bawaan dengan table-driven test, testify untuk assert" },
 	]}
 />
 
@@ -32,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Tuliskan unit test untuk [nama fungsi atau modul] dengan [Vitest / Pest / PHPUnit] dengan aturan berikut:
+	text={`Tuliskan unit test untuk [nama fungsi atau modul] dengan [Vitest / Pest / PHPUnit / Go testing] dengan aturan berikut:
 - Uji perilaku dari luar (input dan output), bukan detail internal.
 - Satu tes satu perilaku, dengan nama yang menjelaskan apa yang diharapkan.
 - Sertakan kasus normal dan kasus pinggir: kosong, nol, batas, dan input tidak valid.

@@ -1,7 +1,9 @@
 <QuickPick
 	items={[
 		{ when: "Target standar", use: "WCAG 2.2 level AA" },
-		{ when: "Komponen rumit (dialog, menu, combobox)", use: "Pakai Radix UI, React Aria, atau Headless UI" },
+		{ when: "Komponen rumit di React", use: "Radix UI, React Aria, atau Headless UI" },
+		{ when: "Komponen rumit di Vue", use: "Reka UI atau Headless UI versi Vue" },
+		{ when: "Lint", use: "eslint-plugin-jsx-a11y (React), eslint-plugin-vuejs-accessibility (Vue)" },
 		{ when: "Cek otomatis", use: "Lighthouse atau axe, lalu cek manual dengan keyboard" },
 	]}
 />
@@ -34,7 +36,7 @@
 />
 
 <AiPrompt
-	text={`Periksa dan perbaiki aksesibilitas aplikasi [React / Next.js / Vue / Blade] saya sesuai WCAG 2.2 AA dengan aturan berikut:
+	text={`Periksa dan perbaiki aksesibilitas aplikasi [React / Next.js / Vue / Nuxt / Blade] saya sesuai WCAG 2.2 AA dengan aturan berikut:
 - Ganti div atau span yang bisa diklik dengan button atau a.
 - Semua fungsi bisa dipakai dengan keyboard, urutan fokus masuk akal, dan fokus terlihat.
 - Setiap input punya label, error terhubung lewat aria-describedby.

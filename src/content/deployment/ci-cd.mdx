@@ -3,6 +3,7 @@
 		{ when: "Repo di GitHub", use: "GitHub Actions untuk lint, typecheck, dan tes" },
 		{ when: "Deploy ke Vercel atau Netlify", use: "Integrasi Git bawaan, deploy otomatis setiap push" },
 		{ when: "Server sendiri", use: "GitHub Actions build image Docker, lalu deploy ke server" },
+		{ when: "Go", use: "go vet, golangci-lint, lalu go test -race ./..." },
 	]}
 />
 
@@ -35,7 +36,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan pipeline CI/CD dengan GitHub Actions untuk aplikasi [Laravel / Next.js / NestJS] saya yang di-deploy ke [Vercel / Railway / server sendiri] dengan aturan berikut:
+	text={`Buatkan pipeline CI/CD dengan GitHub Actions untuk aplikasi [Laravel / Next.js / NestJS / Go] saya yang di-deploy ke [Vercel / Railway / server sendiri] dengan aturan berikut:
 - Di setiap pull request: install dengan lock file, lint, typecheck, tes, dan build.
 - Branch main dilindungi dan hanya bisa di-merge jika CI lolos.
 - Deploy otomatis dari main, termasuk menjalankan migrasi sebelum versi baru aktif.

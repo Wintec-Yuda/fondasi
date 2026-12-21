@@ -3,6 +3,8 @@
 		{ when: "Laravel", use: "@csrf di setiap form, middleware bawaan tetap aktif" },
 		{ when: "Next.js Server Actions", use: "Pengecekan Origin bawaan ditambah cookie SameSite=Lax" },
 		{ when: "API dengan token di header Authorization", use: "Umumnya tidak rawan CSRF, karena browser tidak mengirim header itu otomatis" },
+		{ when: "Go", use: "http.CrossOriginProtection (Go 1.25+), ditambah cookie SameSite=Lax" },
+		{ when: "SPA React atau Vue dengan cookie sesi", use: "Kirim token CSRF di header, misalnya X-XSRF-TOKEN dari Laravel Sanctum" },
 	]}
 />
 
@@ -33,7 +35,7 @@
 />
 
 <AiPrompt
-	text={`Periksa perlindungan CSRF di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Periksa perlindungan CSRF di aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Semua request yang mengubah data (POST, PUT, PATCH, DELETE) dilindungi token CSRF atau pengecekan header Origin.
 - Tidak ada aksi yang mengubah data lewat GET.
 - Cookie sesi memakai SameSite=Lax (atau Strict), HttpOnly, dan Secure.

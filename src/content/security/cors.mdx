@@ -1,3 +1,12 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "config/cors.php (php artisan config:publish cors)" },
+		{ when: "Next.js", use: "Header CORS di Route Handler, termasuk handler OPTIONS" },
+		{ when: "Express / NestJS", use: "Paket cors, atau app.enableCors() di NestJS" },
+		{ when: "Go", use: "rs/cors dengan AllowedOrigins yang ditulis persis" },
+	]}
+/>
+
 <AnimatedFlow
 	nodes={["Browser", "API"]}
 	steps={[
@@ -26,7 +35,7 @@
 />
 
 <AiPrompt
-	text={`Atur CORS untuk API [Laravel / Express / NestJS / Next.js Route Handler] saya dengan aturan berikut:
+	text={`Atur CORS untuk API [Laravel / Express / NestJS / Next.js Route Handler / Go] saya dengan aturan berikut:
 - Hanya izinkan origin yang ditulis persis dari konfigurasi, misalnya https://app.contoh.id. Jangan memantulkan header Origin apa adanya.
 - Jika memakai cookie, aktifkan credentials hanya untuk origin tersebut, dan jangan pernah memakai * bersama credentials.
 - Sertakan Vary: Origin.

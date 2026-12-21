@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "Schedule di routes/console.php, satu cron: php artisan schedule:run tiap menit" },
 		{ when: "Next.js di Vercel", use: "Vercel Cron memanggil Route Handler yang dilindungi CRON_SECRET" },
 		{ when: "Node.js dengan worker", use: "Job berulang di BullMQ, atau Inngest/Trigger.dev" },
+		{ when: "Go", use: "Periodic job di River atau Scheduler di Asynq. robfig/cron hanya jika satu instance" },
 	]}
 />
 
@@ -33,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan tugas terjadwal "[jelaskan tugas]" yang berjalan [jadwal] di [Laravel / Next.js di Vercel / Node.js] dengan aturan berikut:
+	text={`Buatkan tugas terjadwal "[jelaskan tugas]" yang berjalan [jadwal] di [Laravel / Next.js di Vercel / Node.js / Go] dengan aturan berikut:
 - Jadwal ditulis di kode (Laravel Schedule, vercel.json crons, atau job berulang).
 - Hanya satu instance yang berjalan sekaligus (withoutOverlapping/onOneServer atau lock Redis).
 - Jika dipicu lewat HTTP, endpoint dilindungi secret dari environment variable.

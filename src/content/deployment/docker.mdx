@@ -3,6 +3,8 @@
 		{ when: "Development lokal (database, Redis, Mailpit)", use: "docker compose" },
 		{ when: "Next.js di server sendiri", use: "Multi-stage build dengan output: \"standalone\"" },
 		{ when: "Laravel", use: "Image PHP-FPM dengan Nginx, atau FrankenPHP" },
+		{ when: "Go", use: "Multi-stage: build dengan image golang dan CGO_ENABLED=0, jalankan di distroless atau scratch" },
+		{ when: "SPA React atau Vue (Vite)", use: "Build jadi file statis, sajikan dengan Nginx atau Caddy, atau langsung dari CDN" },
 	]}
 />
 
@@ -34,7 +36,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan Dockerfile dan docker-compose untuk aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Buatkan Dockerfile dan docker-compose untuk aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Multi-stage build: tahap build dan tahap akhir yang hanya berisi hasil build.
 - Base image dengan versi yang dikunci, jalan sebagai user non-root.
 - .dockerignore mengecualikan .env, .git, node_modules, dan file lokal lain.

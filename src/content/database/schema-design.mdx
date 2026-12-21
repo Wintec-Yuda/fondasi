@@ -3,6 +3,7 @@
 		{ when: "Satu ke banyak (toko punya banyak produk)", use: "Kolom store_id di tabel products, dengan foreign key" },
 		{ when: "Banyak ke banyak (produk punya banyak tag)", use: "Tabel penghubung product_tag dengan unique (product_id, tag_id)" },
 		{ when: "Data yang bentuknya bebas dan jarang di-query", use: "Kolom JSONB, tapi kolom penting tetap kolom biasa" },
+		{ when: "Go", use: "Tulis migrasi SQL, lalu sqlc membuat kode Go yang type-safe dari skemanya" },
 	]}
 />
 
@@ -43,7 +44,7 @@
 - Uang sebagai integer atau numeric, waktu sebagai timestamptz, status sebagai enum atau CHECK.
 - Relasi banyak ke banyak memakai tabel penghubung dengan unique pada pasangan kolomnya.
 - Sertakan created_at dan updated_at.
-Berikan file migrasi untuk [Laravel / Prisma / Drizzle] dan diagram relasinya dalam teks.`}
+Berikan file migrasi untuk [Laravel / Prisma / Drizzle / Go dengan pgx atau sqlc] dan diagram relasinya dalam teks.`}
 />
 
 <Sources

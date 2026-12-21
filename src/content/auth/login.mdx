@@ -1,3 +1,11 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Fortify atau starter kit resmi: Auth::attempt, lalu $request->session()->regenerate()" },
+		{ when: "Next.js", use: "Better Auth atau Auth.js" },
+		{ when: "Go", use: "Session dengan alexedwards/scs (RenewToken saat login), password dengan argon2id atau bcrypt" },
+	]}
+/>
+
 <AnimatedFlow
 	nodes={["Browser", "Server", "Database"]}
 	steps={[
@@ -28,7 +36,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan fitur login untuk aplikasi web [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Buatkan fitur login untuk aplikasi web [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Pakai fitur auth bawaan framework atau library yang sudah teruji, jangan menulis kriptografi sendiri.
 - Password diverifikasi dengan argon2id (atau bcrypt jika argon2 tidak tersedia).
 - Pesan gagal selalu "Email atau password salah", baik email tidak terdaftar maupun password salah.

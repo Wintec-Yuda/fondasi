@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "$tries dan $backoff di job, job gagal masuk tabel failed_jobs" },
 		{ when: "BullMQ", use: "attempts dan backoff: { type: \"exponential\" }" },
 		{ when: "SQS", use: "maxReceiveCount dan dead-letter queue" },
+		{ when: "Go", use: "Asynq: asynq.MaxRetry, job gagal permanen diarsipkan. River: MaxAttempts dengan backoff bawaan" },
 	]}
 />
 
@@ -33,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Atur retry untuk job di aplikasi [Laravel / BullMQ / layanan lain] saya dengan aturan berikut:
+	text={`Atur retry untuk job di aplikasi [Laravel / BullMQ / Go dengan Asynq atau River / layanan lain] saya dengan aturan berikut:
 - Setiap job punya batas percobaan (misalnya 5) dan jeda exponential backoff dengan jitter.
 - Error yang tidak akan sembuh jika diulang (data tidak valid, 4xx dari API) langsung digagalkan tanpa retry.
 - Job yang gagal permanen disimpan (failed_jobs atau dead letter queue) beserta error-nya, dan mengirim alert.

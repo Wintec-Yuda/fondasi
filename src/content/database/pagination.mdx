@@ -3,6 +3,8 @@
 		{ when: "Tabel admin dengan nomor halaman, data tidak terlalu besar", use: "Offset: LIMIT 20 OFFSET 40" },
 		{ when: "Infinite scroll, feed, atau data besar", use: "Cursor: WHERE (created_at, id) < (cursor) LIMIT 20" },
 		{ when: "Laravel", use: "paginate() untuk offset, cursorPaginate() untuk cursor" },
+		{ when: "Go", use: "WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT $3" },
+		{ when: "Infinite scroll di React atau Vue", use: "useInfiniteQuery dari TanStack Query (ada versi React dan Vue)" },
 	]}
 />
 
@@ -32,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Tambahkan pagination ke endpoint [nama endpoint] di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Tambahkan pagination ke endpoint [nama endpoint] di aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Pakai cursor pagination berdasarkan (created_at, id) untuk daftar yang besar atau infinite scroll. Pakai offset hanya untuk tabel admin kecil yang butuh nomor halaman.
 - Ukuran halaman default 20 dengan batas maksimal 100 yang dikunci di server.
 - Urutan selalu pasti dengan menambahkan id sebagai penentu terakhir.

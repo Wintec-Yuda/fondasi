@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "$request->user()->invoices()->findOrFail($id), atau Policy" },
 		{ when: "Prisma / Drizzle", use: "Selalu filter dua kolom: where { id, userId: session.userId }" },
 		{ when: "Supabase", use: "Aktifkan Row Level Security dengan aturan auth.uid() = user_id" },
+		{ when: "Go (pgx / sqlc)", use: "Selalu dua parameter: WHERE id = $1 AND user_id = $2, user_id dari context sesi" },
 	]}
 />
 
@@ -37,7 +38,7 @@
 />
 
 <AiPrompt
-	text={`Periksa dan perbaiki celah IDOR (akses data milik orang lain) di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Periksa dan perbaiki celah IDOR (akses data milik orang lain) di aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Setiap query yang membaca, mengubah, atau menghapus data milik pengguna harus difilter dengan pemiliknya, misalnya lewat relasi pengguna yang sedang login atau where { id, userId }.
 - user_id selalu diambil dari sesi di server. Abaikan user_id yang dikirim dari request, termasuk saat membuat data.
 - Endpoint daftar, pencarian, export, dan download file juga difilter pemilik.

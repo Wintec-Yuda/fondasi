@@ -3,6 +3,7 @@
 		{ when: "Node.js", use: "pino, log dalam format JSON" },
 		{ when: "Laravel", use: "Log facade dengan channel stack atau stderr" },
 		{ when: "Tempat mengumpulkan log", use: "Log bawaan hosting, Better Stack, Axiom, atau Grafana Loki" },
+		{ when: "Go", use: "log/slog dengan JSONHandler" },
 	]}
 />
 
@@ -33,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Rapikan logging di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Rapikan logging di aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Log terstruktur (JSON) dengan level (debug, info, warn, error) dan requestId di setiap baris.
 - Catat kejadian penting: login berhasil dan gagal, perubahan izin, pembayaran, dan error.
 - Jangan pernah mencatat password, token, cookie, API key, atau data kartu. Tambahkan penyaring otomatis untuk field tersebut.

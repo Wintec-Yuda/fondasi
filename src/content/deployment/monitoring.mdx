@@ -3,6 +3,8 @@
 		{ when: "Error di server dan browser", use: "Sentry" },
 		{ when: "Situs mati atau tidak", use: "Uptime check: UptimeRobot atau Better Stack" },
 		{ when: "Metrik dan tracing", use: "OpenTelemetry, dikirim ke Grafana, Datadog, atau sejenisnya" },
+		{ when: "Go", use: "sentry-go dan OpenTelemetry Go" },
+		{ when: "React / Vue", use: "@sentry/react atau @sentry/vue untuk error di browser" },
 	]}
 />
 
@@ -33,7 +35,7 @@
 />
 
 <AiPrompt
-	text={`Pasang monitoring untuk aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Pasang monitoring untuk aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Error tracking dengan Sentry di server dan frontend, dengan data pribadi disaring dan versi rilis ditandai.
 - Endpoint /health sederhana yang mengecek database dan Redis tanpa membocorkan detail, lalu dicek dari luar setiap menit.
 - Alert untuk: situs tidak bisa diakses, error rate tinggi, waktu respons lambat, dan job gagal menumpuk.

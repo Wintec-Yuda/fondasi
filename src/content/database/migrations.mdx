@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "php artisan make:migration, lalu php artisan migrate" },
 		{ when: "Prisma", use: "prisma migrate dev di laptop, prisma migrate deploy saat deploy" },
 		{ when: "Drizzle", use: "drizzle-kit generate, lalu drizzle-kit migrate" },
+		{ when: "Go", use: "golang-migrate atau goose, file SQL up dan down di repo" },
 	]}
 />
 
@@ -34,7 +35,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan migrasi untuk perubahan berikut di [Laravel / Prisma / Drizzle]: [jelaskan perubahan skema].
+	text={`Buatkan migrasi untuk perubahan berikut di [Laravel / Prisma / Drizzle / Go dengan pgx atau sqlc]: [jelaskan perubahan skema].
 - Jika perubahan bisa merusak kode yang sedang berjalan (rename, drop, ubah tipe, kolom NOT NULL baru), pecah menjadi beberapa tahap: tambah kolom baru, isi datanya, pindahkan kode, lalu hapus yang lama.
 - Jangan mengedit migrasi yang sudah dijalankan. Buat migrasi baru.
 - Untuk tabel besar, hindari operasi yang mengunci tabel lama (misalnya buat index dengan CONCURRENTLY).

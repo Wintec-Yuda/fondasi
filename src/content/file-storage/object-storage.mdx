@@ -3,6 +3,7 @@
 		{ when: "Murah tanpa biaya keluar data", use: "Cloudflare R2 (API kompatibel S3)" },
 		{ when: "Sudah memakai Supabase", use: "Supabase Storage, dengan aturan akses lewat RLS" },
 		{ when: "Ekosistem AWS atau self-host", use: "Amazon S3, atau MinIO di server sendiri" },
+		{ when: "Go", use: "aws-sdk-go-v2 (untuk S3 dan R2), presigned URL dengan s3.NewPresignClient" },
 	]}
 />
 
@@ -34,7 +35,7 @@
 />
 
 <AiPrompt
-	text={`Pindahkan penyimpanan file di aplikasi [Laravel / Next.js / NestJS] saya ke [Cloudflare R2 / Amazon S3 / Supabase Storage] dengan aturan berikut:
+	text={`Pindahkan penyimpanan file di aplikasi [Laravel / Next.js / NestJS / Go] saya ke [Cloudflare R2 / Amazon S3 / Supabase Storage] dengan aturan berikut:
 - Bucket privat. Access key hanya di environment variable server.
 - Upload langsung dari browser memakai presigned URL yang berlaku singkat, setelah server mengecek izin, tipe, dan ukuran.
 - Database menyimpan key file (misalnya tenant/user/uuid.ext), bukan URL penuh.

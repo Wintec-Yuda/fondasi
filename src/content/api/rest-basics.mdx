@@ -3,6 +3,7 @@
 		{ when: "Ambil daftar / satu data", use: "GET /products, GET /products/42" },
 		{ when: "Buat / ubah sebagian / ganti / hapus", use: "POST /products, PATCH /products/42, PUT /products/42, DELETE /products/42" },
 		{ when: "Data milik data lain", use: "GET /stores/7/products" },
+		{ when: "Go", use: "net/http Go 1.22+: mux.HandleFunc(\"GET /products/{id}\", …) dan r.PathValue(\"id\"), atau chi" },
 	]}
 />
 
@@ -34,7 +35,7 @@
 />
 
 <AiPrompt
-	text={`Rancang endpoint REST API untuk resource [nama resource] di [Laravel / Next.js Route Handler / NestJS] dengan aturan berikut:
+	text={`Rancang endpoint REST API untuk resource [nama resource] di [Laravel / Next.js Route Handler / NestJS / Go] dengan aturan berikut:
 - URL berupa kata benda jamak, method HTTP menentukan aksinya (GET, POST, PATCH, PUT, DELETE).
 - GET tidak mengubah data.
 - Status code tepat: 200, 201 untuk data baru, 204 tanpa isi, 400/422 untuk input salah, 401, 403, 404.

@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "Trait SoftDeletes dan kolom deleted_at" },
 		{ when: "Prisma / Drizzle", use: "Kolom deleted_at, filter lewat fungsi akses data atau extension" },
 		{ when: "Hanya butuh riwayat atau bisa dikembalikan", use: "Tabel arsip atau audit log, data utama tetap dihapus" },
+		{ when: "Go", use: "GORM: field gorm.DeletedAt. SQL biasa: filter deleted_at IS NULL di setiap fungsi repository" },
 	]}
 />
 
@@ -34,7 +35,7 @@
 />
 
 <AiPrompt
-	text={`Tambahkan soft delete ke tabel [nama tabel] di aplikasi [Laravel / Prisma / Drizzle] saya dengan aturan berikut:
+	text={`Tambahkan soft delete ke tabel [nama tabel] di aplikasi [Laravel / Prisma / Drizzle / Go dengan pgx atau sqlc] saya dengan aturan berikut:
 - Kolom deleted_at (timestamptz, nullable). Menghapus berarti mengisi deleted_at.
 - Semua query biasa otomatis memfilter deleted_at IS NULL (global scope atau extension), tidak ditulis manual.
 - Ganti UNIQUE biasa dengan unique index parsial WHERE deleted_at IS NULL.

@@ -3,6 +3,9 @@
 		{ when: "Teks biasa dari pengguna", use: "Biarkan framework yang escape: {nilai} di React, {{ nilai }} di Blade dan Vue" },
 		{ when: "Pengguna boleh mengirim HTML (editor teks kaya)", use: "Bersihkan dengan DOMPurify sebelum ditampilkan" },
 		{ when: "Lapisan tambahan", use: "Content-Security-Policy dan cookie HttpOnly" },
+		{ when: "React", use: "{nilai} sudah aman. Hindari dangerouslySetInnerHTML, atau bersihkan dulu dengan DOMPurify" },
+		{ when: "Vue", use: "{{ nilai }} sudah aman. Hindari v-html, atau bersihkan dulu dengan DOMPurify" },
+		{ when: "Go", use: "html/template (escape otomatis sesuai konteks), bluemonday untuk HTML dari pengguna" },
 	]}
 />
 
@@ -34,7 +37,7 @@
 />
 
 <AiPrompt
-	text={`Periksa aplikasi [Laravel / Next.js / Vue] saya dari celah XSS dengan aturan berikut:
+	text={`Periksa aplikasi [Laravel / React / Next.js / Vue / Nuxt / Go] saya dari celah XSS dengan aturan berikut:
 - Cari semua dangerouslySetInnerHTML, v-html, {!! !!}, innerHTML, dan document.write yang menerima data dari pengguna atau database. Ganti dengan tampilan teks biasa, atau bersihkan dulu dengan DOMPurify.
 - Link (href, src) dari input pengguna hanya boleh berskema http: atau https:.
 - Data yang dimasukkan ke atribut, JavaScript, atau CSS di-escape sesuai konteksnya.

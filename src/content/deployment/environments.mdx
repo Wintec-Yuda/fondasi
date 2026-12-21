@@ -3,6 +3,8 @@
 		{ when: "Proyek kecil di Vercel", use: "Development (lokal), Preview per branch, dan Production" },
 		{ when: "Tim atau aplikasi berisiko", use: "Tambahkan staging yang mirip production, dengan database sendiri" },
 		{ when: "Konfigurasi", use: "Semua lewat environment variable, kode sama di semua environment" },
+		{ when: "Go", use: "Satu binary untuk semua environment, konfigurasi dari environment variable (caarlos0/env)" },
+		{ when: "React atau Vue dengan Vite", use: "Hanya variabel VITE_ yang terbaca di browser, nilainya ditanam saat build per environment" },
 	]}
 />
 
@@ -33,7 +35,7 @@
 />
 
 <AiPrompt
-	text={`Rapikan environment untuk aplikasi [Laravel / Next.js / NestJS] saya yang di-deploy ke [Vercel / Railway / server sendiri] dengan aturan berikut:
+	text={`Rapikan environment untuk aplikasi [Laravel / Next.js / NestJS / Go] saya yang di-deploy ke [Vercel / Railway / server sendiri] dengan aturan berikut:
 - Ada development, [staging/preview], dan production dengan database, key, dan storage yang terpisah.
 - Semua perbedaan diatur lewat environment variable yang divalidasi saat start, kode tetap sama.
 - Di luar production, payment memakai mode test dan email ditangkap (Mailpit atau sandbox).

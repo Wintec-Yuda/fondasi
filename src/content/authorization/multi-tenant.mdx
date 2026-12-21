@@ -3,6 +3,7 @@
 		{ when: "Kebanyakan aplikasi SaaS", use: "Satu database, kolom tenant_id di setiap tabel milik tenant" },
 		{ when: "Pakai PostgreSQL dan ingin pengaman kedua", use: "tenant_id ditambah Row Level Security" },
 		{ when: "Klien besar atau aturan data ketat", use: "Schema atau database terpisah per tenant" },
+		{ when: "Go", use: "tenant_id dari sesi disimpan di context.Context, setiap fungsi repository wajib memakainya" },
 	]}
 />
 
@@ -36,7 +37,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan dukungan multi-tenant untuk aplikasi [Laravel / Next.js / NestJS] saya dengan model satu database dan kolom tenant_id, dengan aturan berikut:
+	text={`Buatkan dukungan multi-tenant untuk aplikasi [Laravel / Next.js / NestJS / Go] saya dengan model satu database dan kolom tenant_id, dengan aturan berikut:
 - Setiap tabel milik tenant punya kolom tenant_id dengan index, dan unique constraint menyertakan tenant_id.
 - Tabel keanggotaan menghubungkan pengguna, tenant, dan role pengguna di tenant tersebut.
 - Tenant aktif ditentukan di server dari sesi, lalu dicek bahwa pengguna adalah anggotanya. Jangan percaya tenant dari header, body, atau subdomain tanpa cek ini.

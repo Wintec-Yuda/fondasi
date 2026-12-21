@@ -1,3 +1,11 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Interface MustVerifyEmail dan middleware verified" },
+		{ when: "Next.js", use: "Fitur verifikasi email bawaan Better Auth" },
+		{ when: "Go", use: "Token dari crypto/rand (simpan hash-nya) atau link bertanda tangan HMAC, dicek dengan hmac.Equal" },
+	]}
+/>
+
 <AnimatedFlow
 	nodes={["Browser", "Server", "Email"]}
 	steps={[
@@ -30,7 +38,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan fitur verifikasi email untuk aplikasi web [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Buatkan fitur verifikasi email untuk aplikasi web [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Setelah register, akun berstatus belum terverifikasi.
 - Link verifikasi berisi token acak kriptografis yang disimpan sebagai hash, sekali pakai, dan berlaku singkat. Signed URL bawaan framework juga boleh.
 - URL link memakai domain dari konfigurasi, bukan dari header Host.

@@ -3,6 +3,7 @@
 		{ when: "S3 / R2", use: "getSignedUrl dengan GetObjectCommand, expiresIn beberapa menit" },
 		{ when: "Supabase", use: "createSignedUrl(path, detik)" },
 		{ when: "Laravel", use: "Storage::temporaryUrl($path, now()->addMinutes(5))" },
+		{ when: "Go", use: "s3.NewPresignClient(client).PresignGetObject dengan s3.WithPresignExpires(5 * time.Minute)" },
 	]}
 />
 
@@ -33,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan akses file privat dengan signed URL di aplikasi [Laravel / Next.js / NestJS] saya yang memakai [S3 / R2 / Supabase Storage] dengan aturan berikut:
+	text={`Buatkan akses file privat dengan signed URL di aplikasi [Laravel / Next.js / NestJS / Go] saya yang memakai [S3 / R2 / Supabase Storage] dengan aturan berikut:
 - Endpoint download mengecek login dan kepemilikan file sebelum membuat signed URL.
 - Signed URL berlaku 5 menit dan dibuat baru setiap kali diminta, tidak disimpan di database.
 - Unduhan memakai Content-Disposition: attachment dengan nama file yang aman.

@@ -3,6 +3,7 @@
 		{ when: "Laravel", use: "Job dengan ShouldQueue, jalankan php artisan queue:work" },
 		{ when: "Node.js dengan server sendiri", use: "BullMQ dengan Redis" },
 		{ when: "Serverless (Vercel)", use: "Inngest, Trigger.dev, atau Upstash QStash" },
+		{ when: "Go", use: "Asynq (Redis) atau River (PostgreSQL). Goroutine biasa tidak cukup karena hilang saat restart" },
 	]}
 />
 
@@ -33,7 +34,7 @@
 />
 
 <AiPrompt
-	text={`Periksa aplikasi [Laravel / Next.js / NestJS] saya dan pindahkan proses berat ke background job dengan aturan berikut:
+	text={`Periksa aplikasi [Laravel / Next.js / NestJS / Go] saya dan pindahkan proses berat ke background job dengan aturan berikut:
 - Cari proses di dalam request yang lambat (lebih dari 1–2 detik) atau bergantung pada layanan luar: kirim email, export, resize gambar, panggilan AI, sinkron ke API lain.
 - Pindahkan ke queue (Laravel Queue, BullMQ, atau Inngest/Trigger.dev untuk serverless).
 - Request langsung membalas dengan status "sedang diproses", lalu pengguna diberi kabar saat selesai.

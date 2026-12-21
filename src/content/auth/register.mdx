@@ -1,3 +1,11 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Fortify atau starter kit resmi, validasi di action CreateNewUser" },
+		{ when: "Next.js", use: "Better Auth dengan email dan password, input dicek dengan Zod" },
+		{ when: "Go", use: "go-playground/validator untuk input, golang.org/x/crypto/argon2 untuk hash, UNIQUE di kolom email" },
+	]}
+/>
+
 <AnimatedFlow
 	nodes={["Browser", "Server", "Database"]}
 	steps={[
@@ -30,7 +38,7 @@
 />
 
 <AiPrompt
-	text={`Buatkan fitur register untuk aplikasi web [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+	text={`Buatkan fitur register untuk aplikasi web [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Validasi input di server. Email di-trim dan diubah ke huruf kecil, dan kolom email punya unique index.
 - Password minimal 15 karakter (8 jika akun memakai 2FA), maksimal minimal 64 karakter, semua karakter boleh. Tanpa aturan wajib huruf besar, angka, atau simbol. Jangan memotong password.
 - Tolak password yang ada di daftar password bocor (misalnya lewat Pwned Passwords API dengan k-anonymity).
