@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Error di server dan browser", use: "Sentry" },
+		{ when: "Situs mati atau tidak", use: "Uptime check: UptimeRobot atau Better Stack" },
+		{ when: "Metrik dan tracing", use: "OpenTelemetry, dikirim ke Grafana, Datadog, atau sejenisnya" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Aplikasi", "Monitoring", "Kamu"]}
+	steps={[
+		{ from: "Aplikasi", to: "Monitoring", text: "Kirim error, waktu respons, dan hasil cek /health setiap menit." },
+		{ from: "Monitoring", text: "Bandingkan dengan batas: error rate lebih dari 2% selama 5 menit?" },
+		{ from: "Monitoring", to: "Kamu", failed: true, text: "Lewat batas: kirim alert ke Telegram, Slack, atau email." },
+		{ from: "Kamu", to: "Aplikasi", text: "Buka error di Sentry, lihat requestId, lalu perbaiki atau rollback." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Error tracking di server dan frontend",
+		"Uptime check dari luar ke endpoint /health",
+		"Pantau error rate, waktu respons, dan antrean job",
+		"Alert hanya untuk hal yang perlu ditindaklanjuti",
+		"Tandai setiap deploy supaya kelihatan penyebab masalah",
+	]}
+	donts={[
+		"Tahu ada masalah dari keluhan pengguna",
+		"Alert untuk segala hal sampai diabaikan",
+		"Data pribadi terkirim ke layanan monitoring",
+		"Endpoint health yang membocorkan detail sistem",
+	]}
+/>
+
+<AiPrompt
+	text={`Pasang monitoring untuk aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Error tracking dengan Sentry di server dan frontend, dengan data pribadi disaring dan versi rilis ditandai.
+- Endpoint /health sederhana yang mengecek database dan Redis tanpa membocorkan detail, lalu dicek dari luar setiap menit.
+- Alert untuk: situs tidak bisa diakses, error rate tinggi, waktu respons lambat, dan job gagal menumpuk.
+- Alert dikirim ke [Telegram / Slack / email] dan hanya untuk hal yang perlu ditindaklanjuti.
+Berikan konfigurasi dan batas alert yang disarankan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Google SRE: Monitoring Distributed Systems", url: "https://sre.google/sre-book/monitoring-distributed-systems/" },
+		{ title: "Sentry Docs", url: "https://docs.sentry.io/" },
+		{ title: "OpenTelemetry", url: "https://opentelemetry.io/docs/" },
+	]}
+/>

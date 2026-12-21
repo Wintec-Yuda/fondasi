@@ -31,6 +31,12 @@ import databaseRaceConditions from "./database/race-conditions.mdx";
 import databaseSchemaDesign from "./database/schema-design.mdx";
 import databaseSoftDelete from "./database/soft-delete.mdx";
 import databaseTransactions from "./database/transactions.mdx";
+import deploymentCiCd from "./deployment/ci-cd.mdx";
+import deploymentDocker from "./deployment/docker.mdx";
+import deploymentDomainHttps from "./deployment/domain-https.mdx";
+import deploymentEnvironments from "./deployment/environments.mdx";
+import deploymentLogging from "./deployment/logging.mdx";
+import deploymentMonitoring from "./deployment/monitoring.mdx";
 import emailNotificationsDeliverability from "./email-notifications/deliverability.mdx";
 import emailNotificationsEmailProviders from "./email-notifications/email-providers.mdx";
 import emailNotificationsEmailTemplates from "./email-notifications/email-templates.mdx";
@@ -59,6 +65,10 @@ import securitySecrets from "./security/secrets.mdx";
 import securitySecurityHeaders from "./security/security-headers.mdx";
 import securitySqlInjection from "./security/sql-injection.mdx";
 import securityXss from "./security/xss.mdx";
+import testingE2e from "./testing/e2e.mdx";
+import testingIntegration from "./testing/integration.mdx";
+import testingUnit from "./testing/unit.mdx";
+import testingWhatToTest from "./testing/what-to-test.mdx";
 
 // Peta subtopik yang sudah ditulis ke file MDX-nya. Kunci: "<topic>/<subtopic>". Dibuat ulang oleh skrip, urut abjad.
 // Setiap kunci di sini harus punya `ready: true` di topics.ts (dicek saat render).
@@ -96,6 +106,12 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"database/schema-design": databaseSchemaDesign,
 	"database/soft-delete": databaseSoftDelete,
 	"database/transactions": databaseTransactions,
+	"deployment/ci-cd": deploymentCiCd,
+	"deployment/docker": deploymentDocker,
+	"deployment/domain-https": deploymentDomainHttps,
+	"deployment/environments": deploymentEnvironments,
+	"deployment/logging": deploymentLogging,
+	"deployment/monitoring": deploymentMonitoring,
 	"email-notifications/deliverability": emailNotificationsDeliverability,
 	"email-notifications/email-providers": emailNotificationsEmailProviders,
 	"email-notifications/email-templates": emailNotificationsEmailTemplates,
@@ -124,4 +140,8 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"security/security-headers": securitySecurityHeaders,
 	"security/sql-injection": securitySqlInjection,
 	"security/xss": securityXss,
+	"testing/e2e": testingE2e,
+	"testing/integration": testingIntegration,
+	"testing/unit": testingUnit,
+	"testing/what-to-test": testingWhatToTest,
 };

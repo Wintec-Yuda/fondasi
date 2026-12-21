@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Proyek kecil di Vercel", use: "Development (lokal), Preview per branch, dan Production" },
+		{ when: "Tim atau aplikasi berisiko", use: "Tambahkan staging yang mirip production, dengan database sendiri" },
+		{ when: "Konfigurasi", use: "Semua lewat environment variable, kode sama di semua environment" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Development", "Staging", "Production"]}
+	steps={[
+		{ from: "Development", text: "Lokal: database lokal, email ditangkap Mailpit, payment mode test." },
+		{ from: "Development", to: "Staging", text: "Kode yang sama, konfigurasi berbeda: database dan key staging." },
+		{ from: "Staging", to: "Production", text: "Lolos dicek: deploy build yang sama ke production." },
+		{ from: "Staging", failed: true, text: "Staging memakai database production? Tes bisa merusak data asli." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Database, key, dan bucket terpisah per environment",
+		"Kode yang sama, hanya environment variable yang berbeda",
+		"Payment, email, dan layanan luar dalam mode test di luar production",
+		"Tanda jelas di UI saat bukan production",
+		"Data contoh (seed) untuk development dan staging",
+	]}
+	donts={[
+		"Staging atau lokal terhubung ke database production",
+		"if (env === \"production\") tersebar di kode",
+		"Menyalin data pribadi production ke staging tanpa disamarkan",
+		"Mengubah production langsung tanpa lewat alur deploy",
+	]}
+/>
+
+<AiPrompt
+	text={`Rapikan environment untuk aplikasi [Laravel / Next.js / NestJS] saya yang di-deploy ke [Vercel / Railway / server sendiri] dengan aturan berikut:
+- Ada development, [staging/preview], dan production dengan database, key, dan storage yang terpisah.
+- Semua perbedaan diatur lewat environment variable yang divalidasi saat start, kode tetap sama.
+- Di luar production, payment memakai mode test dan email ditangkap (Mailpit atau sandbox).
+- Tampilkan penanda di UI saat bukan production.
+- Siapkan seed data contoh, dan jangan salin data pribadi production tanpa disamarkan.
+Berikan daftar environment variable per environment, tanpa nilainya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "The Twelve-Factor App: Config", url: "https://12factor.net/config" },
+		{ title: "Vercel Environments", url: "https://vercel.com/docs/deployments/environments" },
+	]}
+/>

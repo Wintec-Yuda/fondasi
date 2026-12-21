@@ -1,0 +1,53 @@
+<QuickPick
+	items={[
+		{ when: "Repo di GitHub", use: "GitHub Actions untuk lint, typecheck, dan tes" },
+		{ when: "Deploy ke Vercel atau Netlify", use: "Integrasi Git bawaan, deploy otomatis setiap push" },
+		{ when: "Server sendiri", use: "GitHub Actions build image Docker, lalu deploy ke server" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Developer", "CI", "Production"]}
+	steps={[
+		{ from: "Developer", to: "CI", text: "Push atau buka pull request." },
+		{ from: "CI", text: "Install, lint, typecheck, tes, lalu build." },
+		{ from: "CI", to: "Developer", failed: true, text: "Ada yang gagal? Merge diblokir sampai diperbaiki." },
+		{ from: "CI", to: "Production", text: "Lolos dan di-merge ke main: jalankan migrasi, lalu deploy." },
+		{ from: "Production", text: "Cek kesehatan setelah deploy. Bermasalah? Rollback ke versi sebelumnya." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"CI jalan di setiap pull request",
+		"Branch main dilindungi: wajib lolos CI",
+		"Secret disimpan di secret CI, bukan di file workflow",
+		"Lock file dan npm ci untuk install yang sama persis",
+		"Cara rollback yang sudah pernah dicoba",
+		"Dependabot atau Renovate untuk pembaruan dependensi",
+	]}
+	donts={[
+		"Deploy manual dari laptop",
+		"Melewati CI karena buru-buru",
+		"Mencetak secret di log CI",
+		"Workflow pihak ketiga tanpa versi yang dikunci",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan pipeline CI/CD dengan GitHub Actions untuk aplikasi [Laravel / Next.js / NestJS] saya yang di-deploy ke [Vercel / Railway / server sendiri] dengan aturan berikut:
+- Di setiap pull request: install dengan lock file, lint, typecheck, tes, dan build.
+- Branch main dilindungi dan hanya bisa di-merge jika CI lolos.
+- Deploy otomatis dari main, termasuk menjalankan migrasi sebelum versi baru aktif.
+- Secret diambil dari GitHub Secrets dan tidak pernah dicetak ke log.
+- Action pihak ketiga dikunci ke versi atau commit tertentu, dengan izin token seminimal mungkin.
+- Tulis langkah rollback.`}
+/>
+
+<Sources
+	items={[
+		{ title: "GitHub Actions", url: "https://docs.github.com/en/actions" },
+		{ title: "GitHub Actions: Using secrets", url: "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets" },
+		{ title: "Dependabot", url: "https://docs.github.com/en/code-security/dependabot" },
+	]}
+/>

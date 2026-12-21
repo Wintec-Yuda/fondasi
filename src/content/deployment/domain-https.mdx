@@ -1,0 +1,51 @@
+<QuickPick
+	items={[
+		{ when: "Vercel atau Netlify", use: "Tambahkan domain di dashboard, HTTPS otomatis" },
+		{ when: "Server sendiri", use: "Caddy (HTTPS otomatis), atau Nginx dengan Let's Encrypt (certbot)" },
+		{ when: "Ingin CDN dan proteksi", use: "Cloudflare dengan mode SSL Full (strict)" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Browser", "DNS", "Server"]}
+	steps={[
+		{ from: "Browser", to: "DNS", text: "Cari contoh.id: record A atau CNAME menunjuk ke hosting." },
+		{ from: "Browser", to: "Server", text: "Akses http://contoh.id, lalu diarahkan permanen ke https://." },
+		{ from: "Server", to: "Browser", text: "Sertifikat Let's Encrypt valid, ditambah header HSTS." },
+		{ from: "Server", failed: true, text: "Sertifikat kedaluwarsa karena perpanjangan otomatis tidak jalan? Pengguna melihat peringatan." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"HTTPS di semua halaman, HTTP dialihkan ke HTTPS",
+		"Perpanjangan sertifikat otomatis",
+		"HSTS setelah semua subdomain siap HTTPS",
+		"Pilih satu versi kanonik: www atau tanpa www",
+		"Cek hasil dengan SSL Labs",
+	]}
+	donts={[
+		"Mixed content: gambar atau script lewat http://",
+		"Mode Flexible di Cloudflare (koneksi ke server tidak terenkripsi)",
+		"Perpanjang sertifikat manual",
+		"Cookie tanpa atribut Secure",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya menghubungkan domain [domain] ke aplikasi saya di [Vercel / server sendiri dengan Nginx atau Caddy / Cloudflare] dengan aturan berikut:
+- Berikan record DNS yang dibutuhkan (A, AAAA, atau CNAME) untuk domain utama dan www, lalu pilih satu versi kanonik.
+- HTTPS dengan sertifikat yang diperpanjang otomatis, dan semua HTTP dialihkan permanen ke HTTPS.
+- Tambahkan HSTS setelah HTTPS stabil.
+- Cari dan perbaiki mixed content.
+- Pastikan cookie memakai atribut Secure.
+Jelaskan cara mengecek hasilnya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Let's Encrypt Docs", url: "https://letsencrypt.org/docs/" },
+		{ title: "Vercel Domains", url: "https://vercel.com/docs/domains" },
+		{ title: "SSL Labs Test", url: "https://www.ssllabs.com/ssltest/" },
+	]}
+/>

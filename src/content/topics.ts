@@ -161,12 +161,12 @@ export const topics: Topic[] = [
 		title: "Deployment & Operasional",
 		summary: "Membawa aplikasi ke production, lalu menjaganya tetap hidup.",
 		subtopics: [
-			{ slug: "environments", title: "Environment", summary: "Memisahkan development, staging, dan production.", level: "required" },
-			{ slug: "ci-cd", title: "CI/CD", summary: "Tes dan deploy otomatis setiap ada perubahan.", level: "important" },
-			{ slug: "docker", title: "Docker", summary: "Membungkus aplikasi supaya berjalan sama di mana pun.", level: "important" },
-			{ slug: "logging", title: "Logging", summary: "Mencatat kejadian penting tanpa mencatat data rahasia.", level: "required" },
-			{ slug: "monitoring", title: "Monitoring & alert", summary: "Tahu aplikasi bermasalah sebelum pengguna mengeluh.", level: "important" },
-			{ slug: "domain-https", title: "Domain & HTTPS", summary: "Menghubungkan domain dan memastikan semua lalu lintas terenkripsi.", level: "required" },
+			{ slug: "environments", title: "Environment", summary: "Development, staging, dan production memakai kode yang sama, tapi database dan key yang terpisah.", level: "required", ready: true },
+			{ slug: "ci-cd", title: "CI/CD", summary: "Setiap pull request otomatis di-lint, dites, dan di-build. Main yang lolos langsung di-deploy.", level: "important", ready: true },
+			{ slug: "docker", title: "Docker", summary: "Multi-stage build, user non-root, versi image dikunci, dan secret tidak pernah masuk image.", level: "important", ready: true },
+			{ slug: "logging", title: "Logging", summary: "Log JSON dengan level dan requestId. Password, token, dan data kartu tidak pernah dicatat.", level: "required", ready: true },
+			{ slug: "monitoring", title: "Monitoring & alert", summary: "Error tracking, uptime check, dan alert yang perlu ditindaklanjuti, supaya tahu sebelum pengguna mengeluh.", level: "important", ready: true },
+			{ slug: "domain-https", title: "Domain & HTTPS", summary: "DNS ke hosting, HTTPS dengan sertifikat yang diperpanjang otomatis, HTTP dialihkan, lalu HSTS.", level: "required", ready: true },
 		],
 	},
 	{
@@ -174,10 +174,10 @@ export const topics: Topic[] = [
 		title: "Testing",
 		summary: "Membuktikan kode bekerja, terutama kode yang ditulis AI.",
 		subtopics: [
-			{ slug: "unit", title: "Unit test", summary: "Menguji satu fungsi atau logika secara terpisah.", level: "important" },
-			{ slug: "integration", title: "Integration test", summary: "Menguji beberapa bagian bersama, termasuk database.", level: "important" },
-			{ slug: "e2e", title: "End-to-end test", summary: "Menguji alur lengkap seperti pengguna sungguhan di browser.", level: "advanced" },
-			{ slug: "what-to-test", title: "Apa yang wajib dites", summary: "Memilih bagian yang paling berisiko untuk diuji lebih dulu.", level: "required" },
+			{ slug: "unit", title: "Unit test", summary: "Uji logika murni seperti harga dan diskon secara terpisah: cepat, tanpa jaringan, termasuk kasus pinggir.", level: "important", ready: true },
+			{ slug: "integration", title: "Integration test", summary: "Uji endpoint lengkap dengan database tes asli, termasuk memastikan akses yang salah ditolak.", level: "important", ready: true },
+			{ slug: "e2e", title: "End-to-end test", summary: "Playwright untuk beberapa alur terpenting, dengan selector berdasarkan peran dan tanpa sleep.", level: "advanced", ready: true },
+			{ slug: "what-to-test", title: "Apa yang wajib dites", summary: "Dahulukan yang paling berisiko: uang, izin akses, data penting, dan bug yang pernah terjadi.", level: "required", ready: true },
 		],
 	},
 ];

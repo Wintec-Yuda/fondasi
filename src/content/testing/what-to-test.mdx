@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Paling dulu", use: "Uang, izin akses, dan data yang tidak boleh rusak" },
+		{ when: "Kemudian", use: "Alur utama aplikasi dan bug yang pernah terjadi" },
+		{ when: "Proporsi", use: "Banyak unit, cukup integration, sedikit e2e" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Risiko", "Tes", "CI"]}
+	steps={[
+		{ from: "Risiko", text: "Tanya: kalau bagian ini rusak, seberapa parah dampaknya?" },
+		{ from: "Risiko", to: "Tes", text: "Tinggi (pembayaran, izin, kepemilikan data): wajib ada tes integration." },
+		{ from: "Risiko", to: "Tes", text: "Ada bug? Tulis tes yang gagal dulu, baru perbaiki." },
+		{ from: "Tes", to: "CI", text: "Semua tes jalan otomatis di setiap pull request." },
+		{ from: "Tes", failed: true, text: "Tes untuk getter, setter, atau tampilan statis? Biaya tinggi, manfaat kecil." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Perhitungan uang, stok, dan diskon",
+		"Login, izin, dan akses data orang lain (harus ditolak)",
+		"Validasi input penting",
+		"Webhook dan job yang mengubah data",
+		"Setiap bug yang pernah terjadi, supaya tidak terulang",
+	]}
+	donts={[
+		"Mengejar coverage 100%",
+		"Menguji kode framework atau library",
+		"Snapshot test besar yang selalu di-update tanpa dibaca",
+		"Menunda tes sampai \"nanti kalau sempat\"",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya menentukan tes yang paling penting untuk aplikasi [jelaskan aplikasi] di [Laravel / Next.js / NestJS] dengan aturan berikut:
+- Daftar bagian berisiko tinggi: perhitungan uang dan stok, login, izin, akses data milik orang lain, webhook, dan job yang mengubah data.
+- Untuk setiap bagian, tentukan jenis tes yang cocok (unit, integration, atau e2e) dan alasannya.
+- Prioritaskan tes yang memastikan akses ditolak dengan benar.
+- Tuliskan tes untuk 3 bagian paling berisiko lebih dulu.
+- Sertakan cara menjalankannya di CI.`}
+/>
+
+<Sources
+	items={[
+		{ title: "The Practical Test Pyramid", url: "https://martinfowler.com/articles/practical-test-pyramid.html" },
+		{ title: "Kent C. Dodds: Write tests", url: "https://kentcdodds.com/blog/write-tests" },
+	]}
+/>

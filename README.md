@@ -1,6 +1,6 @@
 # Fondasi
 
-Fundamental untuk vibe coding. Panduan berbahasa Indonesia tentang hal mendasar dalam membuat website dan aplikasi: apa itu, kenapa perlu, kapan dipakai, pilihan terbaiknya, dan cara meminta serta memeriksa kode buatan AI.
+Fundamental untuk vibe coding. Contekan berbahasa Indonesia untuk 70 hal mendasar dalam membuat website dan aplikasi (12 topik, dari autentikasi sampai testing). Setiap halaman cukup dilihat sekilas sebelum membuat fitur: alurnya, yang wajib dan yang jangan, lalu prompt AI yang siap disalin.
 
 ## Menjalankan di lokal
 

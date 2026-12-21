@@ -1,0 +1,49 @@
+<QuickPick
+	items={[
+		{ when: "Pilihan utama", use: "Playwright" },
+		{ when: "Laravel dengan Blade atau Livewire", use: "Laravel Dusk, atau Playwright" },
+		{ when: "Yang dites", use: "Hanya alur paling penting: daftar, login, checkout" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Playwright", "Browser", "Aplikasi"]}
+	steps={[
+		{ from: "Playwright", to: "Browser", text: "Buka /login, isi email dan password akun tes, klik Masuk." },
+		{ from: "Browser", to: "Aplikasi", text: "Tambah produk ke keranjang, lalu checkout dengan payment mode test." },
+		{ from: "Aplikasi", to: "Browser", text: "Halaman \"Pesanan berhasil\" muncul. Tes lolos." },
+		{ from: "Playwright", failed: true, text: "Memakai sleep(3000) dan selector CSS rapuh? Tes kadang lolos kadang gagal." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Sedikit tes, untuk alur yang paling penting",
+		"Selector berdasarkan peran dan teks: getByRole, getByLabel",
+		"Tunggu kondisi, bukan waktu",
+		"Data dan akun tes khusus, di environment tes",
+		"Jalankan di CI dan simpan rekaman saat gagal",
+	]}
+	donts={[
+		"Menguji semua hal lewat e2e",
+		"sleep atau timeout tetap",
+		"Selector berdasarkan class CSS",
+		"Tes e2e terhadap production dengan data asli",
+	]}
+/>
+
+<AiPrompt
+	text={`Tuliskan tes end-to-end dengan Playwright untuk alur [daftar / login / checkout] di aplikasi saya dengan aturan berikut:
+- Selector memakai getByRole, getByLabel, atau getByText, bukan class CSS.
+- Tidak ada sleep. Tunggu elemen atau URL tertentu.
+- Memakai akun dan data tes khusus yang disiapkan sebelum tes, di environment tes.
+- Payment dan email memakai mode test atau sandbox.
+- Jalankan di CI, dan simpan trace atau screenshot saat gagal.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Playwright", url: "https://playwright.dev/docs/intro" },
+		{ title: "Testing Library", url: "https://testing-library.com/docs/" },
+	]}
+/>

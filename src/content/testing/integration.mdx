@@ -1,0 +1,49 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Feature test dengan RefreshDatabase dan $this->actingAs($user)" },
+		{ when: "Node.js", use: "Vitest atau Jest dengan database tes asli (Docker atau Testcontainers)" },
+		{ when: "Layanan luar (payment, email)", use: "Fake atau mock di batas aplikasi, misalnya Mail::fake()" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Tes", "API", "Database tes"]}
+	steps={[
+		{ from: "Tes", to: "Database tes", text: "Siapkan data: pengguna A, pengguna B, dan pesanan milik B." },
+		{ from: "Tes", to: "API", text: "Login sebagai A, lalu GET /orders/{id pesanan B}." },
+		{ from: "API", to: "Tes", text: "Harapannya 404. Tes lolos." },
+		{ from: "Tes", failed: true, text: "Dapat 200? Ada celah kepemilikan data. Tes gagal sebelum sampai production." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Uji endpoint lengkap: login, izin, validasi, database",
+		"Database tes yang asli, dibersihkan setiap tes",
+		"Tes untuk akses ditolak (401, 403, 404)",
+		"Factory untuk membuat data tes",
+		"Layanan luar dipalsukan di batasnya",
+	]}
+	donts={[
+		"Memakai database development atau production untuk tes",
+		"Tes yang saling bergantung pada data tes lain",
+		"Hanya menguji jalur berhasil",
+		"Memanggil API pihak ketiga sungguhan di tes",
+	]}
+/>
+
+<AiPrompt
+	text={`Tuliskan integration test untuk endpoint [nama endpoint] di [Laravel / Next.js / NestJS] dengan aturan berikut:
+- Memakai database tes asli yang dibersihkan setiap tes, dengan factory untuk data.
+- Uji jalur berhasil, validasi gagal (422), belum login (401), tidak punya izin (403), dan data milik orang lain (404).
+- Pastikan perubahan di database sesuai harapan.
+- Layanan luar (email, payment, storage) dipalsukan, dan pastikan dipanggil dengan data yang benar.
+- Setiap tes berdiri sendiri dan tidak bergantung pada urutan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "The Practical Test Pyramid", url: "https://martinfowler.com/articles/practical-test-pyramid.html" },
+		{ title: "Testcontainers", url: "https://testcontainers.com/" },
+	]}
+/>

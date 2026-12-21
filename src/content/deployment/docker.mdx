@@ -1,0 +1,52 @@
+<QuickPick
+	items={[
+		{ when: "Development lokal (database, Redis, Mailpit)", use: "docker compose" },
+		{ when: "Next.js di server sendiri", use: "Multi-stage build dengan output: \"standalone\"" },
+		{ when: "Laravel", use: "Image PHP-FPM dengan Nginx, atau FrankenPHP" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Dockerfile", "Image", "Container"]}
+	steps={[
+		{ from: "Dockerfile", text: "Tahap build: install dependensi dan build aplikasi." },
+		{ from: "Dockerfile", to: "Image", text: "Tahap akhir: salin hasil build saja ke image kecil, jalan sebagai user non-root." },
+		{ from: "Image", to: "Container", text: "Jalankan dengan environment variable dari luar." },
+		{ from: "Image", failed: true, text: ".env atau secret ikut ter-copy ke image? Siapa pun yang punya image bisa membacanya." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Multi-stage build supaya image kecil",
+		".dockerignore untuk .env, .git, dan node_modules",
+		"Jalan sebagai user non-root",
+		"Versi base image dikunci, misalnya node:22-alpine",
+		"Secret dari environment variable saat jalan",
+		"Healthcheck",
+	]}
+	donts={[
+		"Menyalin .env ke image",
+		"Tag latest di production",
+		"Menjalankan container sebagai root",
+		"Menyimpan data penting di dalam container tanpa volume",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan Dockerfile dan docker-compose untuk aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Multi-stage build: tahap build dan tahap akhir yang hanya berisi hasil build.
+- Base image dengan versi yang dikunci, jalan sebagai user non-root.
+- .dockerignore mengecualikan .env, .git, node_modules, dan file lokal lain.
+- Secret dan konfigurasi dari environment variable saat container jalan, tidak dimasukkan ke image.
+- Tambahkan healthcheck.
+- docker-compose untuk development berisi database, Redis, dan Mailpit dengan volume untuk data.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Docker Build Best Practices", url: "https://docs.docker.com/build/building/best-practices/" },
+		{ title: "Docker Multi-stage Builds", url: "https://docs.docker.com/build/building/multi-stage/" },
+		{ title: "OWASP Docker Security", url: "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html" },
+	]}
+/>

@@ -1,0 +1,51 @@
+<QuickPick
+	items={[
+		{ when: "Node.js", use: "pino, log dalam format JSON" },
+		{ when: "Laravel", use: "Log facade dengan channel stack atau stderr" },
+		{ when: "Tempat mengumpulkan log", use: "Log bawaan hosting, Better Stack, Axiom, atau Grafana Loki" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Request", "Aplikasi", "Log"]}
+	steps={[
+		{ from: "Request", to: "Aplikasi", text: "Request masuk, beri requestId." },
+		{ from: "Aplikasi", to: "Log", text: "{ level: \"info\", requestId, userId, action: \"order.created\", orderId }" },
+		{ from: "Aplikasi", to: "Log", failed: true, text: "Mencatat seluruh body request? Password dan token ikut tercatat." },
+		{ from: "Log", text: "Saat ada masalah, cari berdasarkan requestId untuk melihat alurnya." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Log terstruktur (JSON) dengan level",
+		"requestId di setiap baris",
+		"Catat kejadian penting: login, gagal login, perubahan izin, pembayaran",
+		"Log error beserta stack trace di server",
+		"Tentukan masa simpan log",
+	]}
+	donts={[
+		"Mencatat password, token, API key, atau nomor kartu",
+		"Mencatat seluruh body atau header request",
+		"console.log di mana-mana tanpa level",
+		"Log berisi input pengguna mentah yang bisa memalsukan baris log",
+	]}
+/>
+
+<AiPrompt
+	text={`Rapikan logging di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Log terstruktur (JSON) dengan level (debug, info, warn, error) dan requestId di setiap baris.
+- Catat kejadian penting: login berhasil dan gagal, perubahan izin, pembayaran, dan error.
+- Jangan pernah mencatat password, token, cookie, API key, atau data kartu. Tambahkan penyaring otomatis untuk field tersebut.
+- Jangan mencatat seluruh body atau header request.
+- Error dicatat dengan stack trace di log, bukan dikirim ke pengguna.
+- Log dikirim ke [layanan log] dengan masa simpan yang ditentukan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP Logging", url: "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html" },
+		{ title: "The Twelve-Factor App: Logs", url: "https://12factor.net/logs" },
+		{ title: "pino", url: "https://getpino.io/" },
+	]}
+/>

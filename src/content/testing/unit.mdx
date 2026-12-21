@@ -1,0 +1,49 @@
+<QuickPick
+	items={[
+		{ when: "TypeScript / Next.js", use: "Vitest" },
+		{ when: "Laravel", use: "Pest atau PHPUnit" },
+		{ when: "Komponen React", use: "Vitest dengan Testing Library" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Tes", "Fungsi"]}
+	steps={[
+		{ from: "Tes", text: "Siapkan data: keranjang dengan 2 barang dan kupon 10%." },
+		{ from: "Tes", to: "Fungsi", text: "Panggil calculateTotal(cart, coupon)." },
+		{ from: "Fungsi", to: "Tes", text: "Cek hasilnya: total sesuai harapan." },
+		{ from: "Tes", failed: true, text: "Kupon kedaluwarsa atau total minus? Tes kasus pinggir juga." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Uji logika murni: hitungan harga, diskon, validasi, format",
+		"Satu tes, satu perilaku, dengan nama yang menjelaskan",
+		"Kasus pinggir: kosong, nol, batas, dan nilai salah",
+		"Tes cepat dan bisa jalan tanpa jaringan",
+	]}
+	donts={[
+		"Menguji detail internal yang sering berubah",
+		"Mock berlebihan sampai tes tidak menguji apa-apa",
+		"Tes yang bergantung pada urutan atau waktu saat ini",
+		"Mengejar persentase coverage tanpa melihat isinya",
+	]}
+/>
+
+<AiPrompt
+	text={`Tuliskan unit test untuk [nama fungsi atau modul] dengan [Vitest / Pest / PHPUnit] dengan aturan berikut:
+- Uji perilaku dari luar (input dan output), bukan detail internal.
+- Satu tes satu perilaku, dengan nama yang menjelaskan apa yang diharapkan.
+- Sertakan kasus normal dan kasus pinggir: kosong, nol, batas, dan input tidak valid.
+- Waktu dan nilai acak dikendalikan supaya hasilnya selalu sama.
+- Tidak memakai jaringan atau database sungguhan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Vitest", url: "https://vitest.dev/" },
+		{ title: "Pest", url: "https://pestphp.com/docs/installation" },
+		{ title: "The Practical Test Pyramid", url: "https://martinfowler.com/articles/practical-test-pyramid.html" },
+	]}
+/>
