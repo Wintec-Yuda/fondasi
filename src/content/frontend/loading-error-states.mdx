@@ -1,0 +1,49 @@
+<QuickPick
+	items={[
+		{ when: "Next.js App Router", use: "loading.tsx dan Suspense untuk menunggu, error.tsx untuk gagal, not-found.tsx untuk 404" },
+		{ when: "Data di client", use: "isPending dan isError dari TanStack Query atau SWR" },
+		{ when: "Aksi tombol", use: "useTransition atau useActionState untuk status mengirim" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Halaman", "Data"]}
+	steps={[
+		{ from: "Halaman", to: "Data", text: "Mulai memuat: tampilkan skeleton yang bentuknya mirip isi asli." },
+		{ from: "Data", to: "Halaman", text: "Berhasil, tapi kosong: tampilkan empty state dan tombol aksi pertama." },
+		{ from: "Data", to: "Halaman", failed: true, text: "Gagal: pesan yang jelas dan tombol Coba lagi, bagian lain tetap jalan." },
+		{ from: "Data", to: "Halaman", text: "Berhasil dan ada isi: tampilkan data." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Empat keadaan: loading, kosong, error, berhasil",
+		"Skeleton dengan ukuran tetap supaya layout tidak bergeser",
+		"Tombol Coba lagi saat gagal",
+		"Error hanya merusak bagian yang gagal, bukan seluruh halaman",
+		"Catat error ke monitoring",
+	]}
+	donts={[
+		"Layar putih kosong saat memuat",
+		"Spinner berputar selamanya tanpa batas waktu",
+		"Pesan error teknis atau stack trace ke pengguna",
+		"Daftar kosong tanpa penjelasan",
+	]}
+/>
+
+<AiPrompt
+	text={`Tambahkan loading, empty, dan error state ke halaman [nama halaman] di [Next.js / React] dengan aturan berikut:
+- Loading memakai skeleton yang ukurannya sama dengan isi asli (loading.tsx atau Suspense).
+- Data kosong menampilkan penjelasan dan tombol aksi pertama.
+- Error menampilkan pesan yang bisa dipahami dan tombol Coba lagi, memakai error boundary per bagian supaya bagian lain tetap jalan.
+- Error dicatat ke monitoring, tanpa menampilkan detail teknis ke pengguna.
+- Tombol aksi menampilkan status mengirim dan tidak bisa diklik dua kali.`}
+/>
+
+<Sources
+	items={[
+		{ title: "React Suspense", url: "https://react.dev/reference/react/Suspense" },
+		{ title: "Next.js error.js", url: "https://nextjs.org/docs/app/api-reference/file-conventions/error" },
+	]}
+/>

@@ -1,0 +1,48 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "with('store'), dan Model::preventLazyLoading() di development" },
+		{ when: "Prisma", use: "include atau select relasi dalam satu query" },
+		{ when: "Drizzle / SQL", use: "JOIN, atau WHERE id IN (…) untuk relasi" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Kode", "Database"]}
+	steps={[
+		{ from: "Kode", to: "Database", text: "1 query: ambil 100 pesanan." },
+		{ from: "Kode", to: "Database", failed: true, text: "Di dalam loop, ambil pelanggan per pesanan: 100 query lagi. Total 101." },
+		{ from: "Kode", to: "Database", text: "Perbaikan: ambil pesanan beserta pelanggannya (eager loading)." },
+		{ from: "Database", to: "Kode", text: "Hanya 2 query, berapa pun jumlah pesanannya." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Eager load relasi yang dipakai di daftar",
+		"Matikan lazy loading di development supaya langsung ketahuan",
+		"Pantau jumlah query per request (Debugbar, Telescope, log ORM)",
+		"Hitung jumlah dengan withCount atau _count, bukan memuat semua",
+	]}
+	donts={[
+		"Query di dalam loop",
+		"Mengakses relasi di template tanpa eager load",
+		"Memuat semua relasi padahal hanya butuh satu kolom",
+		"Menutupi N+1 dengan cache",
+	]}
+/>
+
+<AiPrompt
+	text={`Cari dan perbaiki N+1 query di aplikasi [Laravel / Prisma / Drizzle] saya dengan aturan berikut:
+- Temukan query di dalam loop dan relasi yang diakses tanpa eager loading, termasuk di template dan serializer.
+- Perbaiki dengan eager loading (with, include) atau JOIN, dan ambil hanya kolom yang dibutuhkan.
+- Jumlah relasi dihitung dengan withCount atau _count.
+- Di development, aktifkan pencegah lazy loading atau log jumlah query per request.
+Tunjukkan jumlah query sebelum dan sesudah untuk setiap halaman yang diperbaiki.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Laravel Eager Loading", url: "https://laravel.com/docs/12.x/eloquent-relationships#eager-loading" },
+		{ title: "Prisma Query Optimization", url: "https://www.prisma.io/docs/orm/prisma-client/queries/query-optimization-performance" },
+	]}
+/>

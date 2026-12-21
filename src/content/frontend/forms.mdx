@@ -1,0 +1,52 @@
+<QuickPick
+	items={[
+		{ when: "Next.js", use: "Server Action dengan useActionState, skema Zod dipakai bersama" },
+		{ when: "Form besar di client", use: "React Hook Form dengan resolver Zod" },
+		{ when: "Laravel", use: "Form Request, error ditampilkan dengan @error" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Pengguna", "Browser", "Server"]}
+	steps={[
+		{ from: "Pengguna", to: "Browser", text: "Isi form. Error format langsung terlihat setelah field ditinggalkan." },
+		{ from: "Browser", to: "Server", text: "Kirim. Tombol dimatikan dan tampil \"Menyimpan…\"." },
+		{ from: "Server", text: "Validasi ulang dengan skema yang sama." },
+		{ from: "Server", to: "Browser", failed: true, text: "Gagal? Tampilkan error di bawah field terkait, isian tidak hilang." },
+		{ from: "Server", to: "Browser", text: "Berhasil: pesan sukses atau pindah halaman." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Label yang terlihat untuk setiap input",
+		"Error di dekat field, dengan bahasa yang jelas",
+		"Tipe input yang tepat (email, tel, number) dan autocomplete",
+		"Tombol dimatikan saat mengirim",
+		"Isian tetap ada saat gagal",
+		"Validasi di server tetap wajib",
+	]}
+	donts={[
+		"Placeholder sebagai pengganti label",
+		"Hanya \"Terjadi kesalahan\" tanpa tahu field mana",
+		"Mengosongkan form setelah gagal",
+		"Melarang paste di kolom password",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan form [nama form] di [Next.js / React / Laravel] dengan aturan berikut:
+- Satu skema validasi (Zod atau Form Request) dipakai di server, dan juga di client jika memungkinkan.
+- Setiap input punya label yang terlihat, tipe dan autocomplete yang tepat.
+- Error tampil di bawah field terkait dengan bahasa yang jelas, dan terhubung lewat aria-describedby.
+- Tombol kirim dimatikan dan menampilkan status saat mengirim.
+- Isian tidak hilang saat gagal. Error dari server juga ditampilkan per field.
+- Fokus pindah ke field pertama yang error.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Next.js Forms", url: "https://nextjs.org/docs/app/guides/forms" },
+		{ title: "React Hook Form", url: "https://react-hook-form.com/" },
+	]}
+/>

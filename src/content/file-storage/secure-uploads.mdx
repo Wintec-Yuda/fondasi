@@ -1,0 +1,52 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Validasi file|mimes:jpg,png,pdf|max:5120, simpan dengan store() (nama acak)" },
+		{ when: "Next.js", use: "Upload langsung ke storage dengan presigned URL, ukuran dan tipe dicek di server" },
+		{ when: "Gambar dari pengguna", use: "Proses ulang dengan sharp atau Intervention Image (sekaligus membuang metadata)" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Browser", "Server", "Storage"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "Upload foto-profil.jpg.php berukuran 50 MB." },
+		{ from: "Server", failed: true, text: "Melebihi batas ukuran, ekstensi tidak diizinkan, atau isi file bukan gambar? Tolak." },
+		{ from: "Server", text: "Lolos: buat nama file acak (UUID), simpan nama asli hanya sebagai data." },
+		{ from: "Server", to: "Storage", text: "Simpan di storage terpisah dari kode, tidak bisa dijalankan sebagai script." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Daftar ekstensi yang diizinkan, cek juga isi file (magic bytes)",
+		"Batas ukuran di server, proxy, dan storage",
+		"Nama file baru yang acak",
+		"Simpan di luar folder publik atau di object storage",
+		"Unduhan dengan Content-Disposition: attachment",
+		"Scan malware jika file dibagikan ke orang lain",
+	]}
+	donts={[
+		"Percaya Content-Type atau ekstensi dari browser",
+		"Memakai nama file asli sebagai path",
+		"Menyimpan upload di folder yang bisa menjalankan PHP",
+		"Upload SVG atau HTML ditampilkan apa adanya (bisa berisi script)",
+		"Tanpa batas ukuran",
+	]}
+/>
+
+<AiPrompt
+	text={`Buat fitur upload [jenis file] yang aman di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Hanya ekstensi [daftar] yang diizinkan, dan isi file dicek (magic bytes), bukan hanya Content-Type dari browser.
+- Batas ukuran [X] MB di server.
+- Nama file dibuat acak (UUID). Nama asli disimpan di database sebagai data saja.
+- File disimpan di object storage atau di luar folder publik, tidak di folder yang bisa menjalankan script.
+- Gambar diproses ulang untuk membuang metadata. SVG dan HTML tidak diizinkan, atau disajikan sebagai unduhan.
+- Unduhan memakai Content-Disposition: attachment dan mengecek izin pengguna.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP File Upload", url: "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html" },
+		{ title: "MDN Content-Disposition", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Disposition" },
+	]}
+/>

@@ -1,0 +1,54 @@
+<QuickPick
+	items={[
+		{ when: "Target standar", use: "WCAG 2.2 level AA" },
+		{ when: "Komponen rumit (dialog, menu, combobox)", use: "Pakai Radix UI, React Aria, atau Headless UI" },
+		{ when: "Cek otomatis", use: "Lighthouse atau axe, lalu cek manual dengan keyboard" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Keyboard", "Halaman", "Pembaca layar"]}
+	steps={[
+		{ from: "Keyboard", to: "Halaman", text: "Tab: fokus pindah berurutan, dengan outline fokus yang terlihat." },
+		{ from: "Keyboard", to: "Halaman", text: "Enter atau Spasi menjalankan tombol. Esc menutup dialog." },
+		{ from: "Halaman", to: "Pembaca layar", text: "Elemen asli (button, label, heading) dibacakan dengan benar." },
+		{ from: "Halaman", failed: true, text: "div dengan onClick? Tidak bisa difokus dan tidak dibacakan sebagai tombol." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Elemen HTML asli: button, a, label, nav, main",
+		"Semua bisa dipakai dengan keyboard, fokus terlihat",
+		"Kontras teks minimal 4,5:1",
+		"Alt untuk gambar yang bermakna",
+		"Ikon tanpa teks diberi aria-label",
+		"Hormati prefers-reduced-motion",
+	]}
+	donts={[
+		"div atau span sebagai tombol",
+		"outline: none tanpa pengganti",
+		"Informasi hanya dibedakan lewat warna",
+		"Membuat dialog atau dropdown sendiri tanpa dukungan keyboard",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa dan perbaiki aksesibilitas aplikasi [React / Next.js / Vue / Blade] saya sesuai WCAG 2.2 AA dengan aturan berikut:
+- Ganti div atau span yang bisa diklik dengan button atau a.
+- Semua fungsi bisa dipakai dengan keyboard, urutan fokus masuk akal, dan fokus terlihat.
+- Setiap input punya label, error terhubung lewat aria-describedby.
+- Gambar bermakna punya alt, ikon tanpa teks punya aria-label.
+- Kontras teks minimal 4,5:1 dan informasi tidak hanya dibedakan lewat warna.
+- Dialog dan menu memakai library yang aksesibel (Radix, React Aria, Headless UI).
+- Animasi menghormati prefers-reduced-motion.
+Tunjukkan masalah yang ditemukan beserta perbaikannya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "W3C WCAG", url: "https://www.w3.org/WAI/standards-guidelines/wcag/" },
+		{ title: "ARIA Authoring Practices", url: "https://www.w3.org/WAI/ARIA/apg/" },
+		{ title: "MDN Accessibility", url: "https://developer.mozilla.org/en-US/docs/Web/Accessibility" },
+	]}
+/>

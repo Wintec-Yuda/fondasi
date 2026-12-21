@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Data dari server (daftar produk, profil)", use: "Ambil di server, atau TanStack Query / SWR di client" },
+		{ when: "Filter, pencarian, tab, halaman", use: "Simpan di URL (?q=&page=)" },
+		{ when: "Hanya dipakai satu komponen (modal terbuka, input)", use: "useState lokal" },
+		{ when: "Dipakai banyak komponen yang berjauhan", use: "Context, atau Zustand jika sering berubah" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["URL", "Komponen", "Server"]}
+	steps={[
+		{ from: "URL", to: "Komponen", text: "?status=paid&page=2 dibaca sebagai filter." },
+		{ from: "Komponen", to: "Server", text: "Ambil data sesuai filter. Data server tidak disalin ke store global." },
+		{ from: "Komponen", text: "State lokal hanya untuk hal tampilan, seperti modal terbuka." },
+		{ from: "Komponen", failed: true, text: "Data yang sama disimpan di tiga tempat? Cepat atau lambat tidak sinkron." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"State sedekat mungkin dengan komponen yang memakainya",
+		"Filter dan halaman di URL supaya bisa dibagikan dan di-refresh",
+		"Data server dikelola library fetching (cache, loading, refetch)",
+		"Turunkan nilai dari state, jangan disimpan dua kali",
+	]}
+	donts={[
+		"Semua hal di store global",
+		"Menyalin data server ke useState lalu lupa memperbarui",
+		"useEffect untuk menyamakan dua state",
+		"Token login atau data sensitif di localStorage",
+	]}
+/>
+
+<AiPrompt
+	text={`Rapikan pengelolaan state di aplikasi [React / Next.js / Vue] saya dengan aturan berikut:
+- Data dari server diambil di server atau dengan TanStack Query/SWR, tidak disalin ke store global.
+- Filter, pencarian, tab, dan halaman disimpan di URL.
+- State tampilan yang hanya dipakai satu komponen memakai state lokal.
+- Store global (Context atau Zustand) hanya untuk data yang benar-benar dipakai banyak komponen.
+- Nilai yang bisa dihitung dari state lain tidak disimpan terpisah, dan hapus useEffect yang hanya menyamakan state.
+Tunjukkan state yang dipindahkan dan alasannya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "React: Choosing the State Structure", url: "https://react.dev/learn/choosing-the-state-structure" },
+		{ title: "TanStack Query", url: "https://tanstack.com/query/latest" },
+	]}
+/>

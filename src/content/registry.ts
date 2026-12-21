@@ -36,6 +36,20 @@ import emailNotificationsEmailProviders from "./email-notifications/email-provid
 import emailNotificationsEmailTemplates from "./email-notifications/email-templates.mdx";
 import emailNotificationsNotifications from "./email-notifications/notifications.mdx";
 import emailNotificationsQueuedEmails from "./email-notifications/queued-emails.mdx";
+import fileStorageImages from "./file-storage/images.mdx";
+import fileStorageObjectStorage from "./file-storage/object-storage.mdx";
+import fileStorageSecureUploads from "./file-storage/secure-uploads.mdx";
+import fileStorageSignedUrls from "./file-storage/signed-urls.mdx";
+import frontendAccessibility from "./frontend/accessibility.mdx";
+import frontendForms from "./frontend/forms.mdx";
+import frontendLoadingErrorStates from "./frontend/loading-error-states.mdx";
+import frontendRendering from "./frontend/rendering.mdx";
+import frontendState from "./frontend/state.mdx";
+import performanceCacheInvalidation from "./performance/cache-invalidation.mdx";
+import performanceCdn from "./performance/cdn.mdx";
+import performanceNPlus1 from "./performance/n-plus-1.mdx";
+import performanceRedis from "./performance/redis.mdx";
+import performanceWhenToCache from "./performance/when-to-cache.mdx";
 import securityCors from "./security/cors.mdx";
 import securityCsrf from "./security/csrf.mdx";
 import securityInputValidation from "./security/input-validation.mdx";
@@ -87,6 +101,20 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"email-notifications/email-templates": emailNotificationsEmailTemplates,
 	"email-notifications/notifications": emailNotificationsNotifications,
 	"email-notifications/queued-emails": emailNotificationsQueuedEmails,
+	"file-storage/images": fileStorageImages,
+	"file-storage/object-storage": fileStorageObjectStorage,
+	"file-storage/secure-uploads": fileStorageSecureUploads,
+	"file-storage/signed-urls": fileStorageSignedUrls,
+	"frontend/accessibility": frontendAccessibility,
+	"frontend/forms": frontendForms,
+	"frontend/loading-error-states": frontendLoadingErrorStates,
+	"frontend/rendering": frontendRendering,
+	"frontend/state": frontendState,
+	"performance/cache-invalidation": performanceCacheInvalidation,
+	"performance/cdn": performanceCdn,
+	"performance/n-plus-1": performanceNPlus1,
+	"performance/redis": performanceRedis,
+	"performance/when-to-cache": performanceWhenToCache,
 	"security/cors": securityCors,
 	"security/csrf": securityCsrf,
 	"security/input-validation": securityInputValidation,

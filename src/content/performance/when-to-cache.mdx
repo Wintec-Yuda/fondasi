@@ -1,0 +1,51 @@
+<QuickPick
+	items={[
+		{ when: "Halaman atau data yang sama untuk semua orang", use: "Cache HTTP atau CDN (Cache-Control), atau cache halaman di framework" },
+		{ when: "Hasil query atau API luar yang mahal", use: "Cache di Redis dengan TTL" },
+		{ when: "Data milik pengguna", use: "Biasanya perbaiki query dulu. Jika perlu cache, sertakan user_id di key" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Request", "Cache", "Database"]}
+	steps={[
+		{ from: "Request", text: "Ukur dulu: endpoint mana yang lambat, dan kenapa?" },
+		{ from: "Request", to: "Cache", text: "Cek cache untuk key products:popular." },
+		{ from: "Cache", to: "Database", text: "Tidak ada (miss): ambil dari database, simpan di cache dengan TTL 5 menit." },
+		{ from: "Cache", to: "Request", text: "Ada (hit): langsung kirim tanpa ke database." },
+		{ from: "Cache", failed: true, text: "Key tanpa user_id untuk data pribadi? Pengguna lain bisa melihat datanya." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Ukur dulu, baru cache",
+		"Perbaiki query dan index sebelum menambah cache",
+		"Setiap cache punya TTL",
+		"Key berisi semua yang membedakan hasil (user, tenant, bahasa, filter)",
+		"Aplikasi tetap jalan saat cache mati",
+	]}
+	donts={[
+		"Cache untuk menutupi N+1 atau query tanpa index",
+		"Cache tanpa TTL dan tanpa cara menghapus",
+		"Data pribadi di cache CDN publik",
+		"Cache di mana-mana sejak awal",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya menentukan dan menambahkan cache di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Mulai dari mengukur: tunjukkan endpoint atau query paling lambat dan penyebabnya.
+- Perbaiki query, index, dan N+1 lebih dulu.
+- Untuk data publik, pakai Cache-Control atau CDN. Untuk hasil mahal, pakai Redis dengan TTL.
+- Key cache menyertakan semua pembeda hasil (user_id, tenant_id, bahasa, filter).
+- Tentukan kapan cache dihapus saat data berubah.
+- Aplikasi tetap berfungsi jika cache tidak tersedia.`}
+/>
+
+<Sources
+	items={[
+		{ title: "MDN HTTP Caching", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching" },
+		{ title: "Next.js Caching and Revalidating", url: "https://nextjs.org/docs/app/getting-started/caching-and-revalidating" },
+	]}
+/>

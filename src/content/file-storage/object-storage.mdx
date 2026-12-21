@@ -1,0 +1,51 @@
+<QuickPick
+	items={[
+		{ when: "Murah tanpa biaya keluar data", use: "Cloudflare R2 (API kompatibel S3)" },
+		{ when: "Sudah memakai Supabase", use: "Supabase Storage, dengan aturan akses lewat RLS" },
+		{ when: "Ekosistem AWS atau self-host", use: "Amazon S3, atau MinIO di server sendiri" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Browser", "Server", "Bucket"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "Minta izin upload: nama, tipe, ukuran." },
+		{ from: "Server", to: "Browser", text: "Cek izin, lalu beri presigned URL untuk upload yang berlaku beberapa menit." },
+		{ from: "Browser", to: "Bucket", text: "Upload langsung ke bucket, tidak lewat server aplikasi." },
+		{ from: "Server", text: "Simpan key file (bukan URL penuh) di database." },
+		{ from: "Server", failed: true, text: "File disimpan di disk server aplikasi? Hilang saat redeploy, dan tidak terbagi antar server." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Bucket privat sebagai default",
+		"Simpan key file di database, buat URL saat dibutuhkan",
+		"Upload langsung dari browser dengan presigned URL",
+		"Struktur key: tenant/user/uuid.ext",
+		"Aturan siklus hidup untuk file sementara",
+	]}
+	donts={[
+		"Menyimpan upload di disk server (terutama di serverless)",
+		"Bucket publik untuk file pengguna",
+		"Access key storage di frontend",
+		"Menyimpan URL lengkap yang bergantung pada domain",
+	]}
+/>
+
+<AiPrompt
+	text={`Pindahkan penyimpanan file di aplikasi [Laravel / Next.js / NestJS] saya ke [Cloudflare R2 / Amazon S3 / Supabase Storage] dengan aturan berikut:
+- Bucket privat. Access key hanya di environment variable server.
+- Upload langsung dari browser memakai presigned URL yang berlaku singkat, setelah server mengecek izin, tipe, dan ukuran.
+- Database menyimpan key file (misalnya tenant/user/uuid.ext), bukan URL penuh.
+- File privat dibuka lewat signed URL yang berlaku sementara.
+- Tambahkan aturan penghapusan otomatis untuk upload sementara yang tidak dipakai.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Cloudflare R2", url: "https://developers.cloudflare.com/r2/" },
+		{ title: "S3 Presigned URL Upload", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html" },
+		{ title: "Supabase Storage", url: "https://supabase.com/docs/guides/storage" },
+	]}
+/>

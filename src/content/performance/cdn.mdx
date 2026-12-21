@@ -1,0 +1,48 @@
+<QuickPick
+	items={[
+		{ when: "Deploy di Vercel atau Netlify", use: "CDN sudah bawaan, cukup atur Cache-Control" },
+		{ when: "Server sendiri", use: "Cloudflare di depan domain" },
+		{ when: "File upload pengguna", use: "Object storage dengan CDN (R2 atau S3 dengan CloudFront)" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Pengguna", "CDN", "Server"]}
+	steps={[
+		{ from: "Pengguna", to: "CDN", text: "Minta app.3f9a1c.js dari server CDN terdekat." },
+		{ from: "CDN", to: "Server", text: "Belum ada di CDN: ambil sekali dari server asal." },
+		{ from: "CDN", to: "Pengguna", text: "Kirim dan simpan. Pengguna berikutnya langsung dilayani dari CDN." },
+		{ from: "CDN", failed: true, text: "Halaman berisi data pribadi ikut di-cache publik? Bocor ke orang lain." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"File statis dengan hash di nama: Cache-Control: public, max-age=31536000, immutable",
+		"HTML: cache pendek atau revalidate",
+		"Halaman pribadi: Cache-Control: private atau no-store",
+		"Kompresi Brotli atau gzip",
+	]}
+	donts={[
+		"Cache panjang untuk file tanpa hash di namanya",
+		"Cache publik untuk respons yang memakai cookie login",
+		"Menyajikan file besar langsung dari server aplikasi",
+	]}
+/>
+
+<AiPrompt
+	text={`Atur CDN dan cache untuk aplikasi [Next.js / Laravel] saya di [Vercel / Cloudflare / lainnya] dengan aturan berikut:
+- File statis dengan hash di nama memakai Cache-Control: public, max-age=31536000, immutable.
+- HTML memakai cache pendek atau revalidate.
+- Halaman dan API yang bergantung pada login memakai Cache-Control: private atau no-store.
+- File upload pengguna disajikan dari object storage lewat CDN.
+- Aktifkan kompresi Brotli atau gzip.
+Tunjukkan header Cache-Control untuk setiap jenis respons.`}
+/>
+
+<Sources
+	items={[
+		{ title: "MDN CDN", url: "https://developer.mozilla.org/en-US/docs/Glossary/CDN" },
+		{ title: "MDN Cache-Control", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control" },
+	]}
+/>

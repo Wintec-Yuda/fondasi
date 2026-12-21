@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Data boleh sedikit terlambat", use: "TTL pendek saja" },
+		{ when: "Harus langsung benar setelah diubah", use: "Hapus key saat data berubah (setelah commit)" },
+		{ when: "Next.js", use: "revalidateTag atau revalidatePath setelah mutasi" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Admin", "Server", "Cache"]}
+	steps={[
+		{ from: "Admin", to: "Server", text: "Ubah harga produk 42." },
+		{ from: "Server", text: "Simpan ke database, tunggu commit." },
+		{ from: "Server", to: "Cache", text: "Hapus product:42 dan daftar yang memuatnya." },
+		{ from: "Cache", failed: true, text: "Lupa dihapus? Pembeli tetap melihat harga lama sampai TTL habis." },
+		{ from: "Server", text: "Request berikutnya miss, lalu cache diisi ulang dengan data baru." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Hapus cache setelah transaksi commit",
+		"Tetap pakai TTL sebagai pengaman",
+		"Kelompokkan dengan tag atau versi di key",
+		"Satu tempat yang mengurus key dan penghapusannya",
+		"Cegah banyak request mengisi ulang bersamaan (lock)",
+	]}
+	donts={[
+		"Mengubah data tanpa menghapus cache terkait",
+		"Menghapus cache sebelum commit",
+		"Key cache ditulis manual di banyak tempat",
+		"Menghapus seluruh cache setiap ada perubahan kecil",
+	]}
+/>
+
+<AiPrompt
+	text={`Rapikan invalidasi cache di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Kumpulkan pembuatan key cache di satu modul.
+- Setiap perubahan data menghapus key dan tag terkait setelah transaksi commit (di Next.js pakai revalidateTag atau revalidatePath).
+- Semua cache tetap punya TTL sebagai pengaman.
+- Cegah banyak request mengisi ulang cache yang sama bersamaan.
+- Daftar data yang di-cache beserta kapan masing-masing dihapus.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Next.js Caching and Revalidating", url: "https://nextjs.org/docs/app/getting-started/caching-and-revalidating" },
+		{ title: "MDN HTTP Caching", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching" },
+	]}
+/>

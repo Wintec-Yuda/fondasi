@@ -1,0 +1,51 @@
+<QuickPick
+	items={[
+		{ when: "Next.js", use: "next/image dengan sizes, atau loader dari CDN gambar" },
+		{ when: "Proses sendiri di server", use: "sharp (Node) atau Intervention Image (Laravel)" },
+		{ when: "Tidak mau repot", use: "CDN gambar: Cloudflare Images, Cloudinary, atau imgproxy" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Upload", "Server", "Browser"]}
+	steps={[
+		{ from: "Upload", to: "Server", text: "Foto 4000×3000 piksel, 6 MB." },
+		{ from: "Server", text: "Buat beberapa ukuran (misalnya 400, 800, 1600) dalam format WebP atau AVIF, buang metadata." },
+		{ from: "Server", to: "Browser", text: "Kirim srcset dan sizes, browser memilih ukuran yang pas." },
+		{ from: "Browser", failed: true, text: "Mengirim foto asli 6 MB untuk thumbnail 80px? Halaman lambat dan boros kuota." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Beberapa ukuran dengan srcset dan sizes",
+		"Format modern: WebP atau AVIF",
+		"Selalu sertakan width dan height supaya layout tidak bergeser",
+		"loading=\"lazy\" untuk gambar di bawah layar",
+		"Gambar utama di atas layar diprioritaskan",
+		"Teks alt yang bermakna",
+	]}
+	donts={[
+		"Mengirim foto asli ke semua ukuran layar",
+		"Mengecilkan gambar hanya dengan CSS",
+		"Lazy load untuk gambar utama di atas layar",
+		"Resize gambar besar di dalam request",
+	]}
+/>
+
+<AiPrompt
+	text={`Optimalkan gambar di aplikasi [Next.js / Laravel] saya dengan aturan berikut:
+- Gambar upload pengguna diproses di background job menjadi beberapa ukuran (misalnya 400, 800, 1600) dalam WebP atau AVIF, dengan metadata dibuang.
+- Tampilkan dengan srcset dan sizes (atau next/image dengan sizes yang benar).
+- Setiap gambar punya width dan height. Gambar utama di atas layar diprioritaskan, sisanya loading="lazy".
+- Semua gambar punya alt yang bermakna, atau alt="" untuk gambar dekorasi.
+- Gambar disajikan lewat CDN dengan cache yang panjang.`}
+/>
+
+<Sources
+	items={[
+		{ title: "MDN Responsive images", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images" },
+		{ title: "Next.js Image", url: "https://nextjs.org/docs/app/api-reference/components/image" },
+		{ title: "sharp", url: "https://sharp.pixelplumbing.com/" },
+	]}
+/>

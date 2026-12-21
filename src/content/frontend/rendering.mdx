@@ -1,0 +1,49 @@
+<QuickPick
+	items={[
+		{ when: "Isi jarang berubah (blog, dokumentasi, landing page)", use: "Static (SSG), dibangun saat build" },
+		{ when: "Isi bergantung pada pengguna atau selalu baru", use: "Dirender di server per request (SSR / Server Components)" },
+		{ when: "Bagian yang sangat interaktif (editor, grafik, drag and drop)", use: "Client component, hanya di bagian itu" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Build", "Server", "Browser"]}
+	steps={[
+		{ from: "Build", to: "Browser", text: "SSG: HTML dibuat saat build, disajikan cepat dari CDN." },
+		{ from: "Server", to: "Browser", text: "SSR: HTML dibuat di server per request, sudah berisi data." },
+		{ from: "Browser", text: "CSR: browser menerima halaman kosong, lalu JavaScript mengambil data dan merender." },
+		{ from: "Browser", failed: true, text: "Semuanya CSR? Halaman kosong lebih lama, dan JavaScript yang dikirim besar." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Default di server, client hanya untuk bagian interaktif",
+		"Static untuk halaman yang sama bagi semua orang",
+		"Ambil data di server dekat sumbernya",
+		"Pantau Core Web Vitals (LCP, INP, CLS)",
+	]}
+	donts={[
+		"\"use client\" di layout paling atas",
+		"Mengambil data di useEffect padahal bisa di server",
+		"Secret atau logika izin di client component",
+		"Library besar dikirim ke browser untuk hal kecil",
+	]}
+/>
+
+<AiPrompt
+	text={`Tinjau cara rendering aplikasi [Next.js App Router / Nuxt / Laravel + Inertia] saya dengan aturan berikut:
+- Halaman yang sama untuk semua orang dibuat static. Halaman yang bergantung pada pengguna dirender di server.
+- Data diambil di server, bukan di useEffect, kecuali benar-benar perlu di client.
+- "use client" hanya untuk komponen interaktif sekecil mungkin, tidak di layout atas.
+- Secret dan pengecekan izin tidak pernah berada di kode client.
+- Tunjukkan komponen yang menambah ukuran JavaScript paling besar dan cara menguranginya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "web.dev Rendering on the Web", url: "https://web.dev/articles/rendering-on-the-web" },
+		{ title: "Next.js Server and Client Components", url: "https://nextjs.org/docs/app/getting-started/server-and-client-components" },
+		{ title: "web.dev Web Vitals", url: "https://web.dev/articles/vitals" },
+	]}
+/>

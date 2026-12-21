@@ -126,10 +126,10 @@ export const topics: Topic[] = [
 		title: "File & Storage",
 		summary: "Menerima, menyimpan, dan menyajikan file dengan aman.",
 		subtopics: [
-			{ slug: "secure-uploads", title: "Upload aman", summary: "Membatasi jenis, ukuran, dan nama file yang diunggah.", level: "required" },
-			{ slug: "object-storage", title: "Object storage", summary: "Menyimpan file di S3 atau MinIO, bukan di server aplikasi.", level: "important" },
-			{ slug: "images", title: "Gambar & resize", summary: "Mengecilkan dan menyajikan gambar dengan ukuran yang pas.", level: "important" },
-			{ slug: "signed-urls", title: "Signed URL", summary: "Akses file privat yang hanya berlaku sementara.", level: "advanced" },
+			{ slug: "secure-uploads", title: "Upload aman", summary: "Batasi ekstensi, isi, dan ukuran file, ganti nama dengan nama acak, simpan di luar folder yang bisa menjalankan script.", level: "required", ready: true },
+			{ slug: "object-storage", title: "Object storage", summary: "File disimpan di bucket privat (R2, S3, Supabase), di-upload langsung dengan presigned URL.", level: "important", ready: true },
+			{ slug: "images", title: "Gambar & resize", summary: "Buat beberapa ukuran WebP atau AVIF, tampilkan dengan srcset, dan selalu isi width dan height.", level: "important", ready: true },
+			{ slug: "signed-urls", title: "Signed URL", summary: "Cek izin dulu, lalu beri link file privat yang kedaluwarsa dalam beberapa menit.", level: "advanced", ready: true },
 		],
 	},
 	{
@@ -137,11 +137,11 @@ export const topics: Topic[] = [
 		title: "Performa & Cache",
 		summary: "Membuat aplikasi tetap cepat saat data dan pengguna bertambah.",
 		subtopics: [
-			{ slug: "when-to-cache", title: "Kapan butuh cache", summary: "Mengukur dulu, baru menyimpan hasil yang mahal dihitung.", level: "important" },
-			{ slug: "redis", title: "Redis", summary: "Penyimpanan cepat untuk cache, sesi, dan rate limit.", level: "important" },
-			{ slug: "cache-invalidation", title: "Cache invalidation", summary: "Memastikan cache tidak menampilkan data lama.", level: "advanced" },
-			{ slug: "n-plus-1", title: "N+1 query", summary: "Satu halaman yang diam-diam menjalankan ratusan query.", level: "required" },
-			{ slug: "cdn", title: "CDN", summary: "Menyajikan file statis dari server yang dekat dengan pengguna.", level: "important" },
+			{ slug: "when-to-cache", title: "Kapan butuh cache", summary: "Ukur dulu, perbaiki query dulu, baru cache dengan TTL dan key yang menyertakan semua pembeda.", level: "important", ready: true },
+			{ slug: "redis", title: "Redis", summary: "Penyimpanan di memori untuk cache, sesi, rate limit, lock, dan queue. Data penting tetap di database.", level: "important", ready: true },
+			{ slug: "cache-invalidation", title: "Cache invalidation", summary: "Hapus cache terkait setelah commit saat data berubah, dengan TTL sebagai pengaman.", level: "advanced", ready: true },
+			{ slug: "n-plus-1", title: "N+1 query", summary: "Query di dalam loop. Perbaiki dengan eager loading supaya jumlah query tetap, berapa pun datanya.", level: "required", ready: true },
+			{ slug: "cdn", title: "CDN", summary: "File statis disajikan dari server terdekat dengan cache panjang. Halaman pribadi jangan di-cache publik.", level: "important", ready: true },
 		],
 	},
 	{
@@ -149,11 +149,11 @@ export const topics: Topic[] = [
 		title: "Frontend Dasar",
 		summary: "Hal mendasar di sisi tampilan yang sering terlewat saat ngoding cepat.",
 		subtopics: [
-			{ slug: "rendering", title: "Rendering", summary: "SSR, CSR, dan SSG: di mana halaman dibuat, dan dampaknya.", level: "required" },
-			{ slug: "state", title: "State", summary: "Menyimpan data tampilan di tempat yang tepat.", level: "important" },
-			{ slug: "forms", title: "Form & validasi", summary: "Form yang jelas, divalidasi di browser dan tetap dicek di server.", level: "required" },
-			{ slug: "loading-error-states", title: "Loading & error state", summary: "Apa yang dilihat pengguna saat menunggu atau saat gagal.", level: "required" },
-			{ slug: "accessibility", title: "Aksesibilitas", summary: "Aplikasi yang bisa dipakai dengan keyboard dan pembaca layar.", level: "important" },
+			{ slug: "rendering", title: "Rendering", summary: "Static untuk yang sama bagi semua orang, server untuk data per pengguna, client hanya untuk bagian interaktif.", level: "required", ready: true },
+			{ slug: "state", title: "State", summary: "Data server lewat fetching, filter di URL, state lokal untuk tampilan, store global hanya jika perlu.", level: "important", ready: true },
+			{ slug: "forms", title: "Form & validasi", summary: "Label jelas, error di dekat field, tombol mati saat mengirim, dan validasi ulang di server.", level: "required", ready: true },
+			{ slug: "loading-error-states", title: "Loading & error state", summary: "Selalu siapkan empat keadaan: loading (skeleton), kosong, error dengan Coba lagi, dan berhasil.", level: "required", ready: true },
+			{ slug: "accessibility", title: "Aksesibilitas", summary: "Elemen HTML asli, bisa dipakai dengan keyboard, fokus terlihat, kontras cukup, dan ada alt.", level: "important", ready: true },
 		],
 	},
 	{
