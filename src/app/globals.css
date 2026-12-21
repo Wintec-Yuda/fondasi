@@ -67,20 +67,21 @@ body {
 	font-size: 1.125rem;
 	font-weight: 600;
 }
-.prose-fondasi a {
+.prose-fondasi a:not(.not-prose *) {
 	color: var(--accent);
 	text-decoration: underline;
 	text-underline-offset: 3px;
 }
-.prose-fondasi ul {
+/* Komponen bertanda not-prose mengatur gayanya sendiri */
+.prose-fondasi ul:not(.not-prose *) {
 	list-style: disc;
 	padding-left: 1.25rem;
 }
-.prose-fondasi ol {
+.prose-fondasi ol:not(.not-prose *) {
 	list-style: decimal;
 	padding-left: 1.25rem;
 }
-.prose-fondasi li + li {
+.prose-fondasi li:not(.not-prose *) + li {
 	margin-top: 0.35rem;
 }
 .prose-fondasi :not(pre) > code {

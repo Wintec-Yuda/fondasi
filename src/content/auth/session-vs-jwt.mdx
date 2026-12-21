@@ -1,136 +1,52 @@
-import { exerciseCode } from "./session-vs-jwt-exercise";
-
-HTTP tidak punya ingatan: setiap request berdiri sendiri. Setelah [login](/auth/login) berhasil, server butuh cara untuk tetap mengenali pengguna
-di request berikutnya. Ada dua cara utama: **session**, di mana server yang mengingat, dan **JWT**, di mana pengguna membawa bukti yang sudah
-ditandatangani server.
-
-Keduanya bisa aman dan keduanya bisa bocor. Yang penting adalah memilih sesuai jenis aplikasinya, bukan memilih yang sedang populer.
-
-## 5W1H
-
-<FiveWOneH>
-	<Question label="Apa">
-		**Session:** server menyimpan data login di database atau Redis, lalu browser hanya memegang ID acak di cookie. **JWT (JSON Web Token):**
-		server membuat token berisi data seperti ID pengguna dan masa berlaku, lalu menandatanganinya. Server berikutnya cukup memeriksa tanda
-		tangan itu tanpa mencari ke database.
-	</Question>
-	<Question label="Kenapa">
-		Supaya pengguna tidak perlu mengirim password di setiap request, dan server tetap tahu siapa yang meminta.
-	</Question>
-	<Question label="Kapan">
-		**Session** untuk aplikasi web, ketika frontend dan backend milik kamu sendiri. **JWT** untuk komunikasi antar layanan, token akses
-		berumur pendek di OAuth dan OpenID Connect, atau ketika banyak layanan perlu memeriksa token tanpa berbagi database.
-	</Question>
-	<Question label="Di mana">
-		Data session ada di server. Data JWT ada **di dalam token** yang dibawa pengguna, dan isinya bisa dibaca siapa saja karena hanya
-		di-encode, bukan dienkripsi. Untuk aplikasi web, keduanya sebaiknya dikirim lewat cookie HttpOnly, bukan disimpan di localStorage.
-	</Question>
-	<Question label="Siapa">
-		Server auth yang menerbitkan session atau token, browser atau aplikasi mobile yang membawanya, dan API atau layanan lain yang
-		memeriksanya di setiap request.
-	</Question>
-	<Question label="Bagaimana">
-		Session: cari ID-nya di penyimpanan sesi, dan jika ada serta belum kedaluwarsa, pengguna dikenali. JWT: periksa tanda tangan,
-		algoritma, masa berlaku, dan penerbitnya, lalu percayai isinya. Alur lengkapnya ada di bawah.
-	</Question>
-</FiveWOneH>
-
-## Alur
-
-### Session
-
-<Flow
-	steps={[
-		{ from: "Server", to: "Database / Redis", text: "Setelah login berhasil, server membuat sesi berisi ID pengguna dan masa berlaku, dengan ID sesi acak yang panjang." },
-		{ from: "Server", to: "Browser", text: "Server mengirim ID sesi lewat cookie: Set-Cookie: sid=…; HttpOnly; Secure; SameSite=Lax" },
-		{ from: "Browser", to: "Server", text: "Setiap request berikutnya otomatis membawa cookie itu." },
-		{ from: "Server", to: "Database / Redis", text: "Server mencari sesi berdasarkan ID. Jika ada dan belum kedaluwarsa, pengguna dikenali." },
-		{ from: "Server", to: "Database / Redis", text: "Saat logout atau ganti password, sesi dihapus. Request berikutnya langsung ditolak." },
+<QuickPick
+	items={[
+		{ when: "Aplikasi web milik sendiri", use: "Session + cookie HttpOnly" },
+		{ when: "Aplikasi mobile", use: "Token akses pendek + refresh token, simpan di Keychain / Keystore" },
+		{ when: "Antar layanan, OAuth, OpenID Connect", use: "JWT berumur pendek, tanda tangan asimetris (RS256 / ES256)" },
 	]}
 />
 
-### JWT
-
-<Flow
+<AnimatedFlow
+	title="Session: server yang mengingat"
+	nodes={["Browser", "Server", "Redis / DB"]}
 	steps={[
-		{ from: "Server", text: "Setelah login berhasil, server membuat token akses berumur pendek dan menandatanganinya dengan kunci rahasia atau kunci privat." },
-		{ from: "Server", to: "Klien", text: "Token dikirim ke klien, biasanya bersama refresh token yang berumur lebih panjang dan disimpan juga di server." },
-		{ from: "Klien", to: "API", text: "Klien mengirim token akses di setiap request, lewat cookie atau header Authorization: Bearer …" },
-		{ from: "API", text: "API memverifikasi tanda tangan, algoritma, masa berlaku (exp), penerbit (iss), dan tujuan (aud), tanpa mencari ke database." },
-		{
-			from: "API",
-			to: "Klien",
-			failed: true,
-			text: "Jika token akses kedaluwarsa, API menolak. Klien memakai refresh token untuk meminta token baru, dan server bisa menolak jika refresh token sudah dicabut.",
-		},
+		{ from: "Server", to: "Redis / DB", text: "Login berhasil: simpan sesi dengan ID acak dan masa berlaku." },
+		{ from: "Server", to: "Browser", text: "Kirim ID sesi lewat cookie HttpOnly." },
+		{ from: "Browser", to: "Server", text: "Request berikutnya membawa cookie itu." },
+		{ from: "Server", to: "Redis / DB", text: "Cari sesinya. Ada dan belum kedaluwarsa? Pengguna dikenali." },
+		{ from: "Server", to: "Redis / DB", failed: true, text: "Logout: hapus sesi. Cookie lama langsung tidak berlaku." },
 	]}
 />
 
-Isi JWT terdiri dari tiga bagian yang dipisah titik: header, payload, dan tanda tangan. Payload-nya hanya di-encode dengan Base64URL, jadi siapa
-pun bisa membacanya. Contoh payload setelah di-decode:
+<AnimatedFlow
+	title="JWT: pengguna membawa bukti"
+	nodes={["Klien", "Server auth", "API"]}
+	steps={[
+		{ from: "Server auth", to: "Klien", text: "Login berhasil: kirim token akses (berlaku beberapa menit) dan refresh token." },
+		{ from: "Klien", to: "API", text: "Kirim token akses di setiap request." },
+		{ from: "API", text: "Verifikasi tanda tangan, exp, iss, dan aud, tanpa mencari ke database." },
+		{ from: "API", to: "Klien", failed: true, text: "Token kedaluwarsa? Ditolak dengan 401." },
+		{ from: "Klien", to: "Server auth", text: "Tukar refresh token dengan token baru. Ditolak jika sudah dicabut." },
+	]}
+/>
 
-```json
-{
-  "sub": "8f14e45f",
-  "iss": "https://auth.contoh.id",
-  "aud": "api.contoh.id",
-  "iat": 1766300000,
-  "exp": 1766300900
-}
-```
-
-Tanda tangan menjamin isinya **tidak diubah**, bukan menjamin isinya **rahasia**.
-
-## Perbandingan
-
-| Aspek | Session | JWT |
-| --- | --- | --- |
-| Data login disimpan di | Server (database atau Redis) | Di dalam token, dibawa klien |
-| Cara memeriksa | Mencari ID sesi di penyimpanan | Memverifikasi tanda tangan, tanpa mencari ke database |
-| Logout dan pencabutan | Hapus sesi, langsung berlaku | Sulit sebelum token kedaluwarsa. Butuh token berumur pendek dan refresh token yang bisa dicabut |
-| Perubahan role atau akun diblokir | Langsung berlaku | Baru berlaku setelah token diganti |
-| Ukuran yang dikirim tiap request | ID pendek | Lebih besar, karena seluruh isi token ikut terkirim |
-| Dipakai banyak layanan | Butuh penyimpanan sesi bersama | Cukup bagikan kunci publik (misalnya RS256 atau ES256) |
-
-## Pilihan terbaik
-
-<Callout type="best">
-- **Aplikasi web milik sendiri** (frontend dan backend satu pemilik): pakai **session dengan cookie HttpOnly**. Ini pilihan default yang paling
-  sederhana dan paling mudah dicabut. Laravel menyediakan ini lewat session guard, termasuk untuk SPA lewat Sanctum.
-- **Aplikasi mobile:** pakai token akses berumur pendek dan refresh token, disimpan di Keychain (iOS) atau Keystore (Android). Tokennya tidak harus
-  JWT. Token acak yang dicek ke database, seperti API token Sanctum, juga aman dan lebih mudah dicabut.
-- **Antar layanan, OAuth, atau OpenID Connect:** di sinilah JWT paling cocok. Gunakan masa berlaku pendek dan tanda tangan asimetris, supaya
-  layanan lain hanya butuh kunci publik.
-</Callout>
-
-Jika kamu memakai JWT, aturan berikut wajib:
-
-| Aturan | Alasan |
-| --- | --- |
-| Selalu **verify**, jangan hanya **decode** | Decode hanya membaca isi. Tanpa verifikasi tanda tangan, siapa pun bisa membuat token palsu. |
-| Kunci daftar algoritma yang diterima | Mencegah serangan yang mengganti algoritma, termasuk algoritma `none` (RFC 8725). |
-| Periksa `exp`, `iss`, dan `aud` | Token kedaluwarsa, dari penerbit lain, atau untuk layanan lain harus ditolak. |
-| Masa berlaku token akses pendek, dalam hitungan menit | Jika token dicuri, waktu penyalahgunaannya terbatas. |
-| Refresh token disimpan di server, dirotasi setiap dipakai | Bisa dicabut saat logout, dan pencurian terdeteksi jika token lama dipakai lagi (RFC 9700). |
-| Payload hanya berisi ID dan data yang tidak rahasia | Isi payload bisa dibaca siapa pun. |
-| Secret panjang dan acak, dari environment variable | Secret yang lemah bisa ditebak, lalu dipakai untuk memalsukan token. |
-
-## Kesalahan umum
-
-<Callout type="mistake">
-- Memilih JWT karena "lebih modern" atau "stateless", padahal aplikasinya web biasa dan butuh logout yang benar-benar mencabut akses.
-- Menyimpan token di `localStorage`, sehingga bisa dicuri lewat XSS.
-- Memakai `decode` alih-alih `verify`, atau tidak mengunci algoritma.
-- Menaruh data sensitif di payload, seperti email pribadi, nomor telepon, atau hash password.
-- Token akses berlaku berhari-hari tanpa refresh token, sehingga token curian bisa dipakai lama.
-- Logout hanya menghapus token di klien, padahal token masih sah sampai kedaluwarsa.
-- Mengecek role hanya dari isi token yang berumur panjang, sehingga pengguna yang sudah diturunkan atau diblokir masih punya akses.
-- Mengira session tidak bisa di-scale. Session yang disimpan di Redis bisa dipakai banyak server sekaligus.
-</Callout>
-
-## Minta ke AI
-
-AI sering memilih JWT di `localStorage` karena pola itu paling banyak muncul di tutorial. Ceritakan jenis aplikasinya, lalu minta alasannya.
+<DoDont
+	dos={[
+		"JWT: selalu verify, jangan cuma decode",
+		"Kunci daftar algoritma yang diterima",
+		"Cek exp, iss, dan aud",
+		"Token akses berlaku beberapa menit saja",
+		"Refresh token disimpan di server, dirotasi, bisa dicabut",
+		"Payload cuma berisi ID pengguna",
+	]}
+	donts={[
+		"Pilih JWT cuma karena populer",
+		"Data rahasia di payload, karena isinya bisa dibaca siapa pun",
+		"Token di localStorage",
+		"Token berlaku berhari-hari tanpa refresh token",
+		"Logout cuma menghapus token di klien",
+	]}
+/>
 
 <AiPrompt
 	text={`Saya membangun [aplikasi web / aplikasi mobile / API untuk layanan lain] dengan [framework].
@@ -148,48 +64,12 @@ Jika memakai JWT:
 Tunjukkan di mana setiap aturan diterapkan dalam kode.`}
 />
 
-## Cek hasil AI
-
-<AiChecklist
-	items={[
-		"Pilihan session atau JWT sesuai jenis aplikasi, dan AI menjelaskan alasannya.",
-		"Token atau ID sesi tidak disimpan di localStorage atau sessionStorage.",
-		"Jika JWT: kode memakai verify (bukan decode) dan menyebutkan algoritma yang diterima.",
-		"Jika JWT: exp, iss, dan aud diperiksa, dan masa berlaku token akses pendek.",
-		"Jika JWT: refresh token disimpan di server, dirotasi, dan dicabut saat logout.",
-		"Payload token hanya berisi ID dan data yang tidak rahasia.",
-		"Logout benar-benar mencabut akses di server, sudah dicoba dengan memakai token atau cookie lama setelah logout.",
-		"Mengubah role atau memblokir akun langsung berlaku, atau paling lambat setelah token akses kedaluwarsa.",
-	]}
-/>
-
-## Latihan
-
-<Exercise
-	question="AI memakai JWT untuk aplikasi web ini. Kodenya berjalan, tapi ada minimal enam masalah. Temukan sebelum membuka jawaban."
-	code={exerciseCode}
->
-1. **`jwt.decode` tidak memverifikasi apa pun.** Siapa pun bisa membuat token sendiri berisi `"role": "admin"`, dan middleware ini menerimanya.
-   Gunakan `jwt.verify` dengan secret dan daftar algoritma yang diterima.
-2. **Hash password ada di payload.** Payload bisa dibaca siapa pun yang memegang token. Isi token cukup ID pengguna.
-3. **Email juga ada di payload.** Data pribadi tidak perlu ikut di setiap request dan ikut terbaca jika token bocor.
-4. **Berlaku 30 hari tanpa refresh token.** Token curian bisa dipakai selama sebulan, dan tidak ada cara untuk mencabutnya.
-5. **Logout hanya menghapus token di browser.** Token yang sama masih sah di server sampai kedaluwarsa.
-6. **Role diambil dari token yang berumur panjang.** Admin yang diturunkan jabatannya tetap dianggap admin sampai tokennya habis.
-7. **Token disimpan di `localStorage`.** Satu celah XSS cukup untuk mencurinya.
-
-Untuk aplikasi web seperti ini, solusi paling sederhana justru beralih ke session dengan cookie HttpOnly. Jika tetap memakai JWT, terapkan semua
-aturan di bagian Pilihan terbaik: verifikasi penuh, token akses berumur pendek, dan refresh token yang disimpan di server.
-</Exercise>
-
-## Sumber
-
 <Sources
 	items={[
-		{ title: "RFC 7519 — JSON Web Token (JWT)", url: "https://www.rfc-editor.org/rfc/rfc7519" },
-		{ title: "RFC 8725 — JSON Web Token Best Current Practices", url: "https://www.rfc-editor.org/rfc/rfc8725" },
-		{ title: "RFC 9700 — Best Current Practice for OAuth 2.0 Security", url: "https://www.rfc-editor.org/rfc/rfc9700" },
-		{ title: "OWASP — JSON Web Token Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html" },
-		{ title: "OWASP — Session Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" },
+		{ title: "RFC 7519 (JWT)", url: "https://www.rfc-editor.org/rfc/rfc7519" },
+		{ title: "RFC 8725 (JWT BCP)", url: "https://www.rfc-editor.org/rfc/rfc8725" },
+		{ title: "RFC 9700 (OAuth BCP)", url: "https://www.rfc-editor.org/rfc/rfc9700" },
+		{ title: "OWASP JWT", url: "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html" },
+		{ title: "OWASP Session Management", url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" },
 	]}
 />

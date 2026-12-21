@@ -3,15 +3,11 @@ import { LevelBadge } from "@/components/level-badge";
 import { levelInfo, topics, totalReady, totalSubtopics, type Level } from "@/content/topics";
 
 const pageSections = [
-	{ title: "5W1H", body: "Apa, kenapa, kapan, di mana, siapa, dan bagaimana, dalam bahasa yang lugas." },
-	{ title: "Alur", body: "Langkah demi langkah dari browser ke server ke database, termasuk saat gagal." },
-	{ title: "Pilihan terbaik", body: "Rekomendasi yang jelas beserta alasannya, bukan sekadar daftar opsi." },
-	{ title: "Kesalahan umum", body: "Celah yang paling sering muncul, termasuk di kode buatan AI." },
-	{ title: "Minta ke AI", body: "Contoh prompt yang menyebut aturan pentingnya, siap disalin." },
-	{ title: "Cek hasil AI", body: "Checklist untuk me-review kode yang ditulis AI sebelum dipakai." },
-	{ title: "Latihan", body: "Potongan kode yang terlihat benar tapi bercelah. Temukan masalahnya." },
-	{ title: "Sumber", body: "Setiap rekomendasi merujuk OWASP, MDN, RFC, atau dokumentasi resmi." },
-];
+	{ title: "Alur beranimasi", body: "Urutan dari browser ke server ke database, termasuk saat gagal." },
+	{ title: "Wajib dan jangan", body: "Aturan penting dalam satu baris, tanpa paragraf panjang." },
+	{ title: "Prompt AI", body: "Prompt yang sudah menyebut aturannya, tinggal salin." },
+	{ title: "Sumber", body: "Rujukan OWASP, MDN, RFC, atau dokumentasi resmi." },
+]
 
 export default function Home() {
 	return (
@@ -19,9 +15,8 @@ export default function Home() {
 			<p className="text-sm font-medium text-accent">Fondasi</p>
 			<h1 className="mt-2 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Fundamental untuk vibe coding.</h1>
 			<p className="mt-5 text-lg leading-relaxed text-muted">
-				AI bisa menulis kodenya, tapi kamu yang harus paham fondasinya. Fondasi menjelaskan hal mendasar dalam membuat website dan aplikasi, mulai dari
-				login sampai deployment: apa itu, kenapa perlu, kapan dipakai, dan pilihan terbaiknya. Setiap halaman juga menunjukkan cara meminta ke AI dan
-				cara memeriksa hasilnya.
+				Contekan fundamental sebelum membuat fitur. Satu halaman per fitur, cukup dilihat sekilas: alurnya, yang wajib dan yang jangan, lalu prompt
+				untuk AI.
 			</p>
 			<div className="mt-7 flex flex-wrap gap-3">
 				<Link href="/auth/login" className="rounded-lg bg-fg px-4 py-2.5 text-sm font-medium text-bg transition-opacity hover:opacity-85">

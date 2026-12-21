@@ -1,86 +1,63 @@
-// Komponen yang dipakai di dalam file MDX materi.
-import type { ReactNode } from "react";
+// Komponen statis yang dipakai di dalam file MDX materi.
 
-/* ── 5W1H ── */
-
-export function FiveWOneH({ children }: { children: ReactNode }) {
-	return <dl className="not-prose grid gap-3 sm:grid-cols-2">{children}</dl>;
+/** Dua kolom: yang wajib dilakukan dan yang jangan dilakukan. Satu baris per poin. */
+export function DoDont({ dos, donts }: { dos: string[]; donts: string[] }) {
+	return (
+		<div className="not-prose grid gap-3 sm:grid-cols-2">
+			<List label="Wajib" items={dos} mark="✓" className="text-emerald-700 dark:text-emerald-400" />
+			<List label="Jangan" items={donts} mark="✕" className="text-rose-700 dark:text-rose-400" />
+		</div>
+	);
 }
 
-export function Question({ label, children }: { label: string; children: ReactNode }) {
+function List({ label, items, mark, className }: { label: string; items: string[]; mark: string; className: string }) {
 	return (
 		<div className="rounded-xl border border-line bg-surface p-4">
-			<dt className="text-xs font-semibold tracking-wide text-accent uppercase">{label}</dt>
-			<dd className="mt-1.5 text-[0.9375rem] leading-relaxed">{children}</dd>
+			<p className={`text-xs font-semibold tracking-wide uppercase ${className}`}>{label}</p>
+			<ul className="mt-2.5 space-y-1.5">
+				{items.map((item) => (
+					<li key={item} className="flex gap-2.5 text-sm leading-relaxed">
+						<span aria-hidden className={`font-semibold ${className}`}>
+							{mark}
+						</span>
+						<span>{item}</span>
+					</li>
+				))}
+			</ul>
 		</div>
 	);
 }
 
-/* ── Alur ── */
-
-type FlowStep = { from: string; to?: string; text: string; failed?: boolean };
-
-export function Flow({ steps }: { steps: FlowStep[] }) {
+/** Pilihan cepat: kondisi di kiri, pilihan yang dipakai di kanan. */
+export function QuickPick({ items }: { items: { when: string; use: string }[] }) {
 	return (
-		<ol className="not-prose space-y-2">
-			{steps.map((step, i) => (
-				<li
-					key={i}
-					className={`flex gap-3 rounded-xl border p-3 ${step.failed ? "border-rose-300 bg-rose-50/60 dark:border-rose-900 dark:bg-rose-950/30" : "border-line bg-surface"}`}
-				>
-					<span
-						className={`grid size-6 shrink-0 place-items-center rounded-full font-mono text-xs ${step.failed ? "bg-rose-600 text-white" : "bg-fg text-bg"}`}
-					>
-						{step.failed ? "!" : i + 1}
-					</span>
-					<div className="min-w-0">
-						<p className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-muted">
-							<span className="rounded border border-line px-1.5 py-px">{step.from}</span>
-							{step.to && (
-								<>
-									<span aria-label="ke">→</span>
-									<span className="rounded border border-line px-1.5 py-px">{step.to}</span>
-								</>
-							)}
-						</p>
-						<p className="mt-1 text-[0.9375rem] leading-relaxed">{step.text}</p>
+		<div className="not-prose rounded-xl border border-line bg-surface p-4">
+			<p className="text-xs font-semibold tracking-wide text-accent uppercase">Pakai yang mana</p>
+			<dl className="mt-2.5 divide-y divide-line">
+				{items.map((item) => (
+					<div key={item.when} className="grid gap-1 py-2 text-sm leading-relaxed sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
+						<dt className="text-muted">{item.when}</dt>
+						<dd className="font-medium">{item.use}</dd>
 					</div>
-				</li>
-			))}
-		</ol>
-	);
-}
-
-/* ── Callout ── */
-
-const calloutStyles = {
-	best: { label: "Pilihan terbaik", className: "border-emerald-300 bg-emerald-50/70 dark:border-emerald-900 dark:bg-emerald-950/30" },
-	mistake: { label: "Kesalahan umum", className: "border-rose-300 bg-rose-50/70 dark:border-rose-900 dark:bg-rose-950/30" },
-	note: { label: "Catatan", className: "border-line bg-surface" },
-} as const;
-
-export function Callout({ type = "note", title, children }: { type?: keyof typeof calloutStyles; title?: string; children: ReactNode }) {
-	const style = calloutStyles[type];
-	return (
-		<div className={`rounded-xl border p-4 ${style.className}`}>
-			<p className="text-sm font-semibold">{title ?? style.label}</p>
-			<div className="prose-fondasi mt-2 text-[0.9375rem]">{children}</div>
+				))}
+			</dl>
 		</div>
 	);
 }
 
-/* ── Sumber ── */
-
+/** Sumber rujukan, ditampilkan kecil di bawah. */
 export function Sources({ items }: { items: { title: string; url: string }[] }) {
 	return (
-		<ul className="not-prose space-y-1.5 text-[0.9375rem]">
-			{items.map((item) => (
-				<li key={item.url}>
-					<a href={item.url} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-4">
+		<p className="not-prose text-xs leading-relaxed text-muted">
+			Sumber:{" "}
+			{items.map((item, i) => (
+				<span key={item.url}>
+					{i > 0 && " · "}
+					<a href={item.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-accent">
 						{item.title}
 					</a>
-				</li>
+				</span>
 			))}
-		</ul>
+		</p>
 	);
 }

@@ -15,7 +15,7 @@ npm run dev
 2. Daftarkan file itu di `src/content/registry.ts`.
 3. Tandai subtopiknya `ready: true` di `src/content/topics.ts`.
 
-Komponen yang bisa dipakai di MDX: `FiveWOneH` dan `Question`, `Flow`, `Callout`, `AiPrompt`, `AiChecklist`, `Exercise`, dan `Sources`. Kode latihan yang panjang disimpan di file `.ts` terpisah (contoh: `login-exercise.ts`) supaya indentasinya tidak hilang.
+Setiap halaman adalah contekan singkat, bukan materi belajar panjang. Komponen yang bisa dipakai di MDX: `AnimatedFlow` (alur beranimasi), `DoDont` (wajib dan jangan), `QuickPick` (pakai yang mana), `AiPrompt`, dan `Sources`. Ringkasan satu kalimat di `topics.ts` tampil sebagai intinya di atas halaman.
 
 Aturan AI per topik ada di `src/content/ai-rules.ts` dan bisa diunduh di `/ai-rules/<topic>.md`.
 
