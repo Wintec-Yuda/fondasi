@@ -38,7 +38,7 @@ export const topics: Topic[] = [
 			{ slug: "logout", title: "Logout", summary: "Menghapus sesi di server, bukan cuma cookie di browser. Termasuk keluar dari semua perangkat.", level: "required", ready: true },
 			{ slug: "password-reset", title: "Lupa & reset password", summary: "Link berisi token acak sekali pakai dikirim ke email, lalu password baru disimpan dan semua sesi dicabut.", level: "required", ready: true },
 			{ slug: "oauth", title: "Login sosial (OAuth)", summary: "Google atau GitHub yang memeriksa password, lalu servermu menerima identitas pengguna dan membuat sesi sendiri.", level: "important", ready: true },
-			{ slug: "2fa-passkey", title: "2FA & passkey", summary: "Lapisan kedua di atas password, sampai login tanpa password.", level: "advanced" },
+			{ slug: "2fa-passkey", title: "2FA & passkey", summary: "Kode dari aplikasi authenticator sebagai lapisan kedua, atau passkey yang menggantikan password dan tahan phishing.", level: "advanced", ready: true },
 		],
 	},
 	{

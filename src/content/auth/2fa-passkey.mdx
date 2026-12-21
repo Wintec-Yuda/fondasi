@@ -1,0 +1,76 @@
+<QuickPick
+	items={[
+		{ when: "Paling aman, tahan phishing", use: "Passkey (WebAuthn)" },
+		{ when: "Umum dan mudah dipasang", use: "Aplikasi authenticator (TOTP), plus kode pemulihan" },
+		{ when: "Hindari untuk data pribadi atau uang", use: "Kode lewat SMS (rawan SIM swap)" },
+	]}
+/>
+
+<AnimatedFlow
+	title="2FA dengan aplikasi authenticator"
+	nodes={["Browser", "Server", "Database"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "Email dan password benar. Sesi masih setengah jalan, belum boleh akses apa pun." },
+		{ from: "Server", to: "Browser", text: "Minta kode 6 digit dari aplikasi authenticator." },
+		{ from: "Browser", to: "Server", text: "Kirim kode." },
+		{ from: "Server", to: "Database", text: "Dekripsi secret TOTP, cocokkan kode untuk waktu sekarang (paling jauh satu langkah sebelumnya)." },
+		{ from: "Server", to: "Browser", failed: true, text: "Kode salah atau sudah pernah dipakai? Tolak dan hitung percobaannya." },
+		{ from: "Server", to: "Browser", text: "Kode benar: buat ID sesi baru, sekarang login penuh." },
+	]}
+/>
+
+<AnimatedFlow
+	title="Login dengan passkey"
+	nodes={["Perangkat", "Browser", "Server"]}
+	steps={[
+		{ from: "Server", to: "Browser", text: "Kirim challenge acak sekali pakai." },
+		{ from: "Browser", to: "Perangkat", text: "Perangkat minta sidik jari, wajah, atau PIN." },
+		{ from: "Perangkat", to: "Browser", text: "Kunci privat di perangkat menandatangani challenge. Kunci privat tidak pernah keluar." },
+		{ from: "Browser", to: "Server", text: "Kirim tanda tangan beserta ID kredensial." },
+		{ from: "Server", text: "Verifikasi tanda tangan dengan kunci publik, challenge, origin, dan flag user verification." },
+		{ from: "Server", to: "Browser", text: "Cocok: buat sesi baru." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Pakai library: SimpleWebAuthn atau bawaan framework",
+		"Secret TOTP disimpan terenkripsi, jangan dikirim lagi ke klien",
+		"Kode TOTP yang sudah dipakai tidak boleh dipakai lagi",
+		"Batasi percobaan kode 2FA",
+		"Beri kode pemulihan sekali pakai, disimpan sebagai hash",
+		"Aktifkan 2FA setelah pengguna berhasil memasukkan satu kode",
+		"Ganti atau matikan 2FA: minta verifikasi ulang, kirim email pemberitahuan",
+		"Passkey: cek challenge, origin, dan flag user verification",
+	]}
+	donts={[
+		"Akses penuh sebelum langkah 2FA selesai",
+		"SMS untuk aplikasi berisi data pribadi atau uang",
+		"Jendela waktu TOTP yang dilebarkan untuk semua pengguna",
+		"Menulis kode OTP ke log",
+		"Mematikan 2FA cukup dengan sesi yang sedang aktif",
+	]}
+/>
+
+<AiPrompt
+	text={`Tambahkan 2FA dan passkey ke aplikasi web [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Pakai library yang sudah teruji untuk TOTP dan WebAuthn (misalnya SimpleWebAuthn, atau fitur bawaan framework).
+- 2FA aplikasi authenticator (TOTP): secret disimpan terenkripsi dan tidak pernah dikirim lagi ke klien setelah pendaftaran. Terima kode untuk langkah waktu sekarang dan paling jauh satu langkah sebelumnya. Tolak kode yang sudah pernah dipakai.
+- Setelah password benar, sesi berstatus belum lengkap dan tidak boleh mengakses apa pun sampai kode 2FA benar. Setelah itu buat ID sesi baru.
+- Batasi percobaan kode 2FA. Jangan menulis kode ke log.
+- 2FA baru aktif setelah pengguna berhasil memasukkan satu kode. Berikan kode pemulihan sekali pakai yang disimpan sebagai hash.
+- Mengganti atau mematikan 2FA butuh verifikasi ulang dengan faktor yang sudah ada, dan kirim email pemberitahuan.
+- Passkey: challenge acak sekali pakai, wajibkan user verification, dan verifikasi tanda tangan, challenge, origin, serta rpId di server. Simpan ID kredensial dan kunci publiknya.
+- Jangan pakai SMS sebagai faktor kedua.
+Jelaskan di mana setiap aturan diterapkan dalam kode.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP Multifactor Authentication", url: "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html" },
+		{ title: "OWASP Passkey Security", url: "https://cheatsheetseries.owasp.org/cheatsheets/Passkey_Security_Cheat_Sheet.html" },
+		{ title: "RFC 6238 (TOTP)", url: "https://www.rfc-editor.org/rfc/rfc6238" },
+		{ title: "W3C WebAuthn", url: "https://www.w3.org/TR/webauthn-3/" },
+		{ title: "passkeys.dev", url: "https://passkeys.dev/docs/intro/what-are-passkeys/" },
+	]}
+/>
