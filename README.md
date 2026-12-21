@@ -1,6 +1,6 @@
 # Fondasi
 
-Fundamental untuk vibe coding. Contekan berbahasa Indonesia untuk 70 hal mendasar dalam membuat website dan aplikasi (12 topik, dari autentikasi sampai testing). Setiap halaman cukup dilihat sekilas sebelum membuat fitur: alurnya, yang wajib dan yang jangan, lalu prompt AI yang siap disalin.
+Fundamental untuk vibe coding. Contekan berbahasa Indonesia untuk hal-hal mendasar dalam membuat website dan aplikasi, dari merancang app (Core) sampai testing. Setiap halaman cukup dilihat sekilas sebelum membuat fitur: alurnya, yang wajib dan yang jangan, lalu prompt AI yang siap disalin.
 
 ## Menjalankan di lokal
 
@@ -15,7 +15,7 @@ npm run dev
 2. Daftarkan file itu di `src/content/registry.ts`.
 3. Tandai subtopiknya `ready: true` di `src/content/topics.ts`.
 
-Setiap halaman adalah contekan singkat, bukan materi belajar panjang. Komponen yang bisa dipakai di MDX: `AnimatedFlow` (alur beranimasi), `RelationDiagram` (relasi tabel dan uji constraint), `DoDont` (wajib dan jangan), `QuickPick` (pakai yang mana), `AiPrompt`, dan `Sources`. Ringkasan satu kalimat di `topics.ts` tampil sebagai intinya di atas halaman.
+Setiap halaman adalah contekan singkat, bukan materi belajar panjang. Komponen yang bisa dipakai di MDX: `AnimatedFlow` (alur beranimasi), `RelationDiagram` (relasi tabel dan uji constraint), `DomainMap` (peta tabel per domain, monolith ↔ microservice), `DoDont` (wajib dan jangan), `QuickPick` (pakai yang mana), `AiPrompt`, dan `Sources`. Ringkasan satu kalimat di `topics.ts` tampil sebagai intinya di atas halaman.
 
 Aturan AI per topik ada di `src/content/ai-rules.ts` dan bisa diunduh di `/ai-rules/<topic>.md`.
 

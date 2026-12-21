@@ -1,0 +1,183 @@
+<QuickPick
+	items={[
+		{ when: "Ragu entitas atau kolom", use: "Entitas jika punya identitas dan siklus hidup sendiri, atau perlu dicari terpisah. Selain itu cukup kolom" },
+		{ when: "Menentukan relasi", use: "Tanya dua arah: 1 toko punya berapa produk, 1 produk milik berapa toko. Lalu: wajib atau boleh kosong" },
+		{ when: "Sekarang satu, nanti mungkin banyak", use: "Desain banyak dari awal, misalnya store_members (store_id, user_id, role)" },
+		{ when: "Relasinya punya data sendiri (qty, role, harga)", use: "Jadikan entitas penuh: order_items, store_members" },
+		{ when: "Data bisa berubah tapi transaksi harus tetap", use: "Snapshot: salin nama dan harga produk ke order_items, alamat ke orders" },
+		{ when: "Angka yang sering berubah (stok, saldo)", use: "Ledger: catat setiap pergerakan di stock_movements, totalnya dihitung atau di-cache" },
+		{ when: "Bertingkat (kategori, struktur organisasi)", use: "Self-reference: categories.parent_id → categories.id" },
+		{ when: "Berlaku per periode (harga, gaji)", use: "Kolom effective_from, baris baru setiap ada perubahan" },
+		{ when: "Monolith", use: "Satu database dan FK di semua relasi, tapi tabel tetap dikelompokkan per domain" },
+		{ when: "Microservice", use: "Database per service, rujukan antar service cukup id tanpa FK, simpan snapshot, checkout jadi saga" },
+		{ when: "Menyimpan ERD", use: "DBML di repo (dbdiagram.io), di-review lewat PR bersama migrasinya" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Cara membuat ERD"
+	nodes={["Cerita", "Entitas", "Relasi", "Domain"]}
+	steps={[
+		{ from: "Cerita", text: "Tulis alur bisnis dalam kalimat: pemilik membuka toko, toko menjual produk, pembeli memesan." },
+		{ from: "Cerita", to: "Entitas", text: "Kata benda jadi calon entitas. Yang tidak punya identitas sendiri cukup jadi kolom." },
+		{ from: "Entitas", to: "Relasi", text: "Untuk setiap pasangan, tanya dua arah: 1 toko punya banyak produk, 1 produk milik 1 toko." },
+		{ from: "Relasi", text: "Banyak ke banyak dan relasi yang punya data jadi tabel sendiri: product_tag, order_items." },
+		{ from: "Relasi", to: "Domain", text: "Kelompokkan tabel per domain: Akun, Toko, Katalog, Pesanan, dan seterusnya." },
+		{ from: "Domain", failed: true, text: "Uji dengan 5 query yang paling sering dipakai. Kalau butuh join aneh atau datanya tidak ada, ERD-nya belum pas." },
+	]}
+/>
+
+<RelationDiagram
+	title="Relasi & kardinalitas"
+	modes={[
+		{
+			key: "one-to-many",
+			label: "1 – banyak",
+			note: "Satu pengguna punya banyak pesanan. Foreign key selalu ada di sisi banyak: orders.user_id.",
+			tables: [
+				{ name: "users", columns: [{ name: "id", tag: "PK" }, { name: "email", tag: "UNIQUE" }] },
+				{ name: "orders", columns: [{ name: "id", tag: "PK" }, { name: "user_id", tag: "FK" }, { name: "total", tag: "CHECK ≥ 0" }] },
+			],
+			links: [{ from: "orders.user_id", to: "users.id", fromLabel: "∞", toLabel: "1" }],
+			attempts: [
+				{ label: "Pesanan user 1", sql: "INSERT INTO orders (user_id, total) VALUES (1, 50000);", ok: true, message: "Masuk. users.id = 1 ada, jadi foreign key terpenuhi.", table: "orders", mark: ["orders.user_id", "users.id"] },
+				{ label: "Pesanan user 99", sql: "INSERT INTO orders (user_id, total) VALUES (99, 50000);", ok: false, message: "Ditolak foreign key: tidak ada users.id = 99.", table: "orders", mark: ["orders.user_id"], link: 0 },
+				{ label: "Total minus", sql: "INSERT INTO orders (user_id, total) VALUES (1, -5000);", ok: false, message: "Ditolak CHECK: total tidak boleh kurang dari 0.", table: "orders", mark: ["orders.total"] },
+				{ label: "Email kembar", sql: "INSERT INTO users (email) VALUES ('budi@mail.com'); -- sudah ada", ok: false, message: "Ditolak UNIQUE: email budi@mail.com sudah dipakai.", table: "users", mark: ["users.email"] },
+			],
+		},
+		{
+			key: "one-to-one",
+			label: "1 – 1",
+			note: "Satu pengguna punya tepat satu profil. Kuncinya UNIQUE di profiles.user_id.",
+			tables: [
+				{ name: "users", columns: [{ name: "id", tag: "PK" }, { name: "email", tag: "UNIQUE" }] },
+				{ name: "profiles", columns: [{ name: "id", tag: "PK" }, { name: "user_id", tag: "FK · UNIQUE" }, { name: "bio" }] },
+			],
+			links: [{ from: "profiles.user_id", to: "users.id", fromLabel: "1", toLabel: "1" }],
+			attempts: [
+				{ label: "Profil user 2", sql: "INSERT INTO profiles (user_id, bio) VALUES (2, 'Halo');", ok: true, message: "Masuk. User 2 belum punya profil.", table: "profiles", mark: ["profiles.user_id", "users.id"] },
+				{ label: "Profil kedua user 1", sql: "INSERT INTO profiles (user_id, bio) VALUES (1, 'Lagi');", ok: false, message: "Ditolak UNIQUE: user 1 sudah punya profil. Tanpa UNIQUE ini relasinya diam-diam jadi 1 – banyak.", table: "profiles", mark: ["profiles.user_id"] },
+			],
+		},
+		{
+			key: "many-to-many",
+			label: "banyak – banyak",
+			note: "Produk punya banyak tag dan sebaliknya. Butuh tabel penghubung dengan UNIQUE pada pasangan kolomnya.",
+			tables: [
+				{ name: "products", columns: [{ name: "id", tag: "PK" }, { name: "name" }] },
+				{ name: "product_tag", pivot: true, columns: [{ name: "product_id", tag: "FK" }, { name: "tag_id", tag: "FK" }], footer: "UNIQUE (product_id, tag_id)" },
+				{ name: "tags", columns: [{ name: "id", tag: "PK" }, { name: "name", tag: "UNIQUE" }] },
+			],
+			links: [
+				{ from: "product_tag.product_id", to: "products.id", fromLabel: "∞", toLabel: "1" },
+				{ from: "product_tag.tag_id", to: "tags.id", fromLabel: "∞", toLabel: "1" },
+			],
+			attempts: [
+				{ label: "Tag promo ke produk 1", sql: "INSERT INTO product_tag (product_id, tag_id) VALUES (1, 3);", ok: true, message: "Masuk. Produk 1 dan tag 3 sama-sama ada.", table: "product_tag", mark: ["product_tag.product_id", "product_tag.tag_id"] },
+				{ label: "Tag yang sama lagi", sql: "INSERT INTO product_tag (product_id, tag_id) VALUES (1, 3);", ok: false, message: "Ditolak UNIQUE: pasangan (1, 3) sudah ada, jadi tag tidak dobel.", table: "product_tag", mark: ["product_tag.unique"] },
+				{ label: "Tag 99", sql: "INSERT INTO product_tag (product_id, tag_id) VALUES (1, 99);", ok: false, message: "Ditolak foreign key: tidak ada tags.id = 99.", table: "product_tag", mark: ["product_tag.tag_id"], link: 1 },
+			],
+		},
+		{
+			key: "self-reference",
+			label: "Bertingkat",
+			note: "Kategori punya sub kategori. Tabel merujuk dirinya sendiri lewat parent_id, dan NULL berarti kategori paling atas.",
+			tables: [{ name: "categories", columns: [{ name: "id", tag: "PK" }, { name: "parent_id", tag: "FK · boleh NULL" }, { name: "name" }] }],
+			links: [{ from: "categories.parent_id", to: "categories.id", fromLabel: "∞", toLabel: "1" }],
+			attempts: [
+				{ label: "Kategori utama", sql: "INSERT INTO categories (parent_id, name) VALUES (NULL, 'Elektronik');", ok: true, message: "Masuk. parent_id NULL artinya kategori paling atas.", table: "categories", mark: ["categories.parent_id"] },
+				{ label: "Sub kategori", sql: "INSERT INTO categories (parent_id, name) VALUES (1, 'Laptop');", ok: true, message: "Masuk. Laptop jadi anak Elektronik (id 1).", table: "categories", mark: ["categories.parent_id", "categories.id"] },
+				{ label: "Induk 99", sql: "INSERT INTO categories (parent_id, name) VALUES (99, 'Kamera');", ok: false, message: "Ditolak foreign key: tidak ada kategori dengan id 99.", table: "categories", mark: ["categories.parent_id"], link: 0 },
+			],
+		},
+	]}
+/>
+
+<DomainMap
+	title="Marketplace: monolith ↔ microservice"
+	domains={[
+		{ name: "Akun", tables: ["users", "profiles"] },
+		{ name: "Toko", tables: ["stores", "store_members"] },
+		{ name: "Katalog", tables: ["products", "categories", "tags", "product_tag"] },
+		{ name: "Stok", tables: ["stock_movements"] },
+		{ name: "Pesanan", tables: ["orders", "order_items"] },
+		{ name: "Pembayaran", tables: ["payments"] },
+		{ name: "Pengiriman", tables: ["shipments"] },
+		{ name: "Pencarian", tables: ["product_search"] },
+	]}
+	relations={[
+		{ from: "profiles.user_id", to: "users.id" },
+		{ from: "products.category_id", to: "categories.id" },
+		{ from: "categories.parent_id", to: "categories.id" },
+		{ from: "product_tag.product_id", to: "products.id" },
+		{ from: "order_items.order_id", to: "orders.id" },
+		{ from: "store_members.user_id", to: "users.id" },
+		{ from: "products.store_id", to: "stores.id" },
+		{ from: "stock_movements.product_id", to: "products.id" },
+		{ from: "orders.user_id", to: "users.id" },
+		{ from: "order_items.product_id", to: "products.id" },
+		{ from: "payments.order_id", to: "orders.id" },
+		{ from: "shipments.order_id", to: "orders.id" },
+	]}
+	notes={{
+		monolith: [
+			"Satu database, semua relasi dijaga FK dan bisa di-JOIN.",
+			"Checkout cukup satu transaksi: orders, order_items, dan stock_movements lalu COMMIT.",
+			"Tetap kelompokkan per domain dan akses tabel lewat modul pemiliknya (modular monolith), supaya nanti mudah dipecah.",
+			"product_search tidak perlu: pencarian bisa langsung query ke products.",
+		],
+		microservices: [
+			"Satu database per service. Tabel hanya disentuh service pemiliknya.",
+			"Relasi antar service cukup simpan id tanpa FK. Validasinya lewat API atau event.",
+			"Snapshot wajib: order_items menyimpan nama dan harga produk, orders menyimpan alamat.",
+			"Checkout jadi saga: pesanan dibuat, stok direservasi, lalu bayar. Kalau gagal, langkah sebelumnya dibatalkan. Event dikirim lewat outbox.",
+			"Tampilan gabungan memakai read model, misalnya product_search yang diisi event dari Katalog, Toko, dan Stok.",
+			"ID dibuat di banyak database, jadi pakai UUID v7 atau ULID, bukan auto-increment.",
+		],
+	}}
+/>
+
+<DoDont
+	dos={[
+		"Mulai dari cerita bisnis, bukan dari tabel atau tampilan layar",
+		"Tanya relasi dari dua arah, termasuk wajib atau boleh kosong",
+		"Kelompokkan tabel per domain sejak awal",
+		"Snapshot data yang harus tetap seperti saat transaksi",
+		"Konvensi seragam: tabel jamak snake_case, PK id, FK <entitas>_id",
+		"ERD disimpan sebagai kode dan ikut di-review",
+	]}
+	donts={[
+		"Tabel dewa: users dengan puluhan kolom untuk semua hal",
+		"Pesanan lama menampilkan harga produk yang sekarang",
+		"Stok atau saldo hanya satu angka tanpa riwayat",
+		"Daftar ID dipisah koma dalam satu kolom",
+		"FK atau JOIN lintas service di microservice",
+		"Gambar ERD yang tidak ikut diperbarui",
+	]}
+/>
+
+<AiPrompt
+	text={`Dari cerita bisnis berikut, rancang ERD untuk [nama aplikasi]:
+[tulis alur bisnis, misalnya: pemilik membuka toko, toko menjual produk, pembeli memesan beberapa produk lalu membayar]
+
+Aturan:
+- Daftar entitas dulu beserta alasannya, dan sebutkan mana yang cukup jadi kolom.
+- Untuk setiap relasi, tulis kardinalitas dari dua arah dan apakah wajib atau boleh kosong.
+- Relasi banyak ke banyak dan relasi yang punya data sendiri jadi tabel tersendiri.
+- Kelompokkan tabel per domain.
+- Tandai data yang perlu snapshot (harga, alamat) dan angka yang perlu ledger (stok, saldo).
+- Arsitektur: [monolith dengan satu database / microservice dengan database per service dan tanpa FK lintas service].
+- Konvensi: tabel jamak snake_case, PK id (UUID v7 jika microservice), FK <entitas>_id, created_at dan updated_at.
+Keluarkan hasilnya dalam DBML untuk dbdiagram.io, lalu 5 query paling umum untuk menguji ERD-nya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "DBML: Database Markup Language", url: "https://dbml.dbdiagram.io/docs/" },
+		{ title: "Martin Fowler: Bounded Context", url: "https://martinfowler.com/bliki/BoundedContext.html" },
+		{ title: "Pattern: Database per service", url: "https://microservices.io/patterns/data/database-per-service.html" },
+		{ title: "Pattern: Saga", url: "https://microservices.io/patterns/data/saga.html" },
+		{ title: "Pattern: Transactional outbox", url: "https://microservices.io/patterns/data/transactional-outbox.html" },
+	]}
+/>

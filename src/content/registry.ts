@@ -23,12 +23,13 @@ import backgroundJobsIdempotentJobs from "./background-jobs/idempotent-jobs.mdx"
 import backgroundJobsQueues from "./background-jobs/queues.mdx";
 import backgroundJobsRetries from "./background-jobs/retries.mdx";
 import backgroundJobsWhenToUseWorkers from "./background-jobs/when-to-use-workers.mdx";
+import coreErd from "./core/erd.mdx";
 import databaseBackups from "./database/backups.mdx";
+import databaseConstraints from "./database/constraints.mdx";
 import databaseIndexes from "./database/indexes.mdx";
 import databaseMigrations from "./database/migrations.mdx";
 import databasePagination from "./database/pagination.mdx";
 import databaseRaceConditions from "./database/race-conditions.mdx";
-import databaseSchemaDesign from "./database/schema-design.mdx";
 import databaseSoftDelete from "./database/soft-delete.mdx";
 import databaseTransactions from "./database/transactions.mdx";
 import deploymentCiCd from "./deployment/ci-cd.mdx";
@@ -98,12 +99,13 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"background-jobs/queues": backgroundJobsQueues,
 	"background-jobs/retries": backgroundJobsRetries,
 	"background-jobs/when-to-use-workers": backgroundJobsWhenToUseWorkers,
+	"core/erd": coreErd,
 	"database/backups": databaseBackups,
+	"database/constraints": databaseConstraints,
 	"database/indexes": databaseIndexes,
 	"database/migrations": databaseMigrations,
 	"database/pagination": databasePagination,
 	"database/race-conditions": databaseRaceConditions,
-	"database/schema-design": databaseSchemaDesign,
 	"database/soft-delete": databaseSoftDelete,
 	"database/transactions": databaseTransactions,
 	"deployment/ci-cd": deploymentCiCd,

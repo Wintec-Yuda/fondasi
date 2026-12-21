@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Kartu lama dipindah: relasi ke Core ERD, sisanya jadi Constraint & tipe data.
+  async redirects() {
+    return [{ source: "/database/schema-design", destination: "/database/constraints", permanent: true }];
+  },
   turbopack: {
     rules: {
       "*.css": {

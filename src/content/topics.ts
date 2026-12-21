@@ -27,6 +27,19 @@ export const levelInfo: Record<Level, { label: string; description: string }> = 
 
 export const topics: Topic[] = [
 	{
+		slug: "core",
+		title: "Core",
+		summary: "Merancang app sebelum coding: kebutuhan, data, arsitektur, API, layar, dan rilis. Setiap langkah menghasilkan dokumen yang siap diberikan ke AI.",
+		subtopics: [
+			{ slug: "requirements", title: "Kebutuhan & ruang lingkup", summary: "Siapa penggunanya, alur utamanya, dan apa yang masuk MVP. Hasilnya daftar user story dan tabel role dan aksi.", level: "required" },
+			{ slug: "erd", title: "ERD", summary: "Dari cerita bisnis ke entitas, tanya relasi dari dua arah, lalu kelompokkan per domain. Monolith memakai FK, microservice merujuk lewat id.", level: "required", ready: true },
+			{ slug: "architecture", title: "Arsitektur", summary: "Monolith atau microservice, modul per domain, dan layer controller, service, repository. Hasilnya diagram modul dan struktur folder.", level: "required" },
+			{ slug: "api-contract", title: "Kontrak API", summary: "Daftar endpoint dengan input, output, dan format error yang disepakati sebelum backend dan frontend dikerjakan.", level: "required" },
+			{ slug: "screen-flow", title: "Alur layar", summary: "Peta halaman, perpindahannya, dan state setiap layar: kosong, loading, error, dan berhasil.", level: "important" },
+			{ slug: "release-plan", title: "Rencana rilis", summary: "Urutan pengerjaan, checklist deploy (env, migrasi), dan cara memantau aplikasi setelah live.", level: "important" },
+		],
+	},
+	{
 		slug: "auth",
 		title: "Autentikasi (Auth)",
 		summary: "Memastikan pengguna adalah orang yang ia akui: daftar, masuk, keluar, dan memulihkan akun.",
@@ -73,7 +86,7 @@ export const topics: Topic[] = [
 		title: "Database",
 		summary: "Menyimpan data supaya benar, konsisten, cepat dicari, dan tidak hilang.",
 		subtopics: [
-			{ slug: "schema-design", title: "Desain tabel & relasi", summary: "Satu entitas satu tabel, relasi dengan foreign key, dan aturan bisnis dijaga constraint di database.", level: "required", ready: true },
+			{ slug: "constraints", title: "Constraint & tipe data", summary: "NOT NULL, UNIQUE, CHECK, dan foreign key menjaga data tetap benar walau kode lupa mengecek. Uang integer atau numeric, waktu timestamptz.", level: "required", ready: true },
 			{ slug: "indexes", title: "Index", summary: "Index membuat WHERE, JOIN, dan ORDER BY cepat. Pasang yang dipakai saja dan buktikan dengan EXPLAIN.", level: "important", ready: true },
 			{ slug: "transactions", title: "Transaksi", summary: "Beberapa perubahan yang saling terkait: berhasil semua (COMMIT) atau batal semua (ROLLBACK).", level: "required", ready: true },
 			{ slug: "race-conditions", title: "Race condition", summary: "Dua request bersamaan bisa membuat stok minus. Hitung di database dengan update atomik atau lock.", level: "important", ready: true },
