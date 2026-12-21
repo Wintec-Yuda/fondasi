@@ -1,0 +1,47 @@
+<AnimatedFlow
+	nodes={["Browser", "Server", "Redis / DB"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "Klik logout: kirim POST /logout (bukan GET), lengkap dengan token CSRF." },
+		{ from: "Server", to: "Redis / DB", text: "Hapus sesi di server." },
+		{ from: "Server", to: "Browser", text: "Hapus cookie (Max-Age=0), lalu arahkan ke halaman login." },
+		{ from: "Browser", to: "Server", failed: true, text: "Cookie lama dipakai lagi? Sesinya sudah tidak ada, jadi ditolak." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Logout lewat POST dan dilindungi CSRF",
+		"Hapus sesi di server, baru hapus cookie",
+		"Sediakan \"keluar dari semua perangkat\"",
+		"Cabut semua sesi lain setelah ganti atau reset password",
+		"Sesi punya batas waktu idle dan batas maksimal",
+		"Halaman berisi data pribadi: Cache-Control: no-store",
+		"JWT: cabut refresh token di server",
+	]}
+	donts={[
+		"Logout cuma menghapus cookie atau token di browser",
+		"Logout lewat GET, karena bisa dipicu link atau gambar dari situs lain",
+		"Sesi yang berlaku selamanya",
+		"Data pribadi tertinggal di localStorage setelah logout",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan fitur logout untuk aplikasi web [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Logout lewat POST dan dilindungi CSRF, bukan GET.
+- Hapus sesi di server, lalu hapus cookie sesi di browser.
+- Sediakan opsi "keluar dari semua perangkat" yang menghapus semua sesi milik pengguna.
+- Setelah ganti atau reset password, cabut semua sesi lain.
+- Sesi punya batas waktu idle dan batas waktu maksimal.
+- Halaman yang berisi data pribadi dikirim dengan Cache-Control: no-store.
+- Jika memakai refresh token, cabut di server saat logout.
+Jelaskan di mana setiap aturan diterapkan dalam kode.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP Session Management", url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" },
+		{ title: "MDN Clear-Site-Data", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Clear-Site-Data" },
+		{ title: "MDN Cache-Control", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control" },
+	]}
+/>
