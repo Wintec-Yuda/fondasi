@@ -25,6 +25,14 @@ Terapkan aturan ini setiap kali menulis atau mengubah kode login, register, logo
 - Logout menghapus sesi di server, bukan hanya menghapus cookie di browser.
 - Setelah password diganti atau di-reset, cabut semua sesi lain milik pengguna itu.
 
+## Token dan JWT
+- Jangan memilih JWT hanya karena populer. Untuk aplikasi web milik sendiri, sesi di server dengan cookie HttpOnly lebih sederhana dan mudah dicabut.
+- Jika memakai JWT: selalu verify tanda tangan (jangan hanya decode), kunci daftar algoritma yang diterima, dan periksa exp, iss, serta aud.
+- Token akses berlaku pendek, dalam hitungan menit. Refresh token disimpan di server, dirotasi setiap dipakai, dan dicabut saat logout.
+- Payload token hanya berisi ID pengguna dan data yang tidak rahasia, karena isinya bisa dibaca siapa pun.
+- Secret atau kunci privat penanda tangan diambil dari environment variable, panjang, dan acak.
+- Untuk aplikasi mobile, simpan token di Keychain (iOS) atau Keystore (Android).
+
 ## Register, verifikasi email, dan reset password
 - Jangan membocorkan apakah sebuah email sudah terdaftar. Untuk lupa password, selalu tampilkan pesan yang sama.
 - Token verifikasi dan reset dibuat dengan generator acak kriptografis, disimpan dalam bentuk hash, hanya bisa dipakai sekali, dan punya batas waktu singkat.

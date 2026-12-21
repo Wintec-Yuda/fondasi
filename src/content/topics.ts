@@ -34,7 +34,7 @@ export const topics: Topic[] = [
 			{ slug: "register", title: "Register", summary: "Membuat akun baru dengan aman, dari validasi sampai menyimpan password.", level: "required" },
 			{ slug: "email-verification", title: "Verifikasi email", summary: "Membuktikan email benar milik pengguna sebelum akun dipakai penuh.", level: "important" },
 			{ slug: "login", title: "Login", summary: "Memeriksa email dan password, lalu membuat sesi tanpa membuka celah.", level: "required", ready: true },
-			{ slug: "session-vs-jwt", title: "Session vs JWT", summary: "Dua cara mengingat pengguna yang sudah login, dan kapan memakai yang mana.", level: "required" },
+			{ slug: "session-vs-jwt", title: "Session vs JWT", summary: "Dua cara mengingat pengguna yang sudah login, dan kapan memakai yang mana.", level: "required", ready: true },
 			{ slug: "logout", title: "Logout", summary: "Mengakhiri sesi di server, termasuk keluar dari semua perangkat.", level: "required" },
 			{ slug: "password-reset", title: "Lupa & reset password", summary: "Memulihkan akun lewat token sekali pakai yang punya batas waktu.", level: "required" },
 			{ slug: "oauth", title: "Login sosial (OAuth)", summary: "Masuk dengan Google atau GitHub tanpa menyimpan password sendiri.", level: "important" },

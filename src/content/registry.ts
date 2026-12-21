@@ -1,9 +1,11 @@
 import type { MDXContent } from "mdx/types";
 import authLogin from "./auth/login.mdx";
+import authSessionVsJwt from "./auth/session-vs-jwt.mdx";
 
 // Peta subtopik yang sudah ditulis ke file MDX-nya. Kunci: "<topic>/<subtopic>".
 // Setiap kunci di sini harus punya `ready: true` di topics.ts (dicek saat render).
 // Import statis, bukan dinamis: validasi prefetch Next.js gagal memuat komponen client dari MDX yang di-import dinamis.
 export const contentRegistry: Record<string, MDXContent> = {
 	"auth/login": authLogin,
+	"auth/session-vs-jwt": authSessionVsJwt,
 };
