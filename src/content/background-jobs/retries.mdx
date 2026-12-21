@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "$tries dan $backoff di job, job gagal masuk tabel failed_jobs" },
+		{ when: "BullMQ", use: "attempts dan backoff: { type: \"exponential\" }" },
+		{ when: "SQS", use: "maxReceiveCount dan dead-letter queue" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Queue", "Worker", "Dead letter"]}
+	steps={[
+		{ from: "Queue", to: "Worker", text: "Percobaan 1: API pihak ketiga timeout." },
+		{ from: "Worker", to: "Queue", text: "Coba lagi setelah 10 detik, lalu 1 menit, lalu 5 menit (makin lama, ditambah acak)." },
+		{ from: "Worker", failed: true, text: "Masih gagal setelah batas percobaan." },
+		{ from: "Worker", to: "Dead letter", text: "Pindahkan ke dead letter queue dan kirim alert. Perbaiki penyebabnya, lalu jalankan ulang." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Batas jumlah percobaan",
+		"Jeda makin lama (exponential backoff) ditambah acak (jitter)",
+		"Job gagal disimpan dan bisa dijalankan ulang",
+		"Alert saat ada job gagal permanen",
+		"Langsung gagalkan error yang tidak akan sembuh, misalnya data tidak valid",
+	]}
+	donts={[
+		"Retry tanpa batas",
+		"Retry langsung tanpa jeda",
+		"Job yang tidak aman diulang (lihat Job idempoten)",
+		"Menelan error sehingga job dianggap berhasil",
+	]}
+/>
+
+<AiPrompt
+	text={`Atur retry untuk job di aplikasi [Laravel / BullMQ / layanan lain] saya dengan aturan berikut:
+- Setiap job punya batas percobaan (misalnya 5) dan jeda exponential backoff dengan jitter.
+- Error yang tidak akan sembuh jika diulang (data tidak valid, 4xx dari API) langsung digagalkan tanpa retry.
+- Job yang gagal permanen disimpan (failed_jobs atau dead letter queue) beserta error-nya, dan mengirim alert.
+- Sediakan cara menjalankan ulang job gagal setelah diperbaiki.
+- Pastikan setiap job aman dijalankan lebih dari sekali.`}
+/>
+
+<Sources
+	items={[
+		{ title: "AWS: Timeouts, retries, and backoff with jitter", url: "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/" },
+		{ title: "BullMQ Retrying failing jobs", url: "https://docs.bullmq.io/guide/retrying-failing-jobs" },
+		{ title: "SQS Dead-letter queues", url: "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html" },
+	]}
+/>

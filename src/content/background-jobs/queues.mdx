@@ -1,0 +1,51 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Driver redis (atau database untuk awal), pantau dengan Horizon" },
+		{ when: "Node.js", use: "BullMQ dengan Redis" },
+		{ when: "Serverless atau tanpa server worker", use: "Inngest, Trigger.dev, QStash, atau SQS" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Aplikasi", "Queue", "Worker"]}
+	steps={[
+		{ from: "Aplikasi", to: "Queue", text: "Tambahkan job: { type: \"send-invoice\", orderId: 42 }." },
+		{ from: "Queue", text: "Job menunggu di antrean." },
+		{ from: "Worker", to: "Queue", text: "Worker mengambil job berikutnya." },
+		{ from: "Worker", failed: true, text: "Gagal? Job dikembalikan ke antrean untuk dicoba lagi." },
+		{ from: "Worker", to: "Queue", text: "Berhasil: job ditandai selesai dan dihapus." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Pisahkan antrean per prioritas: high, default, low",
+		"Dispatch setelah transaksi commit (afterCommit)",
+		"Atur timeout per job",
+		"Pantau panjang antrean dan job gagal",
+		"Restart worker setiap deploy supaya memakai kode baru",
+	]}
+	donts={[
+		"Dispatch di dalam transaksi yang bisa rollback",
+		"Satu antrean untuk email penting dan proses lama",
+		"Worker tanpa proses pengawas (supervisor, systemd, atau layanan terkelola)",
+		"Data rahasia mentah di isi job",
+	]}
+/>
+
+<AiPrompt
+	text={`Siapkan queue untuk aplikasi [Laravel / Node.js / NestJS] saya dengan [Redis / layanan terkelola] dengan aturan berikut:
+- Antrean dipisah per prioritas (misalnya high untuk email transaksional, default, low untuk laporan).
+- Job di-dispatch setelah transaksi database commit.
+- Setiap job punya timeout, jumlah percobaan, dan jeda antar percobaan.
+- Worker dijalankan dengan proses pengawas dan di-restart setiap deploy.
+- Tambahkan pemantauan panjang antrean dan job gagal (Horizon, Bull Board, atau dashboard layanan).
+Berikan konfigurasi dan contoh satu job.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Laravel Queues", url: "https://laravel.com/docs/12.x/queues" },
+		{ title: "BullMQ", url: "https://docs.bullmq.io/" },
+	]}
+/>

@@ -102,11 +102,11 @@ export const topics: Topic[] = [
 		title: "Background Job",
 		summary: "Pekerjaan yang dikerjakan di belakang layar supaya pengguna tidak menunggu.",
 		subtopics: [
-			{ slug: "when-to-use-workers", title: "Kapan butuh worker", summary: "Tanda-tanda sebuah proses harus dipindah keluar dari request.", level: "required" },
-			{ slug: "queues", title: "Queue", summary: "Antrean pekerjaan, cara kerjanya, dan pilihan teknologinya.", level: "important" },
-			{ slug: "retries", title: "Retry & dead letter", summary: "Mengulang pekerjaan yang gagal tanpa membuatnya berulang selamanya.", level: "important" },
-			{ slug: "cron", title: "Cron & scheduler", summary: "Pekerjaan yang berjalan rutin pada jam tertentu.", level: "important" },
-			{ slug: "idempotent-jobs", title: "Job idempoten", summary: "Job yang aman dijalankan lebih dari sekali.", level: "advanced" },
+			{ slug: "when-to-use-workers", title: "Kapan butuh worker", summary: "Proses yang lebih dari 1–2 detik atau bergantung pada layanan luar dipindah ke worker lewat queue.", level: "required", ready: true },
+			{ slug: "queues", title: "Queue", summary: "Aplikasi menaruh job di antrean, worker mengambil dan mengerjakannya. Dispatch setelah commit.", level: "important", ready: true },
+			{ slug: "retries", title: "Retry & dead letter", summary: "Ulangi job gagal dengan jeda makin lama dan batas percobaan, lalu pindahkan ke dead letter dengan alert.", level: "important", ready: true },
+			{ slug: "cron", title: "Cron & scheduler", summary: "Jadwal ditulis di kode, hanya satu instance yang jalan, dan ada alert jika gagal atau terlewat.", level: "important", ready: true },
+			{ slug: "idempotent-jobs", title: "Job idempoten", summary: "Anggap setiap job bisa jalan dua kali, jadi cek apakah sudah dikerjakan dan pakai upsert.", level: "advanced", ready: true },
 		],
 	},
 	{
@@ -114,11 +114,11 @@ export const topics: Topic[] = [
 		title: "Email & Notifikasi",
 		summary: "Mengirim pesan ke pengguna supaya sampai, cepat, dan tidak masuk spam.",
 		subtopics: [
-			{ slug: "email-providers", title: "Layanan pengirim", summary: "SMTP atau API, dan memilih layanan pengirim email.", level: "required" },
-			{ slug: "email-templates", title: "Template email", summary: "Email yang rapi di berbagai aplikasi email dan mudah dirawat.", level: "important" },
-			{ slug: "queued-emails", title: "Email lewat queue", summary: "Kenapa mengirim email tidak boleh membuat request lambat.", level: "important" },
-			{ slug: "deliverability", title: "Deliverability", summary: "SPF, DKIM, dan DMARC supaya email tidak masuk spam.", level: "important" },
-			{ slug: "notifications", title: "Notifikasi in-app & push", summary: "Memberi kabar di dalam aplikasi dan ke perangkat pengguna.", level: "advanced" },
+			{ slug: "email-providers", title: "Layanan pengirim", summary: "Kirim lewat layanan seperti Resend, Postmark, atau SES dari domain sendiri. Tangani bounce.", level: "required", ready: true },
+			{ slug: "email-templates", title: "Template email", summary: "Satu layout, lebar 600px, inline style, satu tombol aksi, dan versi teks biasa.", level: "important", ready: true },
+			{ slug: "queued-emails", title: "Email lewat queue", summary: "Email selalu dikirim lewat queue setelah commit, supaya request tetap cepat dan bisa diulang.", level: "important", ready: true },
+			{ slug: "deliverability", title: "Deliverability", summary: "SPF, DKIM, dan DMARC di DNS, one-click unsubscribe, dan spam rate rendah supaya tidak masuk spam.", level: "important", ready: true },
+			{ slug: "notifications", title: "Notifikasi in-app & push", summary: "Simpan di tabel notifications, kirim lewat queue ke channel yang dipilih pengguna.", level: "advanced", ready: true },
 		],
 	},
 	{

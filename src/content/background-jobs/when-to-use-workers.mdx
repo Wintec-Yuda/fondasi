@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Job dengan ShouldQueue, jalankan php artisan queue:work" },
+		{ when: "Node.js dengan server sendiri", use: "BullMQ dengan Redis" },
+		{ when: "Serverless (Vercel)", use: "Inngest, Trigger.dev, atau Upstash QStash" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Pengguna", "Server", "Worker"]}
+	steps={[
+		{ from: "Pengguna", to: "Server", text: "Klik Export laporan 50.000 baris." },
+		{ from: "Server", failed: true, text: "Dikerjakan langsung di request: pengguna menunggu lama, lalu timeout." },
+		{ from: "Server", to: "Worker", text: "Masukkan job ke queue, lalu langsung balas 202: sedang diproses." },
+		{ from: "Worker", text: "Worker mengerjakan di belakang layar." },
+		{ from: "Worker", to: "Pengguna", text: "Selesai: kirim notifikasi atau email berisi link download." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Pindahkan ke worker: email, export, resize gambar, panggilan AI, sinkron ke API lain",
+		"Patokan: lebih dari 1–2 detik atau bergantung pada layanan luar",
+		"Tampilkan status proses ke pengguna",
+		"Kirim ID saja ke job, ambil data terbaru di dalam job",
+	]}
+	donts={[
+		"Proses berat di dalam request",
+		"Menjalankan pekerjaan di belakang tanpa queue di serverless (bisa terhenti di tengah)",
+		"Mengirim seluruh objek besar sebagai isi job",
+		"Worker tanpa pemantauan",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa aplikasi [Laravel / Next.js / NestJS] saya dan pindahkan proses berat ke background job dengan aturan berikut:
+- Cari proses di dalam request yang lambat (lebih dari 1–2 detik) atau bergantung pada layanan luar: kirim email, export, resize gambar, panggilan AI, sinkron ke API lain.
+- Pindahkan ke queue (Laravel Queue, BullMQ, atau Inngest/Trigger.dev untuk serverless).
+- Request langsung membalas dengan status "sedang diproses", lalu pengguna diberi kabar saat selesai.
+- Job hanya menerima ID, lalu mengambil data terbaru dari database.
+- Atur retry, timeout, dan pencatatan job yang gagal.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Laravel Queues", url: "https://laravel.com/docs/12.x/queues" },
+		{ title: "BullMQ", url: "https://docs.bullmq.io/" },
+		{ title: "Inngest", url: "https://inngest.com/docs" },
+	]}
+/>

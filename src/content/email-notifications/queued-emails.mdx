@@ -1,0 +1,48 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Mail::to($user)->queue(new InvoiceMail($order)), atau Mailable dengan ShouldQueue" },
+		{ when: "Node.js", use: "Job BullMQ \"send-email\" yang memanggil penyedia email" },
+		{ when: "Serverless", use: "Inngest atau Trigger.dev, atau fitur kirim terjadwal dari penyedia" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Request", "Queue", "Penyedia email"]}
+	steps={[
+		{ from: "Request", failed: true, text: "Kirim langsung: request tertahan 1–3 detik, dan ikut gagal jika penyedia sedang down." },
+		{ from: "Request", to: "Queue", text: "Masukkan job email setelah transaksi commit, lalu langsung balas." },
+		{ from: "Queue", to: "Penyedia email", text: "Worker mengirim email." },
+		{ from: "Penyedia email", to: "Queue", failed: true, text: "Gagal? Diulang dengan jeda. Pengguna tidak terganggu." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Semua email dikirim lewat queue",
+		"Dispatch setelah transaksi commit",
+		"Antrean prioritas tinggi untuk OTP dan reset password",
+		"Retry dengan jeda, lalu catat yang gagal",
+	]}
+	donts={[
+		"Mengirim email di dalam request",
+		"Mengirim email di dalam transaksi database",
+		"Email OTP satu antrean dengan newsletter",
+		"Retry tanpa pengaman sehingga email terkirim berkali-kali",
+	]}
+/>
+
+<AiPrompt
+	text={`Pindahkan semua pengiriman email di aplikasi [Laravel / Node.js / NestJS] saya ke queue dengan aturan berikut:
+- Tidak ada email yang dikirim langsung di dalam request.
+- Job email di-dispatch setelah transaksi database commit.
+- Email penting (OTP, reset password, verifikasi) memakai antrean prioritas tinggi, dipisah dari newsletter.
+- Retry dengan exponential backoff dan batas percobaan, lalu catat email yang gagal.
+- Cegah email ganda saat job diulang.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Laravel Mail: Queueing", url: "https://laravel.com/docs/12.x/mail#queueing-mail" },
+		{ title: "BullMQ", url: "https://docs.bullmq.io/" },
+	]}
+/>

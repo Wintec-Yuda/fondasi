@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Notification dengan channel database, mail, dan broadcast" },
+		{ when: "Notifikasi di dalam aplikasi secara langsung", use: "Tabel notifications, ditambah WebSocket atau SSE (Reverb, Pusher, Supabase Realtime)" },
+		{ when: "Push ke HP atau browser", use: "Web Push untuk browser, Firebase Cloud Messaging untuk aplikasi mobile" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Kejadian", "Server", "Pengguna"]}
+	steps={[
+		{ from: "Kejadian", to: "Server", text: "Pesanan baru masuk." },
+		{ from: "Server", text: "Simpan ke tabel notifications: user_id, jenis, data, read_at." },
+		{ from: "Server", to: "Pengguna", text: "Kirim lewat channel yang diizinkan pengguna: in-app, email, atau push." },
+		{ from: "Pengguna", to: "Server", text: "Dibuka: isi read_at, dan angka di ikon lonceng berkurang." },
+		{ from: "Server", failed: true, text: "Izin push ditolak atau token kedaluwarsa? Hapus token dan pakai channel lain." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Simpan notifikasi di database supaya ada riwayat",
+		"Pengguna bisa memilih channel per jenis notifikasi",
+		"Kirim lewat queue",
+		"Minta izin push setelah pengguna melakukan aksi, bukan saat halaman dibuka",
+		"Gabungkan notifikasi yang beruntun",
+	]}
+	donts={[
+		"Minta izin push begitu halaman dibuka",
+		"Data sensitif di isi push notification",
+		"Notifikasi tanpa link ke halaman terkait",
+		"Mengirim ke semua channel untuk setiap kejadian",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan sistem notifikasi untuk aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Tabel notifications berisi user_id, jenis, data, link, read_at, dan created_at, dengan endpoint daftar, jumlah belum dibaca, dan tandai dibaca.
+- Notifikasi dikirim lewat queue ke channel yang dipilih pengguna (in-app, email, push) per jenis notifikasi.
+- Notifikasi in-app tampil langsung lewat [WebSocket / SSE / Supabase Realtime].
+- Push memakai [Web Push / FCM]. Izin diminta setelah aksi pengguna, token yang tidak valid dihapus, dan isi push tidak memuat data sensitif.
+- Pengguna hanya bisa membaca notifikasinya sendiri.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Laravel Notifications", url: "https://laravel.com/docs/12.x/notifications" },
+		{ title: "MDN Push API", url: "https://developer.mozilla.org/en-US/docs/Web/API/Push_API" },
+	]}
+/>

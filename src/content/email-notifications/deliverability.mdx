@@ -1,0 +1,41 @@
+<AnimatedFlow
+	nodes={["Domainmu", "Penyedia email", "Gmail"]}
+	steps={[
+		{ from: "Domainmu", text: "Pasang record DNS: SPF (siapa yang boleh mengirim), DKIM (tanda tangan), DMARC (aturan jika gagal)." },
+		{ from: "Penyedia email", to: "Gmail", text: "Kirim email yang ditandatangani DKIM dari domainmu." },
+		{ from: "Gmail", to: "Domainmu", text: "Gmail mengecek DNS: SPF dan DKIM lolos, dan domainnya sejalan dengan From." },
+		{ from: "Gmail", failed: true, text: "Tidak lolos, atau banyak yang menandai spam? Masuk spam atau ditolak." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"SPF dan DKIM untuk domain pengirim",
+		"DMARC, mulai dari p=none lalu naikkan ke quarantine atau reject",
+		"Domain di From sejalan dengan SPF atau DKIM",
+		"Email marketing: one-click unsubscribe dan link berhenti berlangganan",
+		"Spam rate di Google Postmaster Tools di bawah 0,1%, jangan sampai 0,3%",
+	]}
+	donts={[
+		"Mengirim dari domain tanpa SPF, DKIM, atau DMARC",
+		"Membeli daftar email",
+		"Terus mengirim ke alamat yang bounce",
+		"Langsung mengirim volume besar dari domain baru",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya memperbaiki deliverability email dari domain [domain] yang dikirim lewat [Resend / Postmark / Amazon SES] dengan aturan berikut:
+- Berikan record DNS SPF, DKIM, dan DMARC yang dibutuhkan. DMARC dimulai dari p=none dengan alamat laporan, lalu rencana menaikkannya.
+- Pastikan domain di header From sejalan dengan SPF atau DKIM.
+- Email marketing memakai header List-Unsubscribe dan List-Unsubscribe-Post (one-click) serta link berhenti berlangganan di isi email.
+- Tangani bounce dan complaint supaya alamat tersebut tidak dikirimi lagi.
+- Jelaskan cara memantau di Google Postmaster Tools.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Gmail Email sender guidelines", url: "https://support.google.com/mail/answer/81126" },
+		{ title: "RFC 8058 One-Click Unsubscribe", url: "https://www.rfc-editor.org/rfc/rfc8058" },
+	]}
+/>

@@ -1,0 +1,49 @@
+<QuickPick
+	items={[
+		{ when: "Job yang mengubah status", use: "Cek status dulu: jika sudah \"paid\", lewati" },
+		{ when: "Job yang membuat data", use: "UNIQUE constraint pada kunci alami, lalu upsert" },
+		{ when: "Mencegah job ganda di antrean", use: "Laravel ShouldBeUnique, atau jobId tetap di BullMQ" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Queue", "Worker", "Database"]}
+	steps={[
+		{ from: "Queue", to: "Worker", text: "Job \"kirim invoice pesanan 42\"." },
+		{ from: "Worker", to: "Database", text: "Invoice dibuat, lalu worker mati sebelum melapor selesai." },
+		{ from: "Queue", to: "Worker", failed: true, text: "Job dijalankan ulang. Tanpa pengaman, invoice terkirim dua kali." },
+		{ from: "Worker", to: "Database", text: "Dengan pengaman: cek invoice_sent_at dulu. Sudah terisi, jadi lewati." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Anggap setiap job bisa jalan lebih dari sekali",
+		"Simpan tanda \"sudah dikerjakan\" di database",
+		"Pakai idempotency key saat memanggil API pembayaran",
+		"Upsert alih-alih insert",
+		"Set nilai akhir, bukan menambah: status = paid, bukan saldo += 10",
+	]}
+	donts={[
+		"Menambah saldo atau stok tanpa pengaman",
+		"Mengandalkan job \"pasti cuma jalan sekali\"",
+		"Mengirim email sebelum menyimpan tanda sudah dikirim",
+	]}
+/>
+
+<AiPrompt
+	text={`Buat job [nama job] di [Laravel / BullMQ / Inngest] aman dijalankan lebih dari sekali dengan aturan berikut:
+- Di awal job, cek apakah pekerjaan sudah dilakukan (misalnya kolom status atau sent_at) lalu lewati jika sudah.
+- Pembuatan data memakai upsert dengan UNIQUE constraint.
+- Perubahan angka memakai nilai akhir atau dicatat per transaksi dengan ID unik, bukan sekadar ditambah.
+- Panggilan ke API pembayaran atau layanan luar memakai idempotency key yang tetap untuk job ini.
+- Cegah job yang sama masuk antrean dua kali (ShouldBeUnique atau jobId tetap).
+Jelaskan apa yang terjadi jika job ini dijalankan dua kali setelah perbaikan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Laravel Unique Jobs", url: "https://laravel.com/docs/12.x/queues#unique-jobs" },
+		{ title: "Stripe Idempotent Requests", url: "https://docs.stripe.com/api/idempotent_requests" },
+	]}
+/>

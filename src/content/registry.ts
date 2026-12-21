@@ -18,6 +18,11 @@ import authorizationDataOwnership from "./authorization/data-ownership.mdx";
 import authorizationMultiTenant from "./authorization/multi-tenant.mdx";
 import authorizationRbac from "./authorization/rbac.mdx";
 import authorizationServerSideChecks from "./authorization/server-side-checks.mdx";
+import backgroundJobsCron from "./background-jobs/cron.mdx";
+import backgroundJobsIdempotentJobs from "./background-jobs/idempotent-jobs.mdx";
+import backgroundJobsQueues from "./background-jobs/queues.mdx";
+import backgroundJobsRetries from "./background-jobs/retries.mdx";
+import backgroundJobsWhenToUseWorkers from "./background-jobs/when-to-use-workers.mdx";
 import databaseBackups from "./database/backups.mdx";
 import databaseIndexes from "./database/indexes.mdx";
 import databaseMigrations from "./database/migrations.mdx";
@@ -26,6 +31,11 @@ import databaseRaceConditions from "./database/race-conditions.mdx";
 import databaseSchemaDesign from "./database/schema-design.mdx";
 import databaseSoftDelete from "./database/soft-delete.mdx";
 import databaseTransactions from "./database/transactions.mdx";
+import emailNotificationsDeliverability from "./email-notifications/deliverability.mdx";
+import emailNotificationsEmailProviders from "./email-notifications/email-providers.mdx";
+import emailNotificationsEmailTemplates from "./email-notifications/email-templates.mdx";
+import emailNotificationsNotifications from "./email-notifications/notifications.mdx";
+import emailNotificationsQueuedEmails from "./email-notifications/queued-emails.mdx";
 import securityCors from "./security/cors.mdx";
 import securityCsrf from "./security/csrf.mdx";
 import securityInputValidation from "./security/input-validation.mdx";
@@ -59,6 +69,11 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"authorization/multi-tenant": authorizationMultiTenant,
 	"authorization/rbac": authorizationRbac,
 	"authorization/server-side-checks": authorizationServerSideChecks,
+	"background-jobs/cron": backgroundJobsCron,
+	"background-jobs/idempotent-jobs": backgroundJobsIdempotentJobs,
+	"background-jobs/queues": backgroundJobsQueues,
+	"background-jobs/retries": backgroundJobsRetries,
+	"background-jobs/when-to-use-workers": backgroundJobsWhenToUseWorkers,
 	"database/backups": databaseBackups,
 	"database/indexes": databaseIndexes,
 	"database/migrations": databaseMigrations,
@@ -67,6 +82,11 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"database/schema-design": databaseSchemaDesign,
 	"database/soft-delete": databaseSoftDelete,
 	"database/transactions": databaseTransactions,
+	"email-notifications/deliverability": emailNotificationsDeliverability,
+	"email-notifications/email-providers": emailNotificationsEmailProviders,
+	"email-notifications/email-templates": emailNotificationsEmailTemplates,
+	"email-notifications/notifications": emailNotificationsNotifications,
+	"email-notifications/queued-emails": emailNotificationsQueuedEmails,
 	"security/cors": securityCors,
 	"security/csrf": securityCsrf,
 	"security/input-validation": securityInputValidation,

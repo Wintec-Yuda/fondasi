@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Email transaksional, mudah dipakai dari Next.js", use: "Resend atau Postmark lewat API" },
+		{ when: "Volume besar dan biaya murah", use: "Amazon SES" },
+		{ when: "Laravel", use: "Mailer bawaan, driver ses, postmark, resend, atau smtp" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Aplikasi", "Penyedia email", "Inbox"]}
+	steps={[
+		{ from: "Aplikasi", to: "Penyedia email", text: "Kirim lewat API atau SMTP memakai API key." },
+		{ from: "Penyedia email", text: "Penyedia menandatangani email (DKIM) dari domainmu." },
+		{ from: "Penyedia email", to: "Inbox", text: "Email sampai ke Gmail, Outlook, dan lainnya." },
+		{ from: "Penyedia email", to: "Aplikasi", failed: true, text: "Bounce atau ditandai spam? Webhook memberi tahu, jangan kirim lagi ke alamat itu." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Pakai layanan pengirim, bukan server email sendiri",
+		"Kirim dari domain sendiri yang sudah diverifikasi",
+		"Pisahkan email transaksional dan marketing (subdomain atau stream berbeda)",
+		"Tangani webhook bounce dan complaint",
+		"Mailtrap atau Mailpit untuk development",
+	]}
+	donts={[
+		"Mengirim lewat Gmail pribadi dari aplikasi",
+		"Alamat pengirim @gmail.com",
+		"API key email di kode",
+		"Terus mengirim ke alamat yang bounce",
+	]}
+/>
+
+<AiPrompt
+	text={`Siapkan pengiriman email di aplikasi [Laravel / Next.js / NestJS] saya dengan [Resend / Postmark / Amazon SES] dengan aturan berikut:
+- API key disimpan di environment variable.
+- Pengirim memakai domain sendiri yang sudah diverifikasi, dan email transaksional dipisah dari marketing.
+- Email dikirim lewat queue, bukan di dalam request.
+- Tangani webhook bounce dan complaint: tandai alamatnya dan berhenti mengirim.
+- Di development, email ditangkap oleh Mailpit atau Mailtrap, tidak terkirim ke alamat asli.
+Berikan konfigurasi dan contoh pengiriman satu email.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Laravel Mail", url: "https://laravel.com/docs/12.x/mail" },
+		{ title: "Resend Docs", url: "https://resend.com/docs" },
+	]}
+/>

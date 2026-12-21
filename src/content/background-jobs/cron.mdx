@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Schedule di routes/console.php, satu cron: php artisan schedule:run tiap menit" },
+		{ when: "Next.js di Vercel", use: "Vercel Cron memanggil Route Handler yang dilindungi CRON_SECRET" },
+		{ when: "Node.js dengan worker", use: "Job berulang di BullMQ, atau Inngest/Trigger.dev" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Scheduler", "Aplikasi", "Queue"]}
+	steps={[
+		{ from: "Scheduler", to: "Aplikasi", text: "Pukul 01.00: jalankan tugas \"hapus sesi kedaluwarsa\"." },
+		{ from: "Aplikasi", text: "Ambil lock: hanya satu server yang boleh menjalankan tugas ini." },
+		{ from: "Aplikasi", failed: true, text: "Tugas kemarin masih jalan? Lewati, jangan tumpang tindih." },
+		{ from: "Aplikasi", to: "Queue", text: "Pecah pekerjaan besar menjadi job kecil di queue." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Jadwal ditulis di kode dan ikut di Git",
+		"Cegah tumpang tindih: withoutOverlapping dan onOneServer",
+		"Endpoint cron dilindungi secret",
+		"Catat kapan terakhir berhasil, dan alert jika terlewat",
+		"Sadari zona waktu (UTC atau WIB)",
+	]}
+	donts={[
+		"Satu cron yang memproses jutaan data dalam satu kali jalan",
+		"Cron di setiap server tanpa lock",
+		"Endpoint cron terbuka untuk publik",
+		"Mengandalkan cron untuk hal yang harus terjadi langsung",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan tugas terjadwal "[jelaskan tugas]" yang berjalan [jadwal] di [Laravel / Next.js di Vercel / Node.js] dengan aturan berikut:
+- Jadwal ditulis di kode (Laravel Schedule, vercel.json crons, atau job berulang).
+- Hanya satu instance yang berjalan sekaligus (withoutOverlapping/onOneServer atau lock Redis).
+- Jika dipicu lewat HTTP, endpoint dilindungi secret dari environment variable.
+- Data besar diproses per batch atau dipecah ke queue.
+- Catat waktu terakhir berhasil dan kirim alert jika gagal atau terlewat.
+- Tulis jadwal dengan zona waktu yang jelas.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Laravel Task Scheduling", url: "https://laravel.com/docs/12.x/scheduling" },
+		{ title: "Vercel Cron Jobs", url: "https://vercel.com/docs/cron-jobs" },
+	]}
+/>

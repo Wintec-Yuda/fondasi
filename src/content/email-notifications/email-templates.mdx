@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Next.js / React", use: "React Email" },
+		{ when: "Laravel", use: "Mailable dengan Markdown mail atau Blade" },
+		{ when: "Bebas framework", use: "MJML, lalu di-compile ke HTML" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Template", "Data", "Email"]}
+	steps={[
+		{ from: "Template", text: "Satu layout: logo, isi, tombol, footer." },
+		{ from: "Data", to: "Template", text: "Isi variabel: nama, link, total. Data pengguna di-escape." },
+		{ from: "Template", to: "Email", text: "Hasilnya HTML dengan tabel dan inline style, ditambah versi teks biasa." },
+		{ from: "Email", failed: true, text: "Memakai CSS modern atau JavaScript? Banyak aplikasi email mengabaikannya." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Satu layout dipakai semua email",
+		"Lebar sekitar 600px, layout tabel, inline style",
+		"Sertakan versi teks biasa",
+		"Satu tombol aksi yang jelas, ditambah link cadangan",
+		"Tes di Gmail, Outlook, dan HP",
+	]}
+	donts={[
+		"JavaScript, form, atau video di email",
+		"Isi penting hanya berupa gambar",
+		"Data pengguna tanpa escape",
+		"Link dengan token login yang berlaku lama",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan template email [jenis email, misalnya verifikasi akun] dengan [React Email / Laravel Mailable / MJML] dengan aturan berikut:
+- Memakai satu layout bersama (logo, isi, footer dengan alamat dan alasan pengguna menerima email).
+- Lebar maksimal 600px, aman untuk Gmail dan Outlook, tanpa JavaScript.
+- Satu tombol aksi utama dan link teks cadangan.
+- Sertakan versi teks biasa.
+- Data dari pengguna di-escape.
+- Tunjukkan cara melihat hasilnya di lokal sebelum dikirim.`}
+/>
+
+<Sources
+	items={[
+		{ title: "MJML", url: "https://mjml.io/documentation/" },
+		{ title: "Laravel Mail", url: "https://laravel.com/docs/12.x/mail" },
+	]}
+/>
