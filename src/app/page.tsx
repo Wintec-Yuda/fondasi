@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { LevelBadge } from "@/components/level-badge";
-import { levelInfo, topics, totalSiap, totalSubtopik, type Level } from "@/content/topics";
+import { levelInfo, topics, totalReady, totalSubtopics, type Level } from "@/content/topics";
 
-const bagian = [
-	{ judul: "5W1H", isi: "Apa, kenapa, kapan, di mana, siapa, dan bagaimana, dalam bahasa yang lugas." },
-	{ judul: "Alur", isi: "Langkah demi langkah dari browser ke server ke database, termasuk saat gagal." },
-	{ judul: "Pilihan terbaik", isi: "Rekomendasi yang jelas beserta alasannya, bukan sekadar daftar opsi." },
-	{ judul: "Kesalahan umum", isi: "Celah yang paling sering muncul, termasuk di kode buatan AI." },
-	{ judul: "Minta ke AI", isi: "Contoh prompt yang menyebut aturan pentingnya, siap disalin." },
-	{ judul: "Cek hasil AI", isi: "Checklist untuk me-review kode yang ditulis AI sebelum dipakai." },
-	{ judul: "Latihan", isi: "Potongan kode yang terlihat benar tapi bercelah. Temukan masalahnya." },
-	{ judul: "Sumber", isi: "Setiap rekomendasi merujuk OWASP, MDN, RFC, atau dokumentasi resmi." },
+const pageSections = [
+	{ title: "5W1H", body: "Apa, kenapa, kapan, di mana, siapa, dan bagaimana, dalam bahasa yang lugas." },
+	{ title: "Alur", body: "Langkah demi langkah dari browser ke server ke database, termasuk saat gagal." },
+	{ title: "Pilihan terbaik", body: "Rekomendasi yang jelas beserta alasannya, bukan sekadar daftar opsi." },
+	{ title: "Kesalahan umum", body: "Celah yang paling sering muncul, termasuk di kode buatan AI." },
+	{ title: "Minta ke AI", body: "Contoh prompt yang menyebut aturan pentingnya, siap disalin." },
+	{ title: "Cek hasil AI", body: "Checklist untuk me-review kode yang ditulis AI sebelum dipakai." },
+	{ title: "Latihan", body: "Potongan kode yang terlihat benar tapi bercelah. Temukan masalahnya." },
+	{ title: "Sumber", body: "Setiap rekomendasi merujuk OWASP, MDN, RFC, atau dokumentasi resmi." },
 ];
 
 export default function Home() {
@@ -34,13 +34,13 @@ export default function Home() {
 
 			<h2 className="mt-16 text-xl font-semibold tracking-tight">Isi setiap halaman</h2>
 			<ol className="mt-5 grid gap-3 sm:grid-cols-2">
-				{bagian.map((b, i) => (
-					<li key={b.judul} className="rounded-xl border border-line bg-surface p-4">
+				{pageSections.map((section, i) => (
+					<li key={section.title} className="rounded-xl border border-line bg-surface p-4">
 						<p className="text-sm font-semibold">
 							<span className="mr-2 font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")}</span>
-							{b.judul}
+							{section.title}
 						</p>
-						<p className="mt-1.5 text-sm leading-relaxed text-muted">{b.isi}</p>
+						<p className="mt-1.5 text-sm leading-relaxed text-muted">{section.body}</p>
 					</li>
 				))}
 			</ol>
@@ -50,7 +50,7 @@ export default function Home() {
 				{(Object.keys(levelInfo) as Level[]).map((l) => (
 					<li key={l} className="flex items-center gap-3 text-sm text-muted">
 						<LevelBadge level={l} />
-						{levelInfo[l].arti}
+						{levelInfo[l].description}
 					</li>
 				))}
 			</ul>
@@ -58,22 +58,22 @@ export default function Home() {
 			<div className="mt-16 flex items-baseline justify-between gap-4">
 				<h2 className="text-xl font-semibold tracking-tight">Semua topik</h2>
 				<p className="font-mono text-xs text-muted">
-					{totalSiap}/{totalSubtopik} subtopik siap
+					{totalReady}/{totalSubtopics} subtopik siap
 				</p>
 			</div>
 			<ul className="mt-5 grid gap-3 sm:grid-cols-2">
 				{topics.map((t) => {
-					const siap = t.subtopik.filter((s) => s.siap).length;
+					const ready = t.subtopics.filter((s) => s.ready).length;
 					return (
 						<li key={t.slug}>
 							<Link href={`/${t.slug}`} className="block h-full rounded-xl border border-line bg-surface p-4 transition-colors hover:border-accent">
 								<p className="flex items-center justify-between gap-3">
-									<span className="font-semibold">{t.judul}</span>
+									<span className="font-semibold">{t.title}</span>
 									<span className="font-mono text-xs text-muted">
-										{siap}/{t.subtopik.length}
+										{ready}/{t.subtopics.length}
 									</span>
 								</p>
-								<p className="mt-1.5 text-sm leading-relaxed text-muted">{t.ringkas}</p>
+								<p className="mt-1.5 text-sm leading-relaxed text-muted">{t.summary}</p>
 							</Link>
 						</li>
 					);

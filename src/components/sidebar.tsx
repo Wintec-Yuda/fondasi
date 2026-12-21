@@ -19,18 +19,18 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
 		return topics
 			.map((t) => ({
 				...t,
-				subtopik: normalize(t.judul).includes(q) ? t.subtopik : t.subtopik.filter((s) => normalize(`${s.judul} ${s.ringkas}`).includes(q)),
+				subtopics: normalize(t.title).includes(q) ? t.subtopics : t.subtopics.filter((s) => normalize(`${s.title} ${s.summary}`).includes(q)),
 			}))
-			.filter((t) => t.subtopik.length > 0);
+			.filter((t) => t.subtopics.length > 0);
 	}, [q]);
 
 	return (
 		<nav aria-label="Topik">
-			<label htmlFor="cari" className="sr-only">
+			<label htmlFor="search" className="sr-only">
 				Cari topik
 			</label>
 			<input
-				id="cari"
+				id="search"
 				type="search"
 				value={query}
 				onChange={(e) => setQuery(e.target.value)}
@@ -48,10 +48,10 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
 								onClick={onNavigate}
 								className={`text-sm font-semibold transition-colors ${pathname === topicHref ? "text-accent" : "hover:text-accent"}`}
 							>
-								{t.judul}
+								{t.title}
 							</Link>
 							<ul className="mt-1.5 space-y-px border-l border-line">
-								{t.subtopik.map((s) => {
+								{t.subtopics.map((s) => {
 									const href = `/${t.slug}/${s.slug}`;
 									const active = pathname === href;
 									return (
@@ -64,8 +64,8 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
 													active ? "border-accent font-medium text-accent" : "border-transparent text-muted hover:border-muted hover:text-fg"
 												}`}
 											>
-												<span>{s.judul}</span>
-												{!s.siap && <span className="text-[10px] text-muted/70">segera</span>}
+												<span>{s.title}</span>
+												{!s.ready && <span className="text-[10px] text-muted/70">segera</span>}
 											</Link>
 										</li>
 									);

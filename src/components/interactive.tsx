@@ -20,8 +20,8 @@ function CopyButton({ text }: { text: string }) {
 }
 
 /** Contoh prompt yang bisa disalin. */
-export function PromptAI({ teks }: { teks: string }) {
-	const clean = teks.trim();
+export function AiPrompt({ text }: { text: string }) {
+	const clean = text.trim();
 	return (
 		<div className="not-prose overflow-hidden rounded-xl border border-line bg-surface">
 			<div className="flex items-center justify-between border-b border-line px-4 py-2">
@@ -34,28 +34,28 @@ export function PromptAI({ teks }: { teks: string }) {
 }
 
 /** Checklist untuk memeriksa kode buatan AI. Centangnya hanya tersimpan selama halaman terbuka. */
-export function CekAI({ daftar }: { daftar: string[] }) {
-	const [done, setDone] = useState<boolean[]>(() => daftar.map(() => false));
-	const count = done.filter(Boolean).length;
+export function AiChecklist({ items }: { items: string[] }) {
+	const [checked, setChecked] = useState<boolean[]>(() => items.map(() => false));
+	const count = checked.filter(Boolean).length;
 	return (
 		<div className="not-prose rounded-xl border border-line bg-surface p-4">
 			<div className="flex items-center justify-between">
 				<span className="text-xs font-semibold tracking-wide text-accent uppercase">Cek hasil AI</span>
 				<span className="font-mono text-xs text-muted">
-					{count}/{daftar.length}
+					{count}/{items.length}
 				</span>
 			</div>
 			<ul className="mt-3 space-y-2">
-				{daftar.map((item, i) => (
+				{items.map((item, i) => (
 					<li key={item}>
 						<label className="flex cursor-pointer gap-3 text-[0.9375rem] leading-relaxed">
 							<input
 								type="checkbox"
-								checked={done[i]}
-								onChange={() => setDone((d) => d.map((v, j) => (j === i ? !v : v)))}
+								checked={checked[i]}
+								onChange={() => setChecked((c) => c.map((v, j) => (j === i ? !v : v)))}
 								className="mt-1.5 size-4 shrink-0 accent-[var(--accent)]"
 							/>
-							<span className={done[i] ? "text-muted line-through" : ""}>{item}</span>
+							<span className={checked[i] ? "text-muted line-through" : ""}>{item}</span>
 						</label>
 					</li>
 				))}
@@ -65,15 +65,15 @@ export function CekAI({ daftar }: { daftar: string[] }) {
 }
 
 /** Latihan mencari celah di kode buatan AI, jawabannya disembunyikan dulu. */
-export function Latihan({ soal, kode, children }: { soal: string; kode: string; children: ReactNode }) {
+export function Exercise({ question, code, children }: { question: string; code: string; children: ReactNode }) {
 	const [open, setOpen] = useState(false);
 	return (
 		<div className="not-prose overflow-hidden rounded-xl border border-line bg-surface">
 			<div className="border-b border-line px-4 py-3">
 				<span className="text-xs font-semibold tracking-wide text-accent uppercase">Latihan: cek kode AI</span>
-				<p className="mt-1 text-[0.9375rem] leading-relaxed">{soal}</p>
+				<p className="mt-1 text-[0.9375rem] leading-relaxed">{question}</p>
 			</div>
-			<pre className="overflow-x-auto bg-code p-4 font-mono text-[0.8125rem] leading-relaxed">{kode.trim()}</pre>
+			<pre className="overflow-x-auto bg-code p-4 font-mono text-[0.8125rem] leading-relaxed">{code.trim()}</pre>
 			<div className="border-t border-line px-4 py-3">
 				<button
 					type="button"

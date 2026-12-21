@@ -15,3 +15,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Konvensi proyek Fondasi
+
+- **Bahasa Inggris** untuk semua nama di kode: nama file dan folder, route dan slug URL, variabel, fungsi, komponen, props, tipe, dan key data.
+- **Bahasa Indonesia** untuk komentar dan semua teks yang dibaca pengunjung: judul, ringkasan, isi materi MDX, label tombol, dan pesan.
+- Indentasi tab, lebar baris 160 (lihat `.prettierrc`).
+- Setiap rekomendasi di materi harus punya sumber (OWASP, MDN, RFC, atau dokumentasi resmi) di bagian Sumber.
+- Cara menambah materi ada di `README.md`.

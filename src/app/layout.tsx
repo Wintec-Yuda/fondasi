@@ -18,7 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 	return (
 		<html lang="id" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
 			<body className="min-h-dvh font-sans">
-				<a href="#isi" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
+				<a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
 					Langsung ke isi
 				</a>
 				<header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur">
@@ -41,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 					<Suspense fallback={<div className="hidden w-64 shrink-0 lg:block" />}>
 						<Sidebar />
 					</Suspense>
-					<main id="isi" className="min-w-0 flex-1 py-8 lg:py-12">
+					<main id="content" className="min-w-0 flex-1 py-8 lg:py-12">
 						{children}
 					</main>
 				</div>

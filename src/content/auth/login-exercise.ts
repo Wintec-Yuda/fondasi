@@ -1,5 +1,5 @@
 // Kode latihan disimpan di sini, bukan di MDX, supaya indentasinya tidak hilang.
-export const kodeLatihan = `// app/api/login/route.ts
+export const exerciseCode = `// app/api/login/route.ts
 export async function POST(req: Request) {
   const { email, password } = await req.json();
   const user = await db.user.findUnique({ where: { email } });

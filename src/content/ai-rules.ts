@@ -1,10 +1,10 @@
 // Aturan siap pakai untuk file instruksi AI (CLAUDE.md, AGENTS.md, .cursorrules, copilot-instructions.md).
 // Satu berkas per topik. Topik tanpa aturan tidak menampilkan tombol unduh.
 
-export const aturan: Record<string, string> = {
+export const aiRules: Record<string, string> = {
 	auth: `# Aturan autentikasi
 
-Sumber: Fondasi (https://y-fondasi.vercel.app/auth), merangkum OWASP Cheat Sheet Series.
+Sumber: Fondasi (https://fondasi.vercel.app/auth), merangkum OWASP Cheat Sheet Series.
 Terapkan aturan ini setiap kali menulis atau mengubah kode login, register, logout, sesi, dan reset password.
 
 ## Password

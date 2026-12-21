@@ -1,60 +1,60 @@
-import { kodeLatihan } from "./login-latihan";
+import { exerciseCode } from "./login-exercise";
 
 Login terlihat sederhana: cocokkan email dan password, lalu biarkan pengguna masuk. Tapi di halaman ini celah yang paling sering muncul
 justru berkumpul: password yang disimpan dengan cara lemah, pesan error yang membocorkan data, brute force, dan token yang mudah dicuri.
 
 ## 5W1H
 
-<W5H>
-	<W q="Apa">
+<FiveWOneH>
+	<Question label="Apa">
 		Proses membuktikan bahwa pengguna adalah pemilik akun, biasanya lewat email dan password. Jika berhasil, server membuat **sesi** supaya
 		pengguna tidak perlu login di setiap halaman.
-	</W>
-	<W q="Kenapa">
+	</Question>
+	<Question label="Kenapa">
 		Supaya data dan aksi di dalam akun hanya bisa diakses pemiliknya. Login yang lemah berarti semua fitur di belakangnya ikut lemah.
-	</W>
-	<W q="Kapan">
+	</Question>
+	<Question label="Kapan">
 		Saat pengguna ingin mengakses halaman atau API yang butuh identitas, seperti dashboard, profil, atau transaksi.
-	</W>
-	<W q="Di mana">
+	</Question>
+	<Question label="Di mana">
 		Pemeriksaan **selalu di server**. Frontend hanya mengirim data dan menampilkan hasil. Pengecekan di browser bisa dilewati dengan mudah.
-	</W>
-	<W q="Siapa">
+	</Question>
+	<Question label="Siapa">
 		Pengguna yang login, server yang memeriksa, dan database atau Redis yang menyimpan akun dan sesi. Ingat juga pihak keempat: penyerang yang
 		mencoba menebak password atau mencuri sesi.
-	</W>
-	<W q="Bagaimana">
+	</Question>
+	<Question label="Bagaimana">
 		Server memvalidasi input, membatasi percobaan, mencocokkan password dengan hash yang tersimpan, lalu membuat sesi baru dan mengirimkan ID-nya
 		lewat cookie yang aman. Rinciannya ada di bagian Alur.
-	</W>
-</W5H>
+	</Question>
+</FiveWOneH>
 
 ## Alur
 
-<Alur
-	langkah={[
-		{ dari: "Browser", ke: "Server", teks: "Mengirim email dan password lewat form dengan method POST dan HTTPS. Jangan pernah lewat URL atau GET." },
-		{ dari: "Server", teks: "Memvalidasi input dan menormalkan email (trim, huruf kecil). Memeriksa rate limit per IP dan per akun." },
-		{ dari: "Server", ke: "Database", teks: "Mencari pengguna berdasarkan email." },
+<Flow
+	steps={[
+		{ from: "Browser", to: "Server", text: "Mengirim email dan password lewat form dengan method POST dan HTTPS. Jangan pernah lewat URL atau GET." },
+		{ from: "Server", text: "Memvalidasi input dan menormalkan email (trim, huruf kecil). Memeriksa rate limit per IP dan per akun." },
+		{ from: "Server", to: "Database", text: "Mencari pengguna berdasarkan email." },
 		{
-			dari: "Server",
-			teks: "Mencocokkan password dengan hash argon2id atau bcrypt. Jika email tidak ditemukan, tetap jalankan pencocokan terhadap hash palsu supaya waktu respons sama.",
+			from: "Server",
+			text: "Mencocokkan password dengan hash argon2id atau bcrypt. Jika email tidak ditemukan, tetap jalankan pencocokan terhadap hash palsu supaya waktu respons sama.",
 		},
 		{
-			dari: "Server",
-			ke: "Browser",
-			gagal: true,
-			teks: "Jika gagal: catat percobaan, lalu balas dengan pesan yang selalu sama, \"Email atau password salah\".",
+			from: "Server",
+			to: "Browser",
+			failed: true,
+			text: "Jika gagal: catat percobaan, lalu balas dengan pesan yang selalu sama, \"Email atau password salah\".",
 		},
-		{ dari: "Server", ke: "Database / Redis", teks: "Jika berhasil: buat sesi baru dengan ID acak yang panjang, lengkap dengan batas waktu." },
-		{ dari: "Server", ke: "Browser", teks: "Mengirim ID sesi lewat cookie: Set-Cookie: sid=…; HttpOnly; Secure; SameSite=Lax; Path=/" },
-		{ dari: "Browser", ke: "Server", teks: "Request berikutnya otomatis membawa cookie itu, dan server mengenali pengguna dari sesinya." },
+		{ from: "Server", to: "Database / Redis", text: "Jika berhasil: buat sesi baru dengan ID acak yang panjang, lengkap dengan batas waktu." },
+		{ from: "Server", to: "Browser", text: "Mengirim ID sesi lewat cookie: Set-Cookie: sid=…; HttpOnly; Secure; SameSite=Lax; Path=/" },
+		{ from: "Browser", to: "Server", text: "Request berikutnya otomatis membawa cookie itu, dan server mengenali pengguna dari sesinya." },
 	]}
 />
 
 ## Pilihan terbaik
 
-<Callout jenis="terbaik">
+<Callout type="best">
 Untuk **aplikasi web**, pakai **sesi di server** yang ID-nya disimpan di **cookie HttpOnly**, dan pakai fitur auth bawaan framework atau library
 yang sudah teruji:
 
@@ -83,7 +83,7 @@ Rincian setiap aturan:
 
 ## Kesalahan umum
 
-<Callout jenis="salah">
+<Callout type="mistake">
 - Pesan error berbeda untuk email tidak terdaftar dan password salah.
 - Password disimpan apa adanya, dienkripsi, atau di-hash dengan MD5, SHA-1, atau SHA-256 tanpa algoritma khusus password.
 - Tidak ada batas percobaan login.
@@ -98,8 +98,8 @@ Rincian setiap aturan:
 
 Sebutkan aturannya secara eksplisit. Prompt seperti "buatkan login" membuat AI memilih sendiri, dan pilihannya belum tentu aman.
 
-<PromptAI
-	teks={`Buatkan fitur login untuk aplikasi web [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+<AiPrompt
+	text={`Buatkan fitur login untuk aplikasi web [Laravel / Next.js / NestJS] saya dengan aturan berikut:
 - Pakai fitur auth bawaan framework atau library yang sudah teruji, jangan menulis kriptografi sendiri.
 - Password diverifikasi dengan argon2id (atau bcrypt jika argon2 tidak tersedia).
 - Pesan gagal selalu "Email atau password salah", baik email tidak terdaftar maupun password salah.
@@ -116,8 +116,8 @@ Kalimat terakhir penting: meminta AI menunjukkan letak setiap aturan membuat rev
 
 ## Cek hasil AI
 
-<CekAI
-	daftar={[
+<AiChecklist
+	items={[
 		"Password di-hash dengan argon2id atau bcrypt, bukan MD5, SHA, atau perbandingan teks biasa.",
 		"Pesan gagal sama persis untuk email tidak terdaftar dan password salah, termasuk status code-nya.",
 		"Ada rate limit untuk endpoint login, dan sudah dicoba dengan login salah berkali-kali.",
@@ -131,9 +131,9 @@ Kalimat terakhir penting: meminta AI menunjukkan letak setiap aturan membuat rev
 
 ## Latihan
 
-<Latihan
-	soal="Kode login ini dibuat AI dan sudah berjalan. Ada minimal enam masalah keamanan. Temukan sebanyak mungkin sebelum membuka jawaban."
-	kode={kodeLatihan}
+<Exercise
+	question="Kode login ini dibuat AI dan sudah berjalan. Ada minimal enam masalah keamanan. Temukan sebanyak mungkin sebelum membuka jawaban."
+	code={exerciseCode}
 >
 1. **Pesan error berbeda.** "Email tidak terdaftar" dan status 404 membocorkan email mana yang valid. Gunakan satu pesan dan satu status untuk keduanya.
 2. **MD5.** MD5 terlalu cepat sehingga mudah ditebak massal. Gunakan argon2id atau bcrypt, lalu verifikasi dengan fungsi `verify` dari library-nya.
@@ -170,15 +170,15 @@ export async function POST(req: Request) {
 
 `LoginSchema`, `loginLimiter`, `clientIp`, `DUMMY_HASH`, dan `createSession` adalah bagian yang biasanya sudah disediakan library auth. Itu sebabnya
 memakai library yang teruji lebih aman daripada menulis semuanya sendiri.
-</Latihan>
+</Exercise>
 
 ## Sumber
 
-<Sumber
-	daftar={[
-		{ judul: "OWASP — Authentication Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" },
-		{ judul: "OWASP — Session Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" },
-		{ judul: "OWASP — Password Storage Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" },
-		{ judul: "MDN — Set-Cookie", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie" },
+<Sources
+	items={[
+		{ title: "OWASP — Authentication Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" },
+		{ title: "OWASP — Session Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" },
+		{ title: "OWASP — Password Storage Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" },
+		{ title: "MDN — Set-Cookie", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie" },
 	]}
 />

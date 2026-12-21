@@ -1,9 +1,9 @@
 import type { MDXContent } from "mdx/types";
 import authLogin from "./auth/login.mdx";
 
-// Peta subtopik yang sudah ditulis ke file MDX-nya. Kunci: "<topik>/<subtopik>".
-// Setiap kunci di sini harus punya `siap: true` di topics.ts (dicek saat build).
+// Peta subtopik yang sudah ditulis ke file MDX-nya. Kunci: "<topic>/<subtopic>".
+// Setiap kunci di sini harus punya `ready: true` di topics.ts (dicek saat render).
 // Import statis, bukan dinamis: validasi prefetch Next.js gagal memuat komponen client dari MDX yang di-import dinamis.
-export const materi: Record<string, MDXContent> = {
+export const contentRegistry: Record<string, MDXContent> = {
 	"auth/login": authLogin,
 };
