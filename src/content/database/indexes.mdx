@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Kolom di WHERE, JOIN, atau ORDER BY yang sering dipakai", use: "Index B-tree biasa" },
+		{ when: "Filter beberapa kolom sekaligus", use: "Index gabungan, kolom yang difilter dengan = ditaruh di depan" },
+		{ when: "Hanya sebagian baris yang dicari (misalnya deleted_at IS NULL)", use: "Partial index" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Query", "Database", "Tabel"]}
+	steps={[
+		{ from: "Query", to: "Database", text: "SELECT * FROM orders WHERE user_id = 42" },
+		{ from: "Database", to: "Tabel", failed: true, text: "Tanpa index: membaca semua baris satu per satu (Seq Scan). Lambat saat data besar." },
+		{ from: "Database", text: "Dengan index di user_id: langsung lompat ke baris yang cocok (Index Scan)." },
+		{ from: "Database", to: "Query", text: "Cek dengan EXPLAIN ANALYZE untuk memastikan index terpakai." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Index untuk setiap foreign key",
+		"Index untuk kolom yang sering difilter dan diurutkan",
+		"Cek dengan EXPLAIN ANALYZE, bukan menebak",
+		"Di tabel besar, buat index dengan CREATE INDEX CONCURRENTLY",
+		"Hapus index yang tidak pernah dipakai",
+	]}
+	donts={[
+		"Index di semua kolom, karena setiap insert dan update jadi lebih lambat",
+		"Fungsi pada kolom di WHERE, misalnya LOWER(email), tanpa index ekspresi",
+		"LIKE '%kata%' dan berharap index B-tree terpakai",
+		"Menambah index tanpa mengukur dulu",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya mengoptimalkan query lambat di database PostgreSQL berikut: [tempel query dan hasil EXPLAIN ANALYZE].
+- Jelaskan bagian mana yang lambat (Seq Scan, sort besar, nested loop) dengan bahasa sederhana.
+- Sarankan index yang paling tepat (biasa, gabungan, partial, atau ekspresi) beserta urutan kolomnya dan alasannya.
+- Pastikan setiap foreign key punya index.
+- Berikan migrasi pembuatan index dengan CREATE INDEX CONCURRENTLY untuk tabel besar.
+- Sebutkan dampaknya ke kecepatan insert dan update.`}
+/>
+
+<Sources
+	items={[
+		{ title: "PostgreSQL Indexes", url: "https://www.postgresql.org/docs/current/indexes.html" },
+		{ title: "PostgreSQL Using EXPLAIN", url: "https://www.postgresql.org/docs/current/using-explain.html" },
+		{ title: "Use The Index, Luke", url: "https://use-the-index-luke.com/" },
+	]}
+/>

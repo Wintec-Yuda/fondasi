@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Mengurangi angka (stok, saldo, kuota)", use: "Update atomik: UPDATE … SET stock = stock - 1 WHERE id = ? AND stock >= 1" },
+		{ when: "Baca, hitung, lalu tulis", use: "SELECT … FOR UPDATE di dalam transaksi" },
+		{ when: "Form edit yang dibuka lama", use: "Optimistic lock dengan kolom version" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Request A", "Database", "Request B"]}
+	steps={[
+		{ from: "Request A", to: "Database", text: "Baca stok: 1." },
+		{ from: "Request B", to: "Database", text: "Di saat yang sama, baca stok: 1." },
+		{ from: "Database", failed: true, text: "Keduanya menulis stok 0 dan sama-sama berhasil. Barang terjual dua kali." },
+		{ from: "Request A", to: "Database", text: "Perbaikan: UPDATE … SET stock = stock - 1 WHERE stock >= 1" },
+		{ from: "Request B", to: "Database", text: "Request B mengubah 0 baris, jadi ditolak: stok habis." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Hitung di database, bukan di kode",
+		"Cek jumlah baris yang berubah setelah UPDATE",
+		"FOR UPDATE untuk logika baca lalu tulis",
+		"UNIQUE constraint untuk mencegah data ganda",
+		"Tes dengan banyak request bersamaan",
+	]}
+	donts={[
+		"Baca nilai, hitung di kode, lalu simpan hasilnya",
+		"Cek \"sudah ada atau belum\" lalu insert, tanpa UNIQUE",
+		"Mengira transaksi saja sudah mencegah race condition",
+		"Lock terlalu lama atau mengunci seluruh tabel",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa race condition di aplikasi [Laravel / Prisma / Drizzle] saya dengan aturan berikut:
+- Cari pola baca, hitung di kode, lalu tulis untuk stok, saldo, kuota, dan penghitung. Ganti dengan update atomik di database (stock = stock - 1 WHERE stock >= 1) dan cek jumlah baris yang berubah.
+- Untuk logika yang harus membaca lalu menulis, pakai transaksi dengan SELECT … FOR UPDATE.
+- Pola "cek dulu lalu insert" diganti dengan UNIQUE constraint dan penanganan error duplikat.
+- Untuk form edit, tambahkan optimistic lock dengan kolom version.
+- Buat tes yang menjalankan banyak request bersamaan dan memastikan hasilnya tetap benar.`}
+/>
+
+<Sources
+	items={[
+		{ title: "PostgreSQL Explicit Locking", url: "https://www.postgresql.org/docs/current/explicit-locking.html" },
+		{ title: "PostgreSQL Transaction Isolation", url: "https://www.postgresql.org/docs/current/transaction-iso.html" },
+	]}
+/>

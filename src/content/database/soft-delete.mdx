@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Trait SoftDeletes dan kolom deleted_at" },
+		{ when: "Prisma / Drizzle", use: "Kolom deleted_at, filter lewat fungsi akses data atau extension" },
+		{ when: "Hanya butuh riwayat atau bisa dikembalikan", use: "Tabel arsip atau audit log, data utama tetap dihapus" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Pengguna", "Server", "Database"]}
+	steps={[
+		{ from: "Pengguna", to: "Server", text: "Tekan Hapus produk." },
+		{ from: "Server", to: "Database", text: "UPDATE products SET deleted_at = now(), bukan DELETE." },
+		{ from: "Server", to: "Database", text: "Semua query biasa memfilter deleted_at IS NULL." },
+		{ from: "Database", failed: true, text: "Ada query yang lupa filter? Produk terhapus muncul lagi di daftar." },
+		{ from: "Server", text: "Bisa dikembalikan, atau dihapus permanen setelah masa simpan berakhir." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Filter otomatis, misalnya global scope",
+		"Unique index parsial: WHERE deleted_at IS NULL",
+		"Index untuk kolom deleted_at jika tabelnya besar",
+		"Tentukan kapan data dihapus permanen",
+		"Data pribadi yang diminta dihapus, benar-benar dihapus",
+	]}
+	donts={[
+		"Soft delete di semua tabel tanpa alasan",
+		"Menulis filter deleted_at manual di setiap query",
+		"UNIQUE biasa sehingga email yang pernah dihapus tidak bisa dipakai lagi",
+		"Lupa relasinya: anak dari data terhapus tetap tampil",
+	]}
+/>
+
+<AiPrompt
+	text={`Tambahkan soft delete ke tabel [nama tabel] di aplikasi [Laravel / Prisma / Drizzle] saya dengan aturan berikut:
+- Kolom deleted_at (timestamptz, nullable). Menghapus berarti mengisi deleted_at.
+- Semua query biasa otomatis memfilter deleted_at IS NULL (global scope atau extension), tidak ditulis manual.
+- Ganti UNIQUE biasa dengan unique index parsial WHERE deleted_at IS NULL.
+- Tentukan apa yang terjadi pada data relasinya.
+- Sediakan fungsi restore dan penghapusan permanen setelah [X hari].
+- Data pribadi yang diminta pengguna untuk dihapus tetap dihapus permanen.`}
+/>
+
+<Sources
+	items={[
+		{ title: "PostgreSQL Partial Indexes", url: "https://www.postgresql.org/docs/current/indexes-partial.html" },
+	]}
+/>

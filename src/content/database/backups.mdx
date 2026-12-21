@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Database terkelola (Supabase, Neon, RDS)", use: "Backup otomatis bawaan, aktifkan Point-in-Time Recovery jika tersedia" },
+		{ when: "Server sendiri", use: "pg_dump terjadwal, dikirim ke storage di tempat lain" },
+		{ when: "Data sangat penting", use: "Backup harian ditambah PITR, simpan salinan di akun atau region lain" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Database", "Backup", "Database uji"]}
+	steps={[
+		{ from: "Database", to: "Backup", text: "Backup otomatis setiap hari, disimpan di luar server database." },
+		{ from: "Database", failed: true, text: "Ada yang tidak sengaja menjalankan DELETE tanpa WHERE." },
+		{ from: "Backup", to: "Database uji", text: "Restore ke database terpisah dulu, lalu cek datanya." },
+		{ from: "Database uji", to: "Database", text: "Kembalikan data yang hilang ke production." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Backup otomatis dan terjadwal",
+		"Disimpan di tempat lain dari database utama",
+		"Latihan restore secara berkala",
+		"Tentukan berapa lama data boleh hilang dan berapa lama pemulihan",
+		"Backup dienkripsi dan aksesnya dibatasi",
+	]}
+	donts={[
+		"Backup di server yang sama dengan database",
+		"Tidak pernah mencoba restore",
+		"Mengandalkan backup manual",
+		"Restore langsung menimpa production tanpa dicek dulu",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya menyiapkan backup untuk database PostgreSQL saya di [Supabase / server sendiri / layanan lain] dengan aturan berikut:
+- Backup otomatis harian, disimpan di lokasi terpisah dari database utama, dan dienkripsi.
+- Jika tersedia, aktifkan Point-in-Time Recovery.
+- Tentukan masa simpan backup.
+- Tulis langkah restore ke database terpisah untuk dicek sebelum mengembalikan data ke production.
+- Buat jadwal latihan restore, misalnya setiap bulan.
+Jelaskan berapa banyak data yang bisa hilang dan berapa lama pemulihan dengan pengaturan ini.`}
+/>
+
+<Sources
+	items={[
+		{ title: "PostgreSQL Backup and Restore", url: "https://www.postgresql.org/docs/current/backup.html" },
+		{ title: "Supabase Backups", url: "https://supabase.com/docs/guides/platform/backups" },
+	]}
+/>

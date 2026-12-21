@@ -11,6 +11,14 @@ import authorizationDataOwnership from "./authorization/data-ownership.mdx";
 import authorizationMultiTenant from "./authorization/multi-tenant.mdx";
 import authorizationRbac from "./authorization/rbac.mdx";
 import authorizationServerSideChecks from "./authorization/server-side-checks.mdx";
+import databaseBackups from "./database/backups.mdx";
+import databaseIndexes from "./database/indexes.mdx";
+import databaseMigrations from "./database/migrations.mdx";
+import databasePagination from "./database/pagination.mdx";
+import databaseRaceConditions from "./database/race-conditions.mdx";
+import databaseSchemaDesign from "./database/schema-design.mdx";
+import databaseSoftDelete from "./database/soft-delete.mdx";
+import databaseTransactions from "./database/transactions.mdx";
 import securityCors from "./security/cors.mdx";
 import securityCsrf from "./security/csrf.mdx";
 import securityInputValidation from "./security/input-validation.mdx";
@@ -37,6 +45,14 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"authorization/multi-tenant": authorizationMultiTenant,
 	"authorization/rbac": authorizationRbac,
 	"authorization/server-side-checks": authorizationServerSideChecks,
+	"database/backups": databaseBackups,
+	"database/indexes": databaseIndexes,
+	"database/migrations": databaseMigrations,
+	"database/pagination": databasePagination,
+	"database/race-conditions": databaseRaceConditions,
+	"database/schema-design": databaseSchemaDesign,
+	"database/soft-delete": databaseSoftDelete,
+	"database/transactions": databaseTransactions,
 	"security/cors": securityCors,
 	"security/csrf": securityCsrf,
 	"security/input-validation": securityInputValidation,

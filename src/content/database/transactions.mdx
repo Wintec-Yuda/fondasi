@@ -1,0 +1,48 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "DB::transaction(function () { … })" },
+		{ when: "Prisma", use: "prisma.$transaction(async (tx) => { … })" },
+		{ when: "Drizzle", use: "db.transaction(async (tx) => { … })" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Server", "Database"]}
+	steps={[
+		{ from: "Server", to: "Database", text: "BEGIN" },
+		{ from: "Server", to: "Database", text: "Buat pesanan, lalu kurangi stok." },
+		{ from: "Database", to: "Server", failed: true, text: "Langkah kedua gagal? ROLLBACK: pesanan tadi ikut dibatalkan." },
+		{ from: "Server", to: "Database", text: "Semua berhasil: COMMIT, perubahan tersimpan bersamaan." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Bungkus perubahan yang saling terkait dalam satu transaksi",
+		"Transaksi sesingkat mungkin",
+		"Semua query di dalamnya memakai objek transaksi (tx)",
+		"Kirim email dan panggil API luar setelah COMMIT",
+	]}
+	donts={[
+		"Memanggil API pihak ketiga atau mengirim email di dalam transaksi",
+		"Menunggu input pengguna saat transaksi terbuka",
+		"Mencampur db dan tx sehingga sebagian query keluar dari transaksi",
+		"Menelan error di dalam transaksi sehingga tetap COMMIT",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa penggunaan transaksi di aplikasi [Laravel / Prisma / Drizzle] saya dengan aturan berikut:
+- Cari proses yang mengubah lebih dari satu tabel atau baris yang saling terkait (misalnya membuat pesanan dan mengurangi stok), lalu bungkus dalam satu transaksi.
+- Semua query di dalam transaksi memakai objek transaksi, bukan koneksi biasa.
+- Panggilan API luar, upload file, dan pengiriman email dilakukan setelah transaksi berhasil (misalnya lewat queue setelah commit).
+- Error di dalam transaksi tidak boleh ditelan supaya rollback terjadi.
+- Transaksi dibuat sesingkat mungkin.
+Tunjukkan proses yang sebelumnya belum aman.`}
+/>
+
+<Sources
+	items={[
+		{ title: "PostgreSQL Transactions", url: "https://www.postgresql.org/docs/current/tutorial-transactions.html" },
+	]}
+/>

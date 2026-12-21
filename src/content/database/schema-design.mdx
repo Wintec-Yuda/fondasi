@@ -1,0 +1,55 @@
+<QuickPick
+	items={[
+		{ when: "Satu ke banyak (toko punya banyak produk)", use: "Kolom store_id di tabel products, dengan foreign key" },
+		{ when: "Banyak ke banyak (produk punya banyak tag)", use: "Tabel penghubung product_tag dengan unique (product_id, tag_id)" },
+		{ when: "Data yang bentuknya bebas dan jarang di-query", use: "Kolom JSONB, tapi kolom penting tetap kolom biasa" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Kebutuhan", "Tabel", "Constraint"]}
+	steps={[
+		{ from: "Kebutuhan", text: "Tulis kata bendanya: pengguna, toko, produk, pesanan." },
+		{ from: "Kebutuhan", to: "Tabel", text: "Satu kata benda jadi satu tabel, dengan primary key id." },
+		{ from: "Tabel", text: "Hubungkan dengan foreign key: orders.user_id → users.id." },
+		{ from: "Tabel", to: "Constraint", text: "Aturan bisnis dijaga database: NOT NULL, UNIQUE, CHECK (qty >= 0)." },
+		{ from: "Constraint", failed: true, text: "Data rusak (stok minus, email ganda) ditolak database walau kode lupa mengecek." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Foreign key untuk setiap relasi",
+		"NOT NULL sebagai default, nullable hanya jika memang boleh kosong",
+		"UNIQUE untuk data yang tidak boleh ganda, misalnya email",
+		"Uang disimpan sebagai integer (sen/rupiah) atau numeric",
+		"Waktu disimpan sebagai timestamptz (UTC)",
+		"Kolom created_at dan updated_at",
+	]}
+	donts={[
+		"Uang pakai float",
+		"Daftar ID dipisah koma dalam satu kolom",
+		"Data yang sama disalin ke banyak tabel tanpa alasan",
+		"Status disimpan sebagai teks bebas tanpa CHECK atau enum",
+		"Semua data dimasukkan ke satu kolom JSON",
+	]}
+/>
+
+<AiPrompt
+	text={`Rancang skema database PostgreSQL untuk fitur [jelaskan fitur] dengan aturan berikut:
+- Satu entitas satu tabel, primary key id (bigint identity atau UUID).
+- Semua relasi memakai foreign key, dengan ON DELETE yang dipilih sengaja (RESTRICT, CASCADE, atau SET NULL) dan dijelaskan alasannya.
+- Kolom NOT NULL kecuali memang boleh kosong. UNIQUE dan CHECK untuk aturan bisnis (misalnya stok >= 0).
+- Uang sebagai integer atau numeric, waktu sebagai timestamptz, status sebagai enum atau CHECK.
+- Relasi banyak ke banyak memakai tabel penghubung dengan unique pada pasangan kolomnya.
+- Sertakan created_at dan updated_at.
+Berikan file migrasi untuk [Laravel / Prisma / Drizzle] dan diagram relasinya dalam teks.`}
+/>
+
+<Sources
+	items={[
+		{ title: "PostgreSQL Constraints", url: "https://www.postgresql.org/docs/current/ddl-constraints.html" },
+		{ title: "PostgreSQL Numeric Types", url: "https://www.postgresql.org/docs/current/datatype-numeric.html" },
+		{ title: "PostgreSQL Date/Time Types", url: "https://www.postgresql.org/docs/current/datatype-datetime.html" },
+	]}
+/>

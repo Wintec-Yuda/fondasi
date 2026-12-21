@@ -1,0 +1,48 @@
+<QuickPick
+	items={[
+		{ when: "Tabel admin dengan nomor halaman, data tidak terlalu besar", use: "Offset: LIMIT 20 OFFSET 40" },
+		{ when: "Infinite scroll, feed, atau data besar", use: "Cursor: WHERE (created_at, id) < (cursor) LIMIT 20" },
+		{ when: "Laravel", use: "paginate() untuk offset, cursorPaginate() untuk cursor" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Browser", "Server", "Database"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "Minta halaman berikutnya." },
+		{ from: "Server", to: "Database", failed: true, text: "Offset 100.000: database tetap membaca lalu membuang 100.000 baris. Makin jauh makin lambat." },
+		{ from: "Server", to: "Database", text: "Cursor: lanjut dari baris terakhir yang sudah dilihat, memakai index." },
+		{ from: "Server", to: "Browser", text: "Kirim 20 data dan cursor untuk halaman berikutnya." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Selalu ada batas, dengan maksimal yang dikunci di server",
+		"Urutan yang pasti: ORDER BY created_at, id",
+		"Index pada kolom yang dipakai untuk urutan",
+		"Cursor untuk data besar atau yang sering bertambah",
+	]}
+	donts={[
+		"Endpoint yang mengembalikan semua data sekaligus",
+		"limit dari pengguna tanpa batas maksimal",
+		"ORDER BY kolom yang tidak unik saja, sehingga data bisa dobel atau hilang",
+		"COUNT(*) di setiap request untuk tabel sangat besar",
+	]}
+/>
+
+<AiPrompt
+	text={`Tambahkan pagination ke endpoint [nama endpoint] di aplikasi [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Pakai cursor pagination berdasarkan (created_at, id) untuk daftar yang besar atau infinite scroll. Pakai offset hanya untuk tabel admin kecil yang butuh nomor halaman.
+- Ukuran halaman default 20 dengan batas maksimal 100 yang dikunci di server.
+- Urutan selalu pasti dengan menambahkan id sebagai penentu terakhir.
+- Pastikan ada index yang cocok dengan urutan tersebut.
+- Respons berisi data dan cursor berikutnya (atau null jika sudah habis).`}
+/>
+
+<Sources
+	items={[
+		{ title: "Use The Index, Luke: No Offset", url: "https://use-the-index-luke.com/no-offset" },
+		{ title: "PostgreSQL LIMIT and OFFSET", url: "https://www.postgresql.org/docs/current/queries-limit.html" },
+	]}
+/>

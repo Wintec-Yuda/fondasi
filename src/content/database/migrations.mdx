@@ -1,0 +1,50 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "php artisan make:migration, lalu php artisan migrate" },
+		{ when: "Prisma", use: "prisma migrate dev di laptop, prisma migrate deploy saat deploy" },
+		{ when: "Drizzle", use: "drizzle-kit generate, lalu drizzle-kit migrate" },
+	]}
+/>
+
+<AnimatedFlow
+	nodes={["Laptop", "Git", "Production"]}
+	steps={[
+		{ from: "Laptop", text: "Ubah skema, lalu buat file migrasi baru." },
+		{ from: "Laptop", to: "Git", text: "File migrasi di-commit bersama kodenya." },
+		{ from: "Git", to: "Production", text: "Saat deploy, jalankan migrasi yang belum pernah dijalankan." },
+		{ from: "Production", failed: true, text: "Mengganti nama kolom sekaligus? Kode lama yang masih jalan langsung error." },
+		{ from: "Production", text: "Cara aman: tambah kolom baru, isi datanya, pindahkan kode, baru hapus kolom lama." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Setiap perubahan skema lewat file migrasi",
+		"Migrasi di-commit dan di-review seperti kode",
+		"Perubahan besar dipecah: tambah, isi, pindah kode, hapus",
+		"Backup sebelum migrasi besar di production",
+		"Coba dulu di staging dengan data mirip production",
+	]}
+	donts={[
+		"Mengubah tabel production langsung lewat dashboard",
+		"Mengedit file migrasi yang sudah dijalankan di production",
+		"Rename atau drop kolom saat kode lama masih memakainya",
+		"Menambah kolom NOT NULL tanpa default di tabel besar",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan migrasi untuk perubahan berikut di [Laravel / Prisma / Drizzle]: [jelaskan perubahan skema].
+- Jika perubahan bisa merusak kode yang sedang berjalan (rename, drop, ubah tipe, kolom NOT NULL baru), pecah menjadi beberapa tahap: tambah kolom baru, isi datanya, pindahkan kode, lalu hapus yang lama.
+- Jangan mengedit migrasi yang sudah dijalankan. Buat migrasi baru.
+- Untuk tabel besar, hindari operasi yang mengunci tabel lama (misalnya buat index dengan CONCURRENTLY).
+- Sertakan cara rollback atau langkah pemulihan.
+Jelaskan urutan deploy untuk setiap tahap.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Prisma Migrate", url: "https://www.prisma.io/docs/orm/prisma-migrate" },
+		{ title: "Martin Fowler: Parallel Change", url: "https://martinfowler.com/bliki/ParallelChange.html" },
+	]}
+/>
