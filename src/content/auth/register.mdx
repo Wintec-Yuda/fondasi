@@ -1,0 +1,52 @@
+<AnimatedFlow
+	nodes={["Browser", "Server", "Database"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "Kirim nama, email, dan password lewat POST dan HTTPS." },
+		{ from: "Server", text: "Validasi di server: normalkan email, password minimal 15 karakter, dan cek ke daftar password bocor." },
+		{ from: "Server", to: "Browser", failed: true, text: "Input tidak valid? Tampilkan error per field, misalnya \"Password terlalu pendek\"." },
+		{ from: "Server", to: "Database", text: "Email baru: simpan pengguna dengan hash password, status belum terverifikasi." },
+		{ from: "Server", text: "Email sudah terdaftar: jangan buat akun, kirim email pemberitahuan ke pemiliknya." },
+		{ from: "Server", to: "Browser", text: "Balasan selalu sama: \"Cek email untuk mengaktifkan akun.\"" },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Password minimal 15 karakter, atau 8 jika pakai 2FA",
+		"Panjang maksimal minimal 64, semua karakter boleh",
+		"Tolak password yang ada di daftar password bocor",
+		"Hash password dengan argon2id atau bcrypt",
+		"Balasan sama untuk email baru maupun yang sudah terdaftar",
+		"Unique index untuk email di database",
+		"Batasi pendaftaran per IP, tambah CAPTCHA jika diserang bot",
+	]}
+	donts={[
+		"Pesan \"email sudah digunakan\"",
+		"Aturan wajib huruf besar, angka, dan simbol",
+		"Memotong password diam-diam",
+		"Menerima field seperti role atau is_admin dari form",
+		"Validasi cuma di browser",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan fitur register untuk aplikasi web [Laravel / Next.js / NestJS] saya dengan aturan berikut:
+- Validasi input di server. Email di-trim dan diubah ke huruf kecil, dan kolom email punya unique index.
+- Password minimal 15 karakter (8 jika akun memakai 2FA), maksimal minimal 64 karakter, semua karakter boleh. Tanpa aturan wajib huruf besar, angka, atau simbol. Jangan memotong password.
+- Tolak password yang ada di daftar password bocor (misalnya lewat Pwned Passwords API dengan k-anonymity).
+- Hash password dengan argon2id (atau bcrypt jika argon2 tidak tersedia).
+- Hanya ambil field yang diizinkan dari request. Jangan pernah menerima role atau is_admin dari form.
+- Balasan selalu "Cek email untuk mengaktifkan akun", baik email baru maupun sudah terdaftar. Jika sudah terdaftar, kirim email pemberitahuan ke pemiliknya, bukan membuat akun baru.
+- Akun baru berstatus belum terverifikasi. Email dikirim lewat queue.
+- Rate limit pendaftaran per IP.
+Jelaskan di mana setiap aturan diterapkan dalam kode.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP Authentication", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" },
+		{ title: "NIST SP 800-63B", url: "https://pages.nist.gov/800-63-4/sp800-63b.html" },
+		{ title: "OWASP Mass Assignment", url: "https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html" },
+		{ title: "Pwned Passwords API", url: "https://haveibeenpwned.com/API/v3#PwnedPasswords" },
+	]}
+/>

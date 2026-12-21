@@ -2,6 +2,7 @@ import type { MDXContent } from "mdx/types";
 import authLogin from "./auth/login.mdx";
 import authLogout from "./auth/logout.mdx";
 import authPasswordReset from "./auth/password-reset.mdx";
+import authRegister from "./auth/register.mdx";
 import authSessionVsJwt from "./auth/session-vs-jwt.mdx";
 
 // Peta subtopik yang sudah ditulis ke file MDX-nya. Kunci: "<topic>/<subtopic>".
@@ -12,4 +13,5 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"auth/session-vs-jwt": authSessionVsJwt,
 	"auth/logout": authLogout,
 	"auth/password-reset": authPasswordReset,
+	"auth/register": authRegister,
 };

@@ -31,7 +31,7 @@ export const topics: Topic[] = [
 		title: "Autentikasi (Auth)",
 		summary: "Memastikan pengguna adalah orang yang ia akui: daftar, masuk, keluar, dan memulihkan akun.",
 		subtopics: [
-			{ slug: "register", title: "Register", summary: "Membuat akun baru dengan aman, dari validasi sampai menyimpan password.", level: "required" },
+			{ slug: "register", title: "Register", summary: "Validasi input, tolak password lemah, simpan hash-nya, lalu minta verifikasi email tanpa membocorkan email yang sudah terdaftar.", level: "required", ready: true },
 			{ slug: "email-verification", title: "Verifikasi email", summary: "Membuktikan email benar milik pengguna sebelum akun dipakai penuh.", level: "important" },
 			{ slug: "login", title: "Login", summary: "Server mencocokkan email dan password, lalu memberi sesi lewat cookie supaya pengguna tetap dikenali.", level: "required", ready: true },
 			{ slug: "session-vs-jwt", title: "Session vs JWT", summary: "Session: server yang mengingat pengguna. JWT: pengguna membawa bukti yang ditandatangani server.", level: "required", ready: true },
