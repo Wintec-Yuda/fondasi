@@ -1,57 +1,99 @@
 <QuickPick
 	items={[
-		{ when: "Laravel", use: "Gate dan Policy, atau spatie/laravel-permission" },
-		{ when: "Next.js", use: "Tabel role dan permission sendiri, dicek di fungsi akses data" },
-		{ when: "NestJS", use: "Guard dengan CASL" },
-		{ when: "Go", use: "Casbin, atau tabel permission sendiri dengan fungsi can(user, permission)" },
+		{ when: "Bentuk pengecekan", use: "can(user, \"product.update\", product). Datanya selalu ikut, supaya tahu ini toko siapa" },
+		{ when: "Role tetap: owner, staff", use: "Daftar izin per role di kode. Role orangnya di database" },
+		{ when: "Pelanggan membuat role sendiri", use: "Tabel roles, permissions, dan role_permissions per toko" },
+		{ when: "Laravel", use: "Policy per model. spatie/laravel-permission dengan fitur teams kalau role-nya per toko" },
+		{ when: "Next.js", use: "Fungsi can() sendiri di lapisan akses data, atau plugin organization dari Better Auth" },
+		{ when: "NestJS", use: "CASL dengan conditions, misalnya { storeId }. Guard saja belum cukup, karena datanya belum diambil" },
+		{ when: "Go", use: "Fungsi can(user, permission, resource) sendiri, atau Casbin dengan domain untuk role per toko" },
 	]}
 />
 
 <AnimatedFlow
 	nodes={["Browser", "Server", "Database"]}
 	steps={[
-		{ from: "Browser", to: "Server", text: "Pengguna dengan role staf menekan tombol Hapus produk." },
-		{ from: "Server", to: "Database", text: "Ambil role pengguna dan izinnya. Staf: product.view dan product.create." },
-		{ from: "Server", text: "Cek izin product.delete, bukan cek nama role." },
-		{ from: "Server", to: "Browser", failed: true, text: "Tidak punya izin? Balas 403." },
-		{ from: "Server", to: "Database", text: "Punya izin: hapus produk dan catat di audit log." },
+		{ from: "Browser", to: "Server", text: "Staf toko A mengubah produk 10." },
+		{ from: "Server", to: "Database", text: "Ambil produk 10. Ternyata milik toko A." },
+		{ from: "Server", to: "Database", text: "Ambil role pengguna di toko A: staff." },
+		{ from: "Server", text: "Role staff punya izin product.update? Punya, jadi boleh." },
+		{ from: "Browser", to: "Server", text: "Staf yang sama mencoba produk 20, milik toko B." },
+		{ from: "Server", to: "Browser", failed: true, text: "Di toko B ia bukan siapa-siapa: 403. Tanpa data produknya, can() akan menjawab boleh." },
 	]}
+/>
+
+<Deliverable
+	title="Contoh hasil: satu fungsi pusat"
+	file="src/shared/can.ts"
+	text={`// Sesuai docs/permissions.md. Izin yang tidak terdaftar selalu ditolak.
+const buyer = ["order.view", "order.pay", "order.cancel", "order.confirm"];
+const staff = [
+  "order.view", "order.cancel", "order.ship", "store_order.list",
+  "product.list_own", "product.create", "product.update", "stock.adjust", "member.leave",
+];
+const owner = [...staff, "member.view", "member.manage", "balance.view", "payout.request"];
+const admin = ["store.view_all", "store.suspend", "payout.view_all", "payout.mark_paid"];
+const byRole: Record<string, string[]> = { staff, owner };
+
+type User = { id: string; isAdmin: boolean };
+type Resource = { buyerId?: string; storeId?: string };
+
+export async function can(user: User, permission: string, resource: Resource = {}) {
+  if (user.isAdmin && admin.includes(permission)) return true;
+  if (resource.buyerId === user.id && buyer.includes(permission)) return true;
+  if (!resource.storeId) return false;
+
+  // Dibaca di setiap request, jadi perubahan role langsung berlaku.
+  const role = await findMemberRole(resource.storeId, user.id);
+  return role !== null && (byRole[role] ?? []).includes(permission);
+}
+
+// Pesanan: yang tidak boleh melihat mendapat 404, yang boleh melihat tapi tidak boleh aksinya 403.
+export async function authorizeOrder(user: User, permission: string, orderId: string) {
+  const order = await findOrder(orderId);
+  if (!order || !(await can(user, "order.view", order))) throw new HttpError(404);
+  if (!(await can(user, permission, order))) throw new HttpError(403);
+  return order;
+}`}
 />
 
 <DoDont
 	dos={[
-		"Cek izin (product.delete), bukan nama role",
-		"Role adalah kumpulan izin, disimpan di database",
+		"Cek izin (product.update), bukan nama role",
+		"Sertakan datanya di setiap pengecekan",
 		"Role baru mulai tanpa izin, tambahkan seperlunya",
 		"Perubahan role langsung berlaku di request berikutnya",
-		"Hanya admin yang bisa mengubah role, dan dicatat di audit log",
-		"Tetap gabungkan dengan cek kepemilikan data",
+		"Orang hanya bisa memberi role yang izinnya tidak melebihi miliknya",
 	]}
 	donts={[
 		"if (user.role === \"admin\") tersebar di mana-mana",
+		"can(user, \"product.delete\") tanpa menyebut produk yang mana",
 		"Role disimpan di localStorage atau token berumur panjang",
-		"Pengguna bisa mengubah role sendiri lewat form profil",
-		"Satu role admin untuk semua hal",
-		"Izin hanya dicek di UI",
+		"Pengelola role bisa menaikkan role-nya sendiri",
+		"Admin otomatis lolos semua pengecekan",
 	]}
 />
 
 <AiPrompt
-	text={`Buatkan sistem role dan permission untuk aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
-- Tabel roles, permissions, dan relasinya ke pengguna. Role adalah kumpulan permission seperti product.view, product.create, product.delete.
-- Kode memeriksa permission, bukan nama role. Buat satu fungsi atau policy pusat, misalnya can(user, "product.delete").
-- Semua pengecekan dilakukan di server untuk setiap request. UI boleh menyembunyikan tombol, tapi itu hanya tampilan.
-- Role baru dimulai tanpa permission.
+	text={`Buatkan sistem role dan permission untuk aplikasi [Laravel / Next.js / NestJS / Go] saya, mengikuti docs/permissions.md: [tempel isinya]
+
+Aturan:
+- Buat satu fungsi atau policy pusat, misalnya can(user, "product.update", product). Data yang diakses selalu ikut diperiksa, bukan hanya role-nya.
+- Kode memeriksa permission, bukan nama role.
+- Role per toko atau tim diambil dari tabel anggota berdasarkan toko pemilik data itu, bukan toko yang dikirim dari request.
+- Role tetap: daftar izinnya di kode. Buat tabel roles dan permissions hanya jika pengguna boleh membuat role sendiri.
+- Izin yang tidak terdaftar ditolak. Role baru dimulai tanpa permission.
 - Perubahan role langsung berlaku di request berikutnya, jangan disimpan di token berumur panjang.
-- Hanya pengguna dengan permission role.manage yang bisa mengubah role, dan setiap perubahan dicatat di audit log.
-- Field role tidak boleh bisa diubah lewat form profil atau request lain.
+- Seseorang tidak bisa memberi role yang izinnya melebihi miliknya, dan tidak bisa menaikkan role-nya sendiri.
+- Admin punya daftar izin sendiri, bukan jalan pintas yang meloloskan semuanya.
 Jelaskan di mana setiap aturan diterapkan dalam kode.`}
 />
 
 <Sources
 	items={[
 		{ title: "OWASP Authorization", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" },
-		{ title: "spatie/laravel-permission", url: "https://spatie.be/docs/laravel-permission/v6/introduction" },
-		{ title: "CASL", url: "https://casl.js.org/v6/en/" },
+		{ title: "spatie/laravel-permission: teams", url: "https://spatie.be/docs/laravel-permission/v8/basic-usage/teams-permissions" },
+		{ title: "CASL", url: "https://casl.js.org/v7/en/guide/intro" },
+		{ title: "Better Auth: Organization", url: "https://better-auth.com/docs/plugins/organization" },
 	]}
 />

@@ -1,0 +1,90 @@
+<QuickPick
+	items={[
+		{ when: "Kenapa perlu", use: "Izin yang bocor tidak memunculkan error. Aplikasinya tetap terlihat normal" },
+		{ when: "Yang diuji", use: "Setiap endpoint, dengan setiap jenis pengguna, terutama yang harus ditolak" },
+		{ when: "Data uji", use: "Dua toko dan dua pembeli. Dengan satu toko saja, kebocoran tidak akan terlihat" },
+		{ when: "Alat", use: "Test HTTP bawaan: Pest (Laravel), Vitest (Next.js), Supertest (NestJS), httptest (Go)" },
+		{ when: "Endpoint baru yang lupa diberi aturan", use: "Satu test yang membaca semua route, lalu gagal kalau ada yang tidak terdaftar" },
+		{ when: "Cek cepat tanpa test", use: "Masuk sebagai A, salin request-nya, ganti ID ke data milik B, kirim ulang" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Test yang menemukan kebocoran"
+	nodes={["Test", "Server", "Database"]}
+	steps={[
+		{ from: "Test", to: "Database", text: "Siapkan toko A dan B, masing-masing punya pemilik, staf, produk, dan pesanan." },
+		{ from: "Test", to: "Server", text: "Sebagai pemilik toko B, ubah harga produk toko A." },
+		{ from: "Server", to: "Test", text: "Harapan: 403." },
+		{ from: "Test", to: "Database", text: "Cek juga datanya: harganya memang tidak berubah." },
+		{ from: "Test", failed: true, text: "Hanya menguji pemilik mengubah produknya sendiri: test hijau, padahal semua orang juga bisa." },
+	]}
+/>
+
+<Deliverable
+	file="docs/access-tests.md"
+	text={`# Marketplace: tes izin
+Data: pesanan 42 milik Ani di toko A, statusnya paid. Produk 10 milik toko A.
+ok = berhasil. Selain itu, status yang harus dibalas.
+
+| Aksi                         | Tanpa login | Ani (pembeli) | Pembeli lain | Staf A | Pemilik A | Pemilik B | Admin |
+| ---------------------------- | ----------- | ------------- | ------------ | ------ | --------- | --------- | ----- |
+| GET /orders/42               | 401         | ok            | 404          | ok     | ok        | 404       | 404   |
+| POST /orders/42/ship         | 401         | 403           | 404          | ok     | ok        | 404       | 404   |
+| POST /orders/42/confirm      | 401         | 409           | 404          | 403    | 403       | 404       | 404   |
+| POST /orders/42/cancel       | 401         | 409           | 404          | ok     | ok        | 404       | 404   |
+| GET /stores/A/orders         | 401         | 403           | 403          | ok     | ok        | 403       | 403   |
+| POST /stores/A/products      | 401         | 403           | 403          | ok     | ok        | 403       | 403   |
+| PATCH /products/10           | 401         | 403           | 403          | ok     | ok        | 403       | 403   |
+| GET /stores/A/members        | 401         | 403           | 403          | 403    | ok        | 403       | 403   |
+| POST /stores/A/invites       | 401         | 403           | 403          | 403    | ok        | 403       | 403   |
+| GET /stores/A/balance        | 401         | 403           | 403          | 403    | ok        | 403       | 403   |
+| POST /stores/A/payouts       | 401         | 403           | 403          | 403    | ok        | 403       | 403   |
+| POST /admin/stores/A/suspend | 401         | 403           | 403          | 403    | 403       | 403       | ok    |
+
+## Tes tambahan
+- GET /orders dan GET /stores/B/orders tidak pernah memuat data pihak lain, termasuk jumlah totalnya.
+- Kirim user_id, store_id, role, atau is_admin di body: tidak ada yang berubah.
+- Pesan dengan alamat milik orang lain, atau produk dari toko lain: 422.
+- Staf dikeluarkan: request berikutnya 403, tanpa perlu login ulang.
+- Pemilik terakhir keluar atau diturunkan: 409.
+- Undangan dipakai akun dengan email lain: 403. Dipakai dua kali: 422.
+- Akun diblokir saat masih masuk: 401.
+- Semua route di aplikasi terdaftar di docs/permissions.md atau ditandai publik.`}
+/>
+
+<DoDont
+	dos={[
+		"Jalankan di CI, setiap ada perubahan",
+		"Tulis tabelnya dari docs/permissions.md, bukan dari kode",
+		"Setelah ditolak, pastikan datanya memang tidak berubah",
+		"Setiap kebocoran yang ditemukan jadi satu baris baru",
+	]}
+	donts={[
+		"Hanya menguji yang boleh",
+		"Menguji sebagai admin saja",
+		"Mengubah harapan di test supaya hijau",
+		"Mematikan pengecekan izin di lingkungan test",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan tes izin untuk aplikasi [Laravel / Next.js / NestJS / Go] saya dari dokumen ini: [tempel docs/permissions.md]
+
+Aturan:
+- Buat data uji dengan dua toko dan dua pembeli, lengkap dengan pemilik, staf, dan admin.
+- Susun tabel: setiap endpoint dikali setiap jenis pengguna (tanpa login, pemilik data, orang lain, staf, pemilik toko, pemilik toko lain, admin), dengan status yang diharapkan. Tulis tesnya sebagai satu tes yang membaca tabel itu.
+- Harapan diambil dari docs/permissions.md. Jangan menyesuaikannya dengan perilaku kode sekarang.
+- Setelah aksi ditolak, pastikan datanya tidak berubah.
+- Tambahkan tes: kolom terlarang di body, ID milik pihak lain di body, anggota yang baru dikeluarkan, pemilik terakhir, dan akun yang diblokir.
+- Tambahkan satu tes yang membaca semua route dan gagal kalau ada route yang tidak terdaftar di matriks atau tidak ditandai publik.
+Jalankan tesnya. Kalau ada yang gagal, tunjukkan daftarnya dulu sebelum memperbaiki kode.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP Authorization Testing Automation", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Testing_Automation_Cheat_Sheet.html" },
+		{ title: "OWASP Authorization", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" },
+		{ title: "OWASP Top 10:2025, Broken Access Control", url: "https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/" },
+	]}
+/>

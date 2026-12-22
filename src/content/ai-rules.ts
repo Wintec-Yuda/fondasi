@@ -68,4 +68,52 @@ Angka bertanda (contoh) boleh diganti pemilik aplikasi. Jika proyek punya docs/a
 - Periksa hak akses di server pada setiap request. Menyembunyikan tombol di UI bukan pengamanan.
 - Semua halaman dan API yang berhubungan dengan auth hanya boleh diakses lewat HTTPS.
 `,
+	authorization: `# Aturan otorisasi
+
+Sumber: Fondasi (https://fondasi.vercel.app/authorization), merangkum OWASP Cheat Sheet Series dan OWASP Top 10:2025.
+Terapkan aturan ini setiap kali menulis atau mengubah endpoint, query, Server Action, job, atau halaman admin.
+Jika proyek punya docs/permissions.md, dokumen itu yang berlaku. Endpoint baru ditambahkan ke sana dulu, baru ditulis kodenya.
+
+## Pengecekan
+- Tolak secara default. Endpoint yang tidak punya aturan tidak bisa dibuka, dan endpoint publik ditandai dengan jelas.
+- Izin dicek di server pada setiap request. Menyembunyikan tombol di UI bukan pengamanan.
+- Pakai satu fungsi pusat yang menerima datanya: can(user, "product.update", product). Jangan memeriksa nama role, dan jangan memeriksa izin tanpa datanya.
+- Identitas, role, dan toko diambil dari sesi dan database. Abaikan user_id, store_id, role, dan is_admin dari request.
+- Role dibaca dari database di setiap request, supaya perubahannya langsung berlaku.
+- Admin punya daftar izin sendiri, bukan jalan pintas yang meloloskan semuanya.
+- Kalau pengecekan izin error, tolak aksinya.
+
+## Data
+- Tentukan pihak setiap data: satu orang, anggota toko atau tim, dua pihak, atau publik. Filter setiap query baca, ubah, dan hapus sesuai pihaknya.
+- Daftar, pencarian, jumlah total, export, dan download file ikut difilter.
+- ID yang dikirim di body juga dicek kepemilikannya.
+- Tulis daftar kolom yang diterima saat create dan update, dan daftar kolom yang dikirim di respons. Jangan meneruskan seluruh body ke database.
+
+## Balasan
+- 401 belum login, sesi dicabut, atau akun diblokir.
+- 404 kalau datanya tidak boleh ia ketahui, sama persis dengan data yang tidak ada.
+- 403 kalau datanya boleh ia lihat tapi aksinya tidak.
+- 409 kalau aksinya boleh tapi statusnya tidak tepat. Izin selalu dicek sebelum status.
+
+## Anggota dan admin
+- Undangan memakai token sekali pakai yang disimpan sebagai hash, berlaku 7 hari (contoh), dan hanya untuk akun dengan email yang sama dan sudah diverifikasi.
+- Selalu tersisa minimal satu pemilik. Hitung di dalam transaksi setelah mengunci baris tokonya.
+- Seseorang tidak bisa menaikkan role-nya sendiri atau memberi role yang izinnya melebihi miliknya.
+- Admin dibuat lewat perintah di server, bukan endpoint, dan wajib 2FA.
+- Catat perubahan anggota dan aksi admin di tabel audit yang hanya bisa ditambah.
+
+## Multi-tenant (jika dipakai)
+- Setiap tabel milik tenant punya tenant_id. Filternya otomatis, dan query gagal jika tenant tidak diketahui.
+- Row Level Security: aplikasi tersambung dengan user yang bukan pemilik tabel, tabel memakai FORCE ROW LEVEL SECURITY, dan tenant dipasang dengan SET LOCAL di dalam transaksi.
+- Cache key, path file, dan job membawa tenant_id.
+
+## Supabase (jika dipakai)
+- Aktifkan RLS di semua tabel yang bisa dijangkau dari browser. Secret key hanya untuk server, karena melewati RLS.
+- Jangan memakai user_metadata untuk izin, karena bisa diubah penggunanya sendiri.
+
+## Tes
+- Setiap endpoint diuji dengan: tanpa login, pemilik data, orang lain, role di bawahnya, toko lain, dan admin. Pakai minimal dua toko.
+- Setelah aksi ditolak, pastikan datanya tidak berubah.
+- Satu tes membaca semua route dan gagal kalau ada yang tidak punya aturan.
+`,
 };

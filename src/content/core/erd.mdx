@@ -129,6 +129,16 @@ Table store_members {
   role text [not null, note: 'owner, staff']
   indexes { (store_id, user_id) [pk] }
 }
+Table store_invites {
+  id uuid [pk]
+  store_id uuid [not null, ref: > stores.id]
+  invited_by uuid [not null, ref: > users.id]
+  email text [not null]
+  role text [not null, note: 'owner, staff']
+  token_hash text [unique, not null]
+  expires_at timestamptz [not null]
+  indexes { (store_id, email) [unique] }
+}
 
 // ===== Katalog =====
 Table categories {
@@ -220,6 +230,16 @@ Table shipments {
   courier text [not null]
   tracking_number text [not null]
   shipped_at timestamptz [not null]
+}
+
+// ===== Catatan =====
+Table audit_events {
+  id uuid [pk]
+  actor_id uuid [ref: > users.id, note: 'kosong jika oleh sistem']
+  store_id uuid [ref: > stores.id, note: 'kosong jika bukan soal toko']
+  action text [not null, note: 'member.removed, store.suspended']
+  detail jsonb [not null]
+  created_at timestamptz [not null]
 }`}
 />
 
@@ -227,12 +247,13 @@ Table shipments {
 	title="Marketplace: monolith ↔ microservice"
 	domains={[
 		{ name: "Akun", tables: ["users", "addresses"] },
-		{ name: "Toko", tables: ["stores", "store_members"] },
+		{ name: "Toko", tables: ["stores", "store_members", "store_invites"] },
 		{ name: "Katalog", tables: ["products", "categories"] },
 		{ name: "Stok", tables: ["stock_movements"] },
 		{ name: "Pesanan", tables: ["orders", "order_items", "order_events", "cart_items"] },
 		{ name: "Pembayaran", tables: ["payments", "balance_entries", "payouts"] },
 		{ name: "Pengiriman", tables: ["shipments"] },
+		{ name: "Catatan", tables: ["audit_events"] },
 		{ name: "Pencarian", tables: ["product_search"] },
 	]}
 	relations={[
@@ -243,7 +264,11 @@ Table shipments {
 		{ from: "order_items.order_id", to: "orders.id" },
 		{ from: "order_events.order_id", to: "orders.id" },
 		{ from: "balance_entries.payout_id", to: "payouts.id" },
+		{ from: "store_invites.store_id", to: "stores.id" },
 		{ from: "store_members.user_id", to: "users.id" },
+		{ from: "store_invites.invited_by", to: "users.id" },
+		{ from: "audit_events.actor_id", to: "users.id" },
+		{ from: "audit_events.store_id", to: "stores.id" },
 		{ from: "products.store_id", to: "stores.id" },
 		{ from: "stock_movements.product_id", to: "products.id" },
 		{ from: "stock_movements.order_id", to: "orders.id" },

@@ -1,57 +1,66 @@
 <QuickPick
 	items={[
-		{ when: "Laravel", use: "Policy dan Gate, dipanggil lewat authorize() atau middleware can" },
+		{ when: "Di mana dicek", use: "Login di middleware. Izin di dekat datanya: service atau fungsi akses data" },
+		{ when: "Laravel", use: "Policy, dipanggil lewat authorize() atau middleware can" },
 		{ when: "Next.js", use: "Cek sesi dan izin di dalam setiap Server Action, Route Handler, dan fungsi akses data" },
-		{ when: "NestJS", use: "Guard dengan decorator role atau izin" },
-		{ when: "Go", use: "Middleware di router (net/http atau chi) untuk login, cek izin di handler atau service" },
+		{ when: "NestJS", use: "Guard global untuk login (yang publik ditandai @Public), izin per data di service" },
+		{ when: "Go", use: "Middleware di router (net/http atau chi) untuk login, cek izin di service" },
+		{ when: "Webhook", use: "Bukan sesi, tapi tanda tangan pengirimnya" },
+		{ when: "Job dan cron", use: "Tidak punya pengguna. Beri hanya fungsi yang ia butuhkan, dan catat pelakunya sebagai sistem" },
+		{ when: "WebSocket dan realtime", use: "Cek saat berlangganan per data, dan putuskan saat aksesnya dicabut" },
 	]}
 />
 
 <AnimatedFlow
 	nodes={["Browser", "Server", "Database"]}
 	steps={[
-		{ from: "Browser", to: "Server", text: "DELETE /orders/42. Request ini bisa dikirim langsung lewat curl, tanpa lewat tombol di UI." },
+		{ from: "Browser", to: "Server", text: "POST /orders/42/ship. Request ini bisa dikirim langsung lewat curl, tanpa lewat tombol di UI." },
 		{ from: "Server", text: "Siapa pengguna ini? Ambil dari sesi, bukan dari body, query, atau header yang dikirim klien." },
-		{ from: "Server", to: "Database", text: "Ambil order 42 beserta pemiliknya." },
-		{ from: "Server", text: "Cek aturan di policy pusat: apakah pengguna ini boleh menghapus order ini?" },
-		{ from: "Server", to: "Browser", failed: true, text: "Tidak boleh? Tolak dengan 403, atau 404 supaya keberadaan datanya tidak bocor." },
-		{ from: "Server", to: "Database", text: "Boleh: jalankan aksinya." },
+		{ from: "Server", to: "Database", text: "Ambil pesanan 42 beserta pembeli dan tokonya." },
+		{ from: "Server", text: "Tanya fungsi pusat: can(user, \"order.ship\", order)?" },
+		{ from: "Server", to: "Browser", failed: true, text: "Tidak boleh? 404 kalau pesanan itu tidak boleh ia ketahui, 403 kalau ia hanya boleh melihatnya." },
+		{ from: "Server", to: "Database", text: "Boleh: jalankan aksinya, dengan syarat statusnya masih tepat." },
 	]}
 />
 
 <DoDont
 	dos={[
-		"Cek izin di server untuk setiap request",
-		"Tolak secara default, izinkan yang jelas boleh",
-		"Aturan izin di satu tempat: policy, guard, atau middleware",
+		"Tolak secara default: endpoint tanpa aturan tidak bisa dibuka",
+		"Aturan izin di satu tempat, dipanggil dari setiap aksi",
 		"Identitas pengguna diambil dari sesi",
-		"Next.js: cek di dalam setiap Server Action dan Route Handler",
-		"Tes dengan akun lain dan tanpa login",
+		"Hanya terima kolom yang memang boleh diubah",
+		"Hanya kirim kolom yang boleh dilihat orang itu",
+		"Kalau pengecekannya error, tolak",
 	]}
 	donts={[
 		"Cuma menyembunyikan tombol atau menu",
 		"Cek izin hanya di frontend atau di proxy",
-		"Percaya user_id, role, atau isAdmin dari request",
+		"Percaya user_id, store_id, role, atau is_admin dari request",
+		"update(request.all()) atau update(body) tanpa menyaring kolom",
 		"Endpoint tanpa cek karena \"tidak ada link-nya\"",
-		"Pesan error yang membocorkan detail data",
 	]}
 />
 
 <AiPrompt
-	text={`Periksa dan perbaiki otorisasi di aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
+	text={`Periksa dan perbaiki otorisasi di aplikasi [Laravel / Next.js / NestJS / Go] saya, mengikuti docs/permissions.md: [tempel isinya]
+
+Aturan:
 - Setiap endpoint, Route Handler, dan Server Action memeriksa login dan izin di server, karena semuanya bisa dipanggil langsung tanpa lewat UI.
-- Tolak secara default. Hanya izinkan aksi yang jelas diperbolehkan.
-- Taruh aturan izin di satu tempat (Policy/Gate di Laravel, Guard di NestJS, atau fungsi akses data di Next.js), lalu panggil dari setiap aksi.
-- Identitas dan role pengguna diambil dari sesi di server. Abaikan user_id, role, atau isAdmin yang dikirim dari request.
-- Jika tidak boleh, balas 403 (atau 404 untuk data milik orang lain) tanpa membocorkan detail.
-- Tambahkan tes yang mencoba setiap aksi penting dengan akun tanpa izin dan tanpa login.
+- Tolak secara default. Endpoint publik harus ditandai dengan jelas.
+- Taruh aturan izin di satu tempat (Policy di Laravel, service atau CASL di NestJS, fungsi akses data di Next.js), lalu panggil dari setiap aksi.
+- Identitas, role, dan toko diambil dari sesi dan database. Abaikan user_id, store_id, role, atau is_admin yang dikirim dari request.
+- Untuk create dan update, tulis daftar kolom yang diterima. Untuk respons, tulis daftar kolom yang dikirim.
+- Balasan: 401 belum login, 404 kalau datanya tidak boleh ia ketahui, 403 kalau boleh dilihat tapi aksinya tidak, 409 kalau statusnya tidak tepat.
+- Webhook dicek tanda tangannya. Job sistem dicatat sebagai sistem, bukan memakai akun admin.
+- Kalau pengecekan izin error, aksinya ditolak.
 Tunjukkan daftar endpoint yang sebelumnya belum dicek.`}
 />
 
 <Sources
 	items={[
 		{ title: "OWASP Authorization", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" },
-		{ title: "OWASP Top 10: Broken Access Control", url: "https://owasp.org/Top10/A01_2021-Broken_Access_Control/" },
+		{ title: "OWASP Top 10:2025, Broken Access Control", url: "https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/" },
+		{ title: "OWASP API: Broken Function Level Authorization", url: "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/" },
 		{ title: "Next.js Data Security", url: "https://nextjs.org/docs/app/guides/data-security" },
 	]}
 />

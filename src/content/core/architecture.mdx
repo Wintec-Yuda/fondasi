@@ -42,17 +42,18 @@ Modul mengikuti domain di ERD. Antar modul hanya lewat service publik.
 src/
   modules/
     account/      users, addresses, sesi, reset password
-    store/        stores, store_members, status toko
+    store/        stores, store_members, store_invites, status toko
     catalog/      products, categories, pencarian, foto
     stock/        products.stock dan stock_movements
     order/        cart_items, orders, order_items, order_events, perpindahan status
     payment/      payments, refund, balance_entries, payouts, webhook gateway
     shipping/     shipments
+    audit/        audit_events, hanya bisa ditambah
       (setiap modul berisi)
       controller    terima HTTP, validasi input
       service       aturan bisnis, satu-satunya pintu modul
       repository    query ke tabel milik modul ini
-  shared/         auth, error, logger, config
+  shared/         auth, izin (docs/permissions.md), error, logger, config
   jobs/           worker queue: email, refund, batas waktu 24 jam, 3 hari, 7 hari
 
 ## Aturan antar modul

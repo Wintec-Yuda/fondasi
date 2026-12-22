@@ -34,47 +34,51 @@
 
 Auth: cookie sesi. Error: { "error": { "code": "...", "message": "...", "fields": {} } }
 Berlaku umum: 401 belum login, 422 input salah. Daftar memakai cursor, maksimal 50.
-Penjual = pemilik dan staf toko itu.
+Penjual = pemilik dan staf toko itu. Rincian izin dan balasan 403/404 ada di docs/permissions.md.
 
-| Method | Path                       | Role             | Keterangan                                |
-| ------ | -------------------------- | ---------------- | ----------------------------------------- |
-| POST   | /auth/register             | publik           | 202, respons sama walau email sudah ada   |
-| POST   | /auth/activate             | publik           | 204, 422 link kedaluwarsa                 |
-| POST   | /auth/login                | publik           | 200, 401 email/password salah             |
-| POST   | /auth/logout               | user             | 204                                       |
-| POST   | /auth/forgot-password      | publik           | 202, respons sama walau email tidak ada   |
-| POST   | /auth/reset-password       | publik           | 204, 422 link kedaluwarsa                 |
-| GET    | /categories                | publik           | pohon kategori                            |
-| GET    | /products                  | publik           | q, category, store, cursor                |
-| GET    | /products/{id}             | publik           | 404 jika tokonya nonaktif                 |
-| GET    | /me/addresses              | user             | alamat miliknya                           |
-| POST   | /me/addresses              | user             | 201                                       |
-| GET    | /me/cart                   | user             | dikelompokkan per toko, dengan ongkir     |
-| PUT    | /me/cart/items/{productId} | user             | qty, 0 berarti hapus                      |
-| GET    | /me/stores                 | user             | toko miliknya dan role-nya                |
-| POST   | /orders                    | pembeli          | Idempotency-Key, 201, 422 stok kurang     |
-| GET    | /orders                    | pembeli          | miliknya, filter status                   |
-| GET    | /orders/{id}               | pembeli, penjual | 404 jika bukan pihak di pesanan itu       |
-| POST   | /orders/{id}/pay           | pembeli          | 202, hasil lewat webhook, 409 sudah batal |
-| POST   | /orders/{id}/cancel        | pembeli, penjual | 409 sesuai tabel status                   |
-| POST   | /orders/{id}/ship          | penjual          | kurir dan resi, 409 jika belum dibayar    |
-| POST   | /orders/{id}/confirm       | pembeli          | 409 jika belum dikirim                    |
-| POST   | /stores                    | user             | 201, pembuat jadi pemilik                 |
-| GET    | /stores/{id}/members       | pemilik          | daftar staf                               |
-| POST   | /stores/{id}/members       | pemilik          | undang lewat email, 201                   |
-| GET    | /stores/{id}/products      | penjual          | termasuk yang stoknya habis               |
-| POST   | /stores/{id}/products      | penjual          | 201, 403 jika bukan anggota toko          |
-| PATCH  | /products/{id}             | penjual          | nama, foto, harga, kategori               |
-| POST   | /products/{id}/stock       | penjual          | change dan reason, 422 jika jadi minus    |
-| POST   | /uploads                   | user             | link upload foto sekali pakai             |
-| GET    | /stores/{id}/orders        | penjual          | filter status                             |
-| GET    | /stores/{id}/balance       | pemilik          | saldo dan riwayatnya                      |
-| POST   | /stores/{id}/payouts       | pemilik          | Idempotency-Key, 201, 422 saldo kurang    |
-| GET    | /admin/stores              | admin            | cari, filter status                       |
-| POST   | /admin/stores/{id}/suspend | admin            | 204                                       |
-| GET    | /admin/payouts             | admin            | filter status                             |
-| POST   | /admin/payouts/{id}/pay    | admin            | 204, 409 jika sudah ditandai              |
-| POST   | /webhooks/payment          | gateway          | cek tanda tangan, dobel dibalas 200         |`}
+| Method | Path                            | Role             | Keterangan                                                |
+| ------ | ------------------------------- | ---------------- | --------------------------------------------------------- |
+| POST   | /auth/register                  | publik           | 202, respons sama walau email sudah ada                   |
+| POST   | /auth/activate                  | publik           | 204, 422 link kedaluwarsa                                 |
+| POST   | /auth/login                     | publik           | 200, 401 email/password salah                             |
+| POST   | /auth/logout                    | user             | 204                                                       |
+| POST   | /auth/forgot-password           | publik           | 202, respons sama walau email tidak ada                   |
+| POST   | /auth/reset-password            | publik           | 204, 422 link kedaluwarsa                                 |
+| GET    | /categories                     | publik           | pohon kategori                                            |
+| GET    | /products                       | publik           | q, category, store, cursor                                |
+| GET    | /products/{id}                  | publik           | 404 jika tokonya nonaktif                                 |
+| GET    | /me/addresses                   | user             | alamat miliknya                                           |
+| POST   | /me/addresses                   | user             | 201                                                       |
+| GET    | /me/cart                        | user             | dikelompokkan per toko, dengan ongkir                     |
+| PUT    | /me/cart/items/{productId}      | user             | qty, 0 berarti hapus                                      |
+| GET    | /me/stores                      | user             | toko miliknya dan role-nya                                |
+| POST   | /orders                         | pembeli          | Idempotency-Key, 201, 422 stok kurang atau beda toko      |
+| GET    | /orders                         | pembeli          | miliknya, filter status                                   |
+| GET    | /orders/{id}                    | pembeli, penjual | 404 jika bukan pihak di pesanan itu                       |
+| POST   | /orders/{id}/pay                | pembeli          | 202, hasil lewat webhook, 409 sudah batal                 |
+| POST   | /orders/{id}/cancel             | pembeli, penjual | 409 sesuai tabel status                                   |
+| POST   | /orders/{id}/ship               | penjual          | kurir dan resi, 409 jika belum dibayar                    |
+| POST   | /orders/{id}/confirm            | pembeli          | 409 jika belum dikirim                                    |
+| POST   | /stores                         | user             | 201, pembuat jadi pemilik                                 |
+| GET    | /stores/{id}/members            | pemilik          | anggota dan undangan yang belum diterima                  |
+| POST   | /stores/{id}/invites            | pemilik          | undang lewat email, 201, 409 sudah jadi anggota           |
+| DELETE | /stores/{id}/invites/{inviteId} | pemilik          | 204                                                       |
+| POST   | /invites/accept                 | user             | 204, 403 email berbeda, 422 kedaluwarsa                   |
+| PATCH  | /stores/{id}/members/{userId}   | pemilik          | ganti role, 409 pemilik terakhir                          |
+| DELETE | /stores/{id}/members/{userId}   | penjual          | staf hanya dirinya, 409 pemilik terakhir                  |
+| GET    | /stores/{id}/products           | penjual          | termasuk yang stoknya habis                               |
+| POST   | /stores/{id}/products           | penjual          | 201, 403 jika bukan anggota toko                          |
+| PATCH  | /products/{id}                  | penjual          | nama, foto, harga, kategori                               |
+| POST   | /products/{id}/stock            | penjual          | change dan reason, 422 jika jadi minus                    |
+| POST   | /uploads                        | user             | link upload foto sekali pakai                             |
+| GET    | /stores/{id}/orders             | penjual          | filter status                                             |
+| GET    | /stores/{id}/balance            | pemilik          | saldo dan riwayatnya                                      |
+| POST   | /stores/{id}/payouts            | pemilik          | Idempotency-Key, 201, 422 saldo kurang, 409 toko nonaktif |
+| GET    | /admin/stores                   | admin            | cari, filter status                                       |
+| POST   | /admin/stores/{id}/suspend      | admin            | 204                                                       |
+| GET    | /admin/payouts                  | admin            | filter status                                             |
+| POST   | /admin/payouts/{id}/pay         | admin            | 204, 409 jika sudah ditandai                              |
+| POST   | /webhooks/payment               | gateway          | cek tanda tangan, dobel dibalas 200                       |`}
 />
 
 <Deliverable

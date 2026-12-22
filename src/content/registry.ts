@@ -17,8 +17,12 @@ import authOauth from "./auth/oauth.mdx";
 import authPasswordReset from "./auth/password-reset.mdx";
 import authRegister from "./auth/register.mdx";
 import authSessionVsJwt from "./auth/session-vs-jwt.mdx";
+import authorizationAccessTests from "./authorization/access-tests.mdx";
+import authorizationChooseModel from "./authorization/choose-model.mdx";
 import authorizationDataOwnership from "./authorization/data-ownership.mdx";
+import authorizationMemberManagement from "./authorization/member-management.mdx";
 import authorizationMultiTenant from "./authorization/multi-tenant.mdx";
+import authorizationPermissionMatrix from "./authorization/permission-matrix.mdx";
 import authorizationRbac from "./authorization/rbac.mdx";
 import authorizationServerSideChecks from "./authorization/server-side-checks.mdx";
 import backgroundJobsCron from "./background-jobs/cron.mdx";
@@ -103,8 +107,12 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"auth/password-reset": authPasswordReset,
 	"auth/register": authRegister,
 	"auth/session-vs-jwt": authSessionVsJwt,
+	"authorization/access-tests": authorizationAccessTests,
+	"authorization/choose-model": authorizationChooseModel,
 	"authorization/data-ownership": authorizationDataOwnership,
+	"authorization/member-management": authorizationMemberManagement,
 	"authorization/multi-tenant": authorizationMultiTenant,
+	"authorization/permission-matrix": authorizationPermissionMatrix,
 	"authorization/rbac": authorizationRbac,
 	"authorization/server-side-checks": authorizationServerSideChecks,
 	"background-jobs/cron": backgroundJobsCron,

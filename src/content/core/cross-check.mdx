@@ -27,29 +27,30 @@
 	file="docs/cross-check.md"
 	text={`# Marketplace: periksa silang
 
-| Story | Layar                             | Endpoint                                                            | Tabel                                           |
-| ----- | --------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------- |
-| S1    | /register, /login                 | POST /auth/register, POST /auth/login, POST /auth/logout            | users                                           |
-| S1    | /activate                         | POST /auth/activate                                                 | users                                           |
-| S1    | /forgot-password, /reset-password | POST /auth/forgot-password, POST /auth/reset-password               | users                                           |
-| S2    | /seller/store/new                 | POST /stores, GET /me/stores                                        | stores, store_members                           |
-| S2    | /seller/members                   | GET /stores/{id}/members, POST /stores/{id}/members                 | store_members                                   |
-| S3    | /seller/products                  | GET /stores/{id}/products                                           | products                                        |
-| S3    | /seller/products/new              | GET /categories, POST /uploads, POST /stores/{id}/products          | products, categories                            |
-| S3    | /seller/products/:id              | GET /products/{id}, PATCH /products/{id}, POST /products/{id}/stock | products, stock_movements                       |
-| S4    | /                                 | GET /products, GET /categories                                      | products, categories                            |
-| S4    | /products/:id                     | GET /products/{id}, PUT /me/cart/items/{productId}                  | products, stores, cart_items                    |
-| S5    | /cart                             | GET /me/cart, PUT /me/cart/items/{productId}                        | cart_items, stores                              |
-| S5    | /checkout                         | GET /me/addresses, POST /me/addresses, POST /orders                 | addresses, orders, order_items, stock_movements |
-| S6    | /orders                           | GET /orders                                                         | orders                                          |
-| S6    | /orders/:id                       | GET /orders/{id}, POST /orders/{id}/pay, POST /webhooks/payment     | payments, order_events                          |
-| S7    | /orders/:id                       | POST /orders/{id}/cancel                                            | orders, stock_movements                         |
-| S8    | /seller/orders                    | GET /stores/{id}/orders                                             | orders                                          |
-| S8    | /seller/orders/:id                | GET /orders/{id}, POST /orders/{id}/ship, POST /orders/{id}/cancel  | shipments, payments                             |
-| S9    | /orders/:id                       | POST /orders/{id}/confirm                                           | orders, balance_entries                         |
-| S10   | /seller/balance                   | GET /stores/{id}/balance, POST /stores/{id}/payouts                 | balance_entries, payouts                        |
-| S11   | /admin/stores                     | GET /admin/stores, POST /admin/stores/{id}/suspend                  | stores                                          |
-| S12   | /admin/payouts                    | GET /admin/payouts, POST /admin/payouts/{id}/pay                    | payouts                                         |
+| Story | Layar                             | Endpoint                                                                                                                                                               | Tabel                                           |
+| ----- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| S1    | /register, /login                 | POST /auth/register, POST /auth/login, POST /auth/logout                                                                                                               | users                                           |
+| S1    | /activate                         | POST /auth/activate                                                                                                                                                    | users                                           |
+| S1    | /forgot-password, /reset-password | POST /auth/forgot-password, POST /auth/reset-password                                                                                                                  | users                                           |
+| S2    | /seller/store/new                 | POST /stores, GET /me/stores                                                                                                                                           | stores, store_members                           |
+| S2    | /seller/members                   | GET /stores/{id}/members, POST /stores/{id}/invites, DELETE /stores/{id}/invites/{inviteId}, PATCH /stores/{id}/members/{userId}, DELETE /stores/{id}/members/{userId} | store_members, store_invites, audit_events      |
+| S2    | /invite                           | POST /invites/accept                                                                                                                                                   | store_invites, store_members                    |
+| S3    | /seller/products                  | GET /stores/{id}/products                                                                                                                                              | products                                        |
+| S3    | /seller/products/new              | GET /categories, POST /uploads, POST /stores/{id}/products                                                                                                             | products, categories                            |
+| S3    | /seller/products/:id              | GET /products/{id}, PATCH /products/{id}, POST /products/{id}/stock                                                                                                    | products, stock_movements                       |
+| S4    | /                                 | GET /products, GET /categories                                                                                                                                         | products, categories                            |
+| S4    | /products/:id                     | GET /products/{id}, PUT /me/cart/items/{productId}                                                                                                                     | products, stores, cart_items                    |
+| S5    | /cart                             | GET /me/cart, PUT /me/cart/items/{productId}                                                                                                                           | cart_items, stores                              |
+| S5    | /checkout                         | GET /me/addresses, POST /me/addresses, POST /orders                                                                                                                    | addresses, orders, order_items, stock_movements |
+| S6    | /orders                           | GET /orders                                                                                                                                                            | orders                                          |
+| S6    | /orders/:id                       | GET /orders/{id}, POST /orders/{id}/pay, POST /webhooks/payment                                                                                                        | payments, order_events                          |
+| S7    | /orders/:id                       | POST /orders/{id}/cancel                                                                                                                                               | orders, stock_movements                         |
+| S8    | /seller/orders                    | GET /stores/{id}/orders                                                                                                                                                | orders                                          |
+| S8    | /seller/orders/:id                | GET /orders/{id}, POST /orders/{id}/ship, POST /orders/{id}/cancel                                                                                                     | shipments, payments                             |
+| S9    | /orders/:id                       | POST /orders/{id}/confirm                                                                                                                                              | orders, balance_entries                         |
+| S10   | /seller/balance                   | GET /stores/{id}/balance, POST /stores/{id}/payouts                                                                                                                    | balance_entries, payouts                        |
+| S11   | /admin/stores                     | GET /admin/stores, POST /admin/stores/{id}/suspend                                                                                                                     | stores, audit_events                            |
+| S12   | /admin/payouts                    | GET /admin/payouts, POST /admin/payouts/{id}/pay                                                                                                                       | payouts, audit_events                           |
 
 ## Status yang dijalankan sistem
 | Perpindahan                   | Pemicu                 |
@@ -64,7 +65,8 @@
 - [x] Checkout meminta alamat, tapi tabel dan endpoint-nya tidak ada -> tambah addresses
 - [x] Admin boleh menonaktifkan toko, tapi tidak punya layar -> tambah /admin/stores
 - [x] Pesanan dibuat per toko, tapi orders tidak punya store_id -> tambah kolom
-- [x] Pembeli membayar, tapi uang penjual tidak pernah cair -> tambah saldo dan pencairan`}
+- [x] Pembeli membayar, tapi uang penjual tidak pernah cair -> tambah saldo dan pencairan
+- [x] Pemilik bisa mengundang staf, tapi tidak bisa mengeluarkannya -> tambah endpoint anggota`}
 />
 
 <DoDont

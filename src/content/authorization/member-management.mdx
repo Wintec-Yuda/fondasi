@@ -1,0 +1,104 @@
+<QuickPick
+	items={[
+		{ when: "Mengundang", use: "Link sekali pakai ke email, berlaku 7 hari. Keanggotaan baru dibuat setelah diterima" },
+		{ when: "Undangan diterima akun lain", use: "Ditolak. Email akun yang sedang masuk harus sama dengan email undangan, dan sudah diverifikasi" },
+		{ when: "Yang diundang belum punya akun", use: "Daftar dan aktivasi dulu, lalu kembali ke undangan" },
+		{ when: "Ganti role atau mengeluarkan", use: "Berlaku di request berikutnya, karena role dibaca dari database" },
+		{ when: "Pemilik terakhir", use: "Tidak bisa keluar, dikeluarkan, atau diturunkan sebelum ada pemilik lain" },
+		{ when: "Data yang dibuat anggota yang keluar", use: "Tetap milik toko" },
+		{ when: "Membuat admin", use: "Perintah di server, bukan form. Wajib 2FA" },
+		{ when: "Admin perlu melihat akun pengguna", use: "Halaman baca saja di panel admin. Hindari fitur masuk sebagai pengguna" },
+		{ when: "Library", use: "Better Auth: plugin organization untuk undangan dan role. Laravel, NestJS, dan Go: dua tabel dan aturan di bawah" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Undang sampai dikeluarkan"
+	nodes={["Pemilik", "Server", "Email", "Staf"]}
+	steps={[
+		{ from: "Pemilik", to: "Server", text: "Mengundang budi@contoh.com sebagai staf." },
+		{ from: "Server", to: "Email", text: "Simpan hash token, kirim link. Undangan lama untuk email yang sama mati." },
+		{ from: "Staf", to: "Server", text: "Masuk dengan akunnya, lalu menekan Terima." },
+		{ from: "Server", text: "Email akunnya sama? Belum 7 hari? Buat keanggotaan, token hangus, catat." },
+		{ from: "Pemilik", to: "Server", text: "Beberapa bulan kemudian: keluarkan Budi. Request Budi berikutnya langsung 403." },
+		{ from: "Server", to: "Pemilik", failed: true, text: "Pemilik satu-satunya ingin keluar: 409. Tunjuk pemilik lain dulu, supaya tokonya tetap ada yang mengurus." },
+	]}
+/>
+
+<Deliverable
+	file="docs/members.md"
+	text={`# Marketplace: anggota dan admin
+
+## Endpoint
+| Aksi           | Endpoint                               | Siapa         | Gagal karena                       |
+| -------------- | -------------------------------------- | ------------- | ---------------------------------- |
+| Undang         | POST /stores/{id}/invites              | pemilik       | 409 sudah jadi anggota             |
+| Batalkan       | DELETE /stores/{id}/invites/{inviteId} | pemilik       | 404 bukan undangan toko itu        |
+| Terima         | POST /invites/accept                   | yang diundang | 403 email berbeda, 422 kedaluwarsa |
+| Ganti role     | PATCH /stores/{id}/members/{userId}    | pemilik       | 409 pemilik terakhir               |
+| Keluarkan      | DELETE /stores/{id}/members/{userId}   | pemilik       | 409 pemilik terakhir               |
+| Keluar sendiri | DELETE /stores/{id}/members/{userId}   | staf, pemilik | 409 pemilik terakhir               |
+
+## Kalau bentrok
+| Kejadian                                       | Yang berlaku                                                |
+| ---------------------------------------------- | ----------------------------------------------------------- |
+| Diundang dua kali                              | Undangan terakhir, link lama mati                           |
+| Undangan diteruskan ke orang lain              | Ditolak, emailnya tidak sama                                |
+| Pengundang sudah bukan pemilik saat diterima   | Undangan tidak berlaku                                      |
+| Dua pemilik saling mengeluarkan bersamaan      | Baris toko dikunci dulu, yang kedua ditolak                 |
+| Staf dikeluarkan saat halamannya masih terbuka | Request berikutnya 403                                      |
+| Pemilik satu-satunya menghapus akun            | Ditolak sampai ada pemilik lain                             |
+| Toko dinonaktifkan admin                       | Anggota tetap bisa menyelesaikan pesanan, pencairan ditahan |
+
+## Yang dicatat di audit_events
+Siapa, kapan, aksi, dan datanya. Hanya bisa ditambah, tidak ada endpoint untuk mengubahnya.
+- member.invited, member.joined, member.role_changed, member.removed
+- store.suspended, payout.marked_paid
+- admin.granted, admin.revoked
+
+## Admin
+- Dibuat lewat perintah di server. Tidak ada endpoint yang mengubah is_admin.
+- Wajib 2FA, sesi 24 jam atau 1 jam tidak aktif (docs/auth-rules.md).
+- Tidak bisa membuka pesanan, produk, atau saldo sebagai penjual.
+- Akses admin dicabut begitu orangnya tidak lagi bertugas.`}
+/>
+
+<DoDont
+	dos={[
+		"Satu akun untuk satu orang, supaya catatannya menunjuk orang yang benar",
+		"Simpan undangan di tabel sendiri, bukan sebagai anggota setengah jadi",
+		"Beri tahu semua pemilik lewat email saat ada pemilik baru",
+		"Cabut juga API key dan sesi realtime milik anggota yang dikeluarkan",
+	]}
+	donts={[
+		"Berbagi satu password toko untuk semua staf",
+		"Langsung memasukkan orang jadi anggota tanpa persetujuannya",
+		"Form pendaftaran admin yang bisa dibuka siapa saja",
+		"Masuk sebagai pengguna tanpa tanda dan tanpa catatan",
+		"Menghapus baris pengguna yang keluar, sampai riwayatnya ikut hilang",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan fitur kelola anggota untuk aplikasi [Laravel / Next.js / NestJS / Go] saya, mengikuti docs/permissions.md: [tempel isinya]
+
+Aturan:
+- Undangan: token acak sekali pakai lewat email, disimpan sebagai hash di tabel undangan, berlaku 7 hari. Undangan baru untuk email yang sama mematikan yang lama.
+- Undangan hanya bisa diterima akun yang emailnya sama dan sudah diverifikasi. Saat diterima, cek lagi bahwa pengundangnya masih pemilik.
+- Pemilik bisa membatalkan undangan, mengganti role, dan mengeluarkan anggota. Anggota bisa keluar sendiri.
+- Selalu tersisa minimal satu pemilik. Kunci baris tokonya di dalam transaksi sebelum menghitung, supaya dua permintaan bersamaan tidak lolos.
+- Perubahan berlaku di request berikutnya. Cabut juga API key dan koneksi realtime anggota yang dikeluarkan.
+- Data yang dibuat anggota tetap milik toko.
+- Admin aplikasi dibuat lewat perintah di server, bukan endpoint, dan wajib 2FA.
+- Catat setiap perubahan anggota dan setiap aksi admin di tabel audit yang hanya bisa ditambah.
+Jelaskan di mana setiap aturan diterapkan dalam kode.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Better Auth: Organization", url: "https://better-auth.com/docs/plugins/organization" },
+		{ title: "OWASP Logging", url: "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html" },
+		{ title: "OWASP Authorization", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" },
+		{ title: "PostgreSQL: Explicit Locking", url: "https://www.postgresql.org/docs/current/explicit-locking.html" },
+	]}
+/>

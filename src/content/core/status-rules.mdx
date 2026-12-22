@@ -48,15 +48,15 @@ payouts.status:  requested -> paid
 Satu pesanan boleh punya beberapa percobaan bayar.
 
 ## Kalau bentrok
-| Kejadian                                     | Yang berlaku                                        |
-| -------------------------------------------- | --------------------------------------------------- |
-| Pembayaran masuk setelah pesanan batal       | Tetap batal, uang dikembalikan otomatis             |
-| Penjual mengirim saat sistem membatalkan     | Yang tercatat lebih dulu menang, yang kedua 409     |
-| Dua pembeli memesan stok terakhir            | Yang tercatat lebih dulu dapat, yang kedua 422      |
-| Pembayaran masuk dua kali untuk satu pesanan | Yang kedua dikembalikan                             |
-| Webhook yang sama dikirim ulang              | Diabaikan, balas 200                                |
-| Toko dinonaktifkan saat ada pesanan berjalan | Produk disembunyikan, pesanan berjalan diselesaikan |
-| Dua pencairan diajukan bersamaan             | Saldo dikunci dulu, yang melebihi saldo 422         |
+| Kejadian                                     | Yang berlaku                                                           |
+| -------------------------------------------- | ---------------------------------------------------------------------- |
+| Pembayaran masuk setelah pesanan batal       | Tetap batal, uang dikembalikan otomatis                                |
+| Penjual mengirim saat sistem membatalkan     | Yang tercatat lebih dulu menang, yang kedua 409                        |
+| Dua pembeli memesan stok terakhir            | Yang tercatat lebih dulu dapat, yang kedua 422                         |
+| Pembayaran masuk dua kali untuk satu pesanan | Yang kedua dikembalikan                                                |
+| Webhook yang sama dikirim ulang              | Diabaikan, balas 200                                                   |
+| Toko dinonaktifkan saat ada pesanan berjalan | Produk disembunyikan, pesanan berjalan diselesaikan, pencairan ditahan |
+| Dua pencairan diajukan bersamaan             | Saldo dikunci dulu, yang melebihi saldo 422                            |
 
 ## Angka (contoh, owner yang memutuskan)
 - Batas bayar 24 jam, batas kirim 3 hari, selesai otomatis 7 hari setelah dikirim

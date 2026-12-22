@@ -1,37 +1,56 @@
 <QuickPick
 	items={[
+		{ when: "Milik satu orang (alamat, keranjang)", use: "Filter user_id dari sesi" },
+		{ when: "Milik toko (produk, saldo)", use: "Filter lewat tabel anggota: pengguna ini anggota toko pemilik data itu?" },
+		{ when: "Milik dua pihak (pesanan)", use: "Boleh dilihat kalau ia pembelinya, atau anggota tokonya" },
+		{ when: "Publik (katalog)", use: "Filter tampil atau tidaknya, bukan pemiliknya. Kirim kolom yang publik saja" },
 		{ when: "Laravel", use: "$request->user()->invoices()->findOrFail($id), atau Policy" },
-		{ when: "Prisma / Drizzle", use: "Selalu filter dua kolom: where { id, userId: session.userId }" },
-		{ when: "Supabase", use: "Aktifkan Row Level Security dengan aturan auth.uid() = user_id" },
-		{ when: "Go (pgx / sqlc)", use: "Selalu dua parameter: WHERE id = $1 AND user_id = $2, user_id dari context sesi" },
+		{ when: "Next.js atau NestJS (Prisma, Drizzle)", use: "Selalu filter dua kolom: where { id, userId: session.userId }" },
+		{ when: "Go (pgx, sqlc)", use: "Selalu dua parameter: WHERE id = $1 AND user_id = $2, user_id dari context sesi" },
+		{ when: "Supabase", use: "Row Level Security: (select auth.uid()) = user_id. Secret key melewati semua aturan ini, jadi hanya untuk server" },
 	]}
 />
 
 <AnimatedFlow
 	nodes={["Browser", "Server", "Database"]}
 	steps={[
-		{ from: "Browser", to: "Server", text: "GET /invoices/1043. Penyerang cukup mengganti angkanya jadi 1044." },
+		{ from: "Browser", to: "Server", text: "GET /orders/1043. Penyerang cukup mengganti angkanya jadi 1044." },
 		{ from: "Server", text: "Ambil user_id dari sesi, bukan dari URL atau body." },
-		{ from: "Server", to: "Database", text: "Cari dengan filter pemilik: id = 1043 DAN user_id = pengguna dari sesi." },
-		{ from: "Server", to: "Browser", failed: true, text: "Tidak ketemu karena milik orang lain? Balas 404." },
+		{ from: "Server", to: "Database", text: "Cari pesanan 1044 yang pembelinya pengguna ini, atau yang tokonya beranggotakan pengguna ini." },
+		{ from: "Server", to: "Browser", failed: true, text: "Tidak ketemu karena milik orang lain? 404, sama persis dengan pesanan yang memang tidak ada." },
 		{ from: "Server", to: "Browser", text: "Ketemu: kirim datanya." },
 	]}
 />
 
+<Deliverable
+	title="Contoh hasil: pesanan milik dua pihak"
+	file="order.repository.sql"
+	text={`-- $1 = id pesanan dari URL, $2 = user_id dari sesi
+SELECT o.*
+FROM orders o
+WHERE o.id = $1
+  AND (
+    o.user_id = $2
+    OR EXISTS (
+      SELECT 1 FROM store_members m
+      WHERE m.store_id = o.store_id AND m.user_id = $2
+    )
+  );`}
+/>
+
 <DoDont
 	dos={[
-		"Setiap query baca, ubah, dan hapus difilter pemilik",
-		"Ambil data lewat relasi pengguna, misalnya user.invoices",
-		"Daftar, pencarian, dan export juga difilter",
+		"Setiap query baca, ubah, dan hapus difilter pemilik atau keanggotaan",
+		"Daftar, pencarian, jumlah total, dan export juga difilter",
 		"Data bertingkat: cek pemilik induknya",
+		"ID di dalam body juga dicek: alamat miliknya, produk dari toko itu",
 		"Saat membuat data, isi user_id dari sesi",
 		"Pakai UUID untuk ID publik, sebagai lapisan tambahan",
-		"Tes: login sebagai A, coba buka data milik B",
 	]}
 	donts={[
 		"findById(id) lalu langsung dikirim",
+		"Filter user_id saja untuk data yang juga dilihat penjual",
 		"Mengandalkan ID acak sebagai satu-satunya pengaman",
-		"Menerima user_id dari request",
 		"Cek pemilik saat baca, tapi lupa saat ubah atau hapus",
 		"Endpoint download file tanpa cek pemilik",
 	]}
@@ -39,13 +58,16 @@
 
 <AiPrompt
 	text={`Periksa dan perbaiki celah IDOR (akses data milik orang lain) di aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
-- Setiap query yang membaca, mengubah, atau menghapus data milik pengguna harus difilter dengan pemiliknya, misalnya lewat relasi pengguna yang sedang login atau where { id, userId }.
+- Untuk setiap tabel, sebutkan dulu siapa saja pihaknya: satu orang, anggota toko atau tim, dua pihak, atau publik.
+- Setiap query yang membaca, mengubah, atau menghapus data difilter sesuai pihaknya, lewat user_id atau tabel anggota.
 - user_id selalu diambil dari sesi di server. Abaikan user_id yang dikirim dari request, termasuk saat membuat data.
-- Endpoint daftar, pencarian, export, dan download file juga difilter pemilik.
+- ID yang dikirim di body juga dicek. Contoh: address_id harus miliknya, dan semua product_id di satu pesanan harus dari toko yang sama.
+- Endpoint daftar, pencarian, jumlah total, export, dan download file juga difilter.
 - Untuk data bertingkat (misalnya komentar di dalam proyek), cek kepemilikan induknya.
-- Data milik orang lain dibalas 404.
+- Data yang tidak boleh ia ketahui dibalas 404, sama persis dengan data yang tidak ada.
+- Data publik tidak difilter pemilik, tapi hanya kolom publiknya yang dikirim.
 - Tambahkan tes: buat pengguna A dan B, lalu pastikan A tidak bisa membaca, mengubah, atau menghapus data B.
-Tunjukkan daftar query yang sebelumnya belum difilter pemilik.`}
+Tunjukkan daftar query yang sebelumnya belum difilter.`}
 />
 
 <Sources

@@ -1,0 +1,79 @@
+<QuickPick
+	items={[
+		{ when: "Data pribadi: catatan, invoice, keranjang", use: "Pemilik data. Cukup user_id di tabel dan filter di setiap query" },
+		{ when: "Alat internal, semua melihat data yang sama", use: "Role untuk seluruh aplikasi: admin dan staf" },
+		{ when: "Orang bekerja di toko, tim, atau proyek", use: "Role per toko, disimpan di tabel anggota. Orang yang sama bisa pemilik di satu toko dan staf di toko lain" },
+		{ when: "Data tiap perusahaan sama sekali tidak saling terlihat", use: "Multi-tenant, dengan filter tenant otomatis" },
+		{ when: "Satu dokumen dibagikan ke orang tertentu", use: "Tabel shares (document_id, user_id, role)" },
+		{ when: "Pelanggan ingin membuat role sendiri", use: "Tabel roles dan permissions. Selama role-nya tetap, daftar izin di kode sudah cukup" },
+		{ when: "Tergantung status, jumlah, atau waktu", use: "Tambahkan syarat pada izinnya, jangan membuat role baru" },
+		{ when: "Browser langsung ke database (Supabase, Firebase)", use: "Aturannya wajib di database: RLS atau Security Rules, termasuk untuk data publik" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Memilih model izin"
+	nodes={["Data", "Pemilik", "Role", "Syarat"]}
+	steps={[
+		{ from: "Data", text: "Ambil satu benda, misalnya pesanan. Siapa saja yang boleh melihatnya?" },
+		{ from: "Data", to: "Pemilik", text: "Lewat hubungan apa? Pesanan punya dua: pembelinya, dan toko yang menerimanya." },
+		{ from: "Pemilik", to: "Role", text: "Di dalam toko, bedakan izinnya: staf mengirim pesanan, pemilik juga mencairkan uang." },
+		{ from: "Role", to: "Syarat", text: "Tambahkan syarat status: dikirim hanya setelah dibayar." },
+		{ from: "Role", failed: true, text: "Satu role \"penjual\" untuk seluruh aplikasi: penjual toko A jadi boleh mengubah produk toko B." },
+	]}
+/>
+
+<Deliverable
+	file="docs/authorization-decision.md"
+	text={`# Marketplace: model izin
+
+Dipilih: role per toko, ditambah pemilik data, ditambah satu tanda admin.
+
+| Data                        | Siapa yang berhubungan  | Dilihat dari                 |
+| --------------------------- | ----------------------- | ---------------------------- |
+| Alamat, keranjang           | pembeli                 | user_id                      |
+| Pesanan                     | pembeli dan toko        | user_id, store_id -> anggota |
+| Produk, saldo, anggota      | toko                    | store_id -> anggota          |
+| Katalog                     | siapa saja, tanpa login | status toko active           |
+| Semua toko, semua pencairan | admin                   | users.is_admin               |
+
+## Alasan
+- Bukan role untuk seluruh aplikasi: staf toko A tidak boleh menyentuh toko B.
+- Bukan multi-tenant: pembeli belanja di banyak toko dan katalognya publik.
+- Role tetap (owner, staff), jadi daftar izinnya di kode. Tabel roles menyusul kalau toko minta role sendiri.
+- Admin bukan "boleh semuanya". Ia tidak bisa membuka pesanan atau mengubah produk.`}
+/>
+
+<DoDont
+	dos={[
+		"Mulai dari pertanyaan: orang ini berhubungan dengan data itu lewat apa?",
+		"Mulai dari model paling sederhana yang cukup",
+		"Boleh digabung: pemilik data untuk pembeli, role per toko untuk penjual",
+		"Tulis juga siapa yang tidak boleh, termasuk admin",
+	]}
+	donts={[
+		"Kolom users.role untuk aplikasi yang orangnya punya banyak toko",
+		"Role baru untuk setiap pengecualian: staf_senior_tanpa_refund",
+		"Memasang multi-tenant hanya karena ada kolom store_id",
+		"Membangun halaman pengatur role sebelum ada yang memintanya",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya memilih model izin untuk aplikasi ini: [jelaskan aplikasi, siapa penggunanya, dan data apa saja]
+
+Aturan:
+- Untuk setiap jenis data, sebutkan siapa yang berhubungan dengannya dan lewat kolom atau tabel apa. Satu data boleh punya lebih dari satu pihak.
+- Pilih yang paling sederhana dan cukup: pemilik data, role untuk seluruh aplikasi, role per toko atau tim, multi-tenant, atau gabungannya.
+- Pisahkan data publik, data satu pihak, dan data admin.
+- Admin tidak otomatis boleh semuanya. Sebutkan apa yang tidak boleh ia lakukan.
+Keluarkan docs/authorization-decision.md berisi pilihan, tabel data dan hubungannya, dan alasannya. Tanyakan ke saya kalau hubungannya tidak jelas.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP Authorization", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" },
+		{ title: "OWASP Multi Tenant Security", url: "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html" },
+		{ title: "Supabase Row Level Security", url: "https://supabase.com/docs/guides/database/postgres/row-level-security" },
+	]}
+/>
