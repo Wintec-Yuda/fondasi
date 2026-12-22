@@ -1,0 +1,54 @@
+<QuickPick
+	items={[
+		{ when: "Kapan terjadi", use: "Server mengambil URL yang diisi pengguna: pratinjau link, impor gambar, URL webhook" },
+		{ when: "Tujuannya sudah diketahui", use: "Daftar domain yang diizinkan. Ini yang paling aman" },
+		{ when: "Tujuannya bebas", use: "Hanya https, tolak IP privat setelah DNS dibaca, dan sambungkan ke IP yang sudah dicek itu" },
+		{ when: "Redirect", use: "Dimatikan, atau setiap tujuan barunya dicek ulang" },
+		{ when: "Paling aman", use: "Jangan mengambil URL. Minta pengguna mengunggah filenya" },
+		{ when: "Setelah login, kembali ke ?next=", use: "Hanya path di situs sendiri. URL luar membuat link-mu dipakai untuk phishing (open redirect)" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Server disuruh membuka alamat dalam"
+	nodes={["Penyerang", "Server", "Jaringan dalam"]}
+	steps={[
+		{ from: "Penyerang", to: "Server", text: "Mengisi URL foto dengan http://169.254.169.254/, alamat metadata di banyak cloud." },
+		{ from: "Server", to: "Jaringan dalam", failed: true, text: "Tanpa pengecekan: server membukanya, karena ia memang ada di jaringan itu." },
+		{ from: "Jaringan dalam", to: "Server", text: "Isinya bisa berupa kredensial cloud, lalu ikut tampil ke penyerang." },
+		{ from: "Server", text: "Dengan pengecekan: alamatnya dibaca dulu, ternyata IP internal, jadi ditolak." },
+		{ from: "Server", text: "Domain yang sama bisa berganti IP sesaat kemudian, jadi sambungannya memakai IP yang tadi dicek." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Batasi waktu tunggu dan ukuran respons",
+		"Balas error umum, jangan isi respons aslinya",
+		"Jalankan pengambil URL di worker yang tidak bisa menjangkau database",
+	]}
+	donts={[
+		"fetch(body.url) langsung",
+		"Memeriksa URL hanya dengan mencari kata localhost",
+		"Mengikuti redirect tanpa dicek ulang",
+		"redirect(searchParams.next) tanpa memastikan itu path sendiri",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa aplikasi [Laravel / Next.js / NestJS / Go] saya dari SSRF dan open redirect dengan aturan berikut:
+- Cari semua tempat server mengambil URL yang berasal dari pengguna atau database: pratinjau link, impor gambar, webhook keluar, PDF generator.
+- Jika tujuannya bisa ditentukan, pakai daftar domain yang diizinkan. Jika harus bebas: hanya https, baca DNS-nya, tolak IP privat, loopback, link-local, dan IPv6 padanannya, lalu sambungkan ke IP yang sudah dicek.
+- Redirect dimatikan atau setiap tujuannya dicek ulang. Pasang batas waktu dan batas ukuran.
+- Isi respons dan pesan error aslinya tidak dikirim ke pengguna.
+- Parameter tujuan setelah login (next, redirect, returnTo) hanya boleh path di situs sendiri. Tolak //contoh.com dan /\\contoh.com.
+- Tambahkan tes untuk alamat internal, redirect ke alamat internal, dan tujuan luar.
+Tunjukkan semua tempat yang ditemukan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP SSRF Prevention", url: "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html" },
+		{ title: "OWASP Unvalidated Redirects", url: "https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html" },
+	]}
+/>

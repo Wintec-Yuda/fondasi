@@ -73,12 +73,15 @@ import performanceRedis from "./performance/redis.mdx";
 import performanceWhenToCache from "./performance/when-to-cache.mdx";
 import securityCors from "./security/cors.mdx";
 import securityCsrf from "./security/csrf.mdx";
+import securityDependencies from "./security/dependencies.mdx";
 import securityInputValidation from "./security/input-validation.mdx";
 import securityPasswordHashing from "./security/password-hashing.mdx";
 import securityRateLimiting from "./security/rate-limiting.mdx";
 import securitySecrets from "./security/secrets.mdx";
 import securitySecurityHeaders from "./security/security-headers.mdx";
 import securitySqlInjection from "./security/sql-injection.mdx";
+import securitySsrf from "./security/ssrf.mdx";
+import securityThreatMap from "./security/threat-map.mdx";
 import securityXss from "./security/xss.mdx";
 import testingE2e from "./testing/e2e.mdx";
 import testingIntegration from "./testing/integration.mdx";
@@ -163,12 +166,15 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"performance/when-to-cache": performanceWhenToCache,
 	"security/cors": securityCors,
 	"security/csrf": securityCsrf,
+	"security/dependencies": securityDependencies,
 	"security/input-validation": securityInputValidation,
 	"security/password-hashing": securityPasswordHashing,
 	"security/rate-limiting": securityRateLimiting,
 	"security/secrets": securitySecrets,
 	"security/security-headers": securitySecurityHeaders,
 	"security/sql-injection": securitySqlInjection,
+	"security/ssrf": securitySsrf,
+	"security/threat-map": securityThreatMap,
 	"security/xss": securityXss,
 	"testing/e2e": testingE2e,
 	"testing/integration": testingIntegration,

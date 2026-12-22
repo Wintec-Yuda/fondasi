@@ -1,0 +1,85 @@
+<QuickPick
+	items={[
+		{ when: "Mulai dari mana", use: "Tulis apa yang paling rugi kalau bocor atau diubah: uang, akun, alamat pembeli" },
+		{ when: "Setiap ancaman", use: "Satu baris: contohnya, penahannya, dan cara membuktikannya" },
+		{ when: "Aplikasi kecil", use: "Lima baris teratas sudah cukup untuk mulai: izin, akun, input, secret, paket" },
+		{ when: "Kapan ditinjau ulang", use: "Saat ada fitur yang menyentuh uang, file, login, atau layanan luar" },
+		{ when: "Menemukan celah setelah live", use: "Tutup dulu, cabut secret yang kena, baru cari penyebabnya" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Dari yang berharga ke tesnya"
+	nodes={["Aset", "Ancaman", "Penahan", "Tes"]}
+	steps={[
+		{ from: "Aset", text: "Yang paling berharga di marketplace: saldo toko dan data pembeli." },
+		{ from: "Aset", to: "Ancaman", text: "Siapa yang bisa merugikannya, dan lewat pintu mana? Contoh: mengganti ID toko di URL pencairan." },
+		{ from: "Ancaman", to: "Penahan", text: "Satu penahan utama per ancaman, misalnya cek pemilik toko di server." },
+		{ from: "Penahan", to: "Tes", text: "Buktikan dengan percobaan yang harus gagal." },
+		{ from: "Penahan", failed: true, text: "\"Sudah pakai framework, jadi aman.\" Framework tidak tahu siapa yang boleh mencairkan saldo." },
+	]}
+/>
+
+<Deliverable
+	file="docs/security.md"
+	text={`# Marketplace: peta ancaman
+Yang dijaga: uang, akun, alamat dan telepon pembeli.
+
+| Ancaman                   | Contoh                                        | Penahan                                        | Dibuktikan dengan                |
+| ------------------------- | --------------------------------------------- | ---------------------------------------------- | -------------------------------- |
+| Akses data orang lain     | Mengganti ID pesanan di URL                   | Izin dicek bersama datanya                     | docs/access-tests.md             |
+| Akun direbut              | Mencoba password bocor dari situs lain        | Rate limit, password bocor ditolak, 2FA        | Percobaan login ke-6 dibalas 429 |
+| Harga diubah dari browser | Mengirim price: 1 saat memesan                | Harga dibaca dari database, bukan dari request | Total pesanan tidak berubah      |
+| Pembayaran palsu          | Mengirim webhook "sudah dibayar" sendiri      | Cek tanda tangan webhook                       | Tanda tangan salah dibalas 401   |
+| Script di halaman orang   | Nama produk berisi <script>                   | Escape bawaan framework, CSP                   | Tampil sebagai teks              |
+| Perintah SQL dari input   | Pencarian berisi ' OR 1=1 --                  | Query dengan parameter                         | Hasil pencarian kosong           |
+| Aksi lewat situs lain     | Form tersembunyi ke /orders/{id}/confirm      | Cookie SameSite, cek asal request              | Origin asing dibalas 403         |
+| File berbahaya            | HTML yang diberi nama foto.jpg                | Cek isi file, simpan di storage terpisah       | Ditolak dengan 422               |
+| Secret bocor              | Key gateway ikut ter-commit                   | Secret scanning di CI                          | CI gagal                         |
+| Paket jahat               | Nama paket karangan AI yang didaftarkan orang | Cek paket sebelum dipasang, lockfile           | npm ci di CI                     |
+| Dibanjiri request         | Bot memanggil pencarian terus-menerus         | Rate limit, batas jumlah data                  | docs/limits.md                   |
+
+## Diterima untuk sekarang
+- Tidak ada WAF. Ditinjau lagi kalau ada serangan atau lewat 1.000 pembeli.
+
+## Kalau terjadi
+1. Tutup jalannya: matikan fitur atau cabut key.
+2. Cabut sesi dan secret yang mungkin kena.
+3. Lihat log dan audit_events: siapa saja yang terdampak.
+4. Beri tahu yang terdampak. Kalau menyangkut data pribadi, ikuti batas waktu pemberitahuan di UU PDP.`}
+/>
+
+<DoDont
+	dos={[
+		"Mulai dari yang paling merugikan, bukan dari daftar istilah",
+		"Setiap penahan punya cara membuktikannya",
+		"Tulis juga risiko yang sengaja diterima, beserta alasannya",
+		"Perbarui saat ada pintu baru: upload, webhook, API publik",
+	]}
+	donts={[
+		"Menunda keamanan sampai menjelang rilis",
+		"Mengandalkan satu penahan untuk semua ancaman",
+		"Menganggap aplikasi kecil tidak akan diserang, padahal bot mencoba semua situs",
+		"Meminta AI \"buat jadi aman\" tanpa menyebut apa yang dijaga",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya membuat peta ancaman untuk aplikasi ini: [tempel docs/requirements.md, docs/api.md, dan docs/permissions.md]
+
+Aturan:
+- Mulai dari aset yang paling merugikan kalau bocor atau diubah.
+- Untuk setiap ancaman tulis contoh nyata di aplikasi ini, satu penahan utama, dan percobaan yang harus gagal untuk membuktikannya.
+- Urutkan dari yang paling merugikan dan paling mungkin.
+- Periksa semua pintu masuk: form, URL, file, webhook, job, admin, paket pihak ketiga, dan secret.
+- Pisahkan risiko yang saya terima untuk sekarang, dan tanyakan dulu sebelum memutuskannya.
+Keluarkan docs/security.md. Setelah itu periksa kodenya, dan tandai baris yang penahannya belum ada.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP Top 10:2025", url: "https://owasp.org/Top10/2025/" },
+		{ title: "OWASP Threat Modeling", url: "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html" },
+		{ title: "UU 27/2022 Pelindungan Data Pribadi", url: "https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022" },
+	]}
+/>

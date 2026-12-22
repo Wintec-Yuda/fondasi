@@ -4,6 +4,9 @@
 		{ when: "Next.js", use: "headers() di next.config. CSP dengan nonce lewat proxy.ts" },
 		{ when: "Express", use: "helmet" },
 		{ when: "Go", use: "Middleware yang memasang header di setiap respons, atau unrolled/secure" },
+		{ when: "NestJS", use: "helmet, dipasang di main.ts" },
+		{ when: "Next.js, halaman statis", use: "Nonce memaksa halaman dirender per request. Untuk situs statis, pakai CSP tanpa nonce atau hash" },
+		{ when: "Memakai popup payment gateway", use: "Izinkan domainnya di script-src dan frame-src, sesuai dokumentasi gateway" },
 	]}
 />
 

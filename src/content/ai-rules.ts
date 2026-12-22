@@ -116,4 +116,38 @@ Jika proyek punya docs/permissions.md, dokumen itu yang berlaku. Endpoint baru d
 - Setelah aksi ditolak, pastikan datanya tidak berubah.
 - Satu tes membaca semua route dan gagal kalau ada yang tidak punya aturan.
 `,
+	security: `# Aturan keamanan
+
+Sumber: Fondasi (https://fondasi.vercel.app/security), merangkum OWASP Cheat Sheet Series dan OWASP Top 10:2025.
+Terapkan aturan ini di setiap kode yang menerima input, menampilkan data, memanggil layanan luar, atau memasang paket.
+Jika proyek punya docs/security.md atau docs/limits.md, dokumen itu yang berlaku.
+
+## Input
+- Validasi di server dengan skema: tipe, panjang, rentang, enum. Hanya hasil validasi yang diteruskan ke database.
+- Harga, total, ongkir, pemilik, dan role tidak pernah diterima dari request.
+- SQL selalu memakai parameter atau ORM. Nama kolom dan arah urutan dipilih dari daftar yang diizinkan.
+- Batasi ukuran body dan panjang daftar.
+
+## Output
+- Biarkan framework melakukan escape. Jangan memakai dangerouslySetInnerHTML, v-html, atau {!! !!} dengan data pengguna tanpa DOMPurify.
+- Link dari pengguna hanya http: atau https:.
+- Error ke pengguna tidak memuat stack trace, SQL, atau isi environment.
+
+## Request
+- Endpoint yang mengubah data dengan cookie sesi dilindungi dari CSRF: token bawaan framework, atau tolak Origin asing. Next.js Route Handler harus mengeceknya sendiri.
+- GET tidak pernah mengubah data.
+- CORS memakai daftar origin yang ditulis persis. Jangan memantulkan Origin, dan jangan * bersama credentials.
+- Endpoint login, kode, email, upload, pencarian, dan panggilan AI punya rate limit. Balas 429 dengan Retry-After.
+- Server tidak membuka URL dari pengguna tanpa daftar domain yang diizinkan, atau pengecekan IP internal termasuk setelah redirect.
+- Tujuan redirect dari parameter hanya boleh path di situs sendiri.
+
+## Secret dan paket
+- Secret hanya di environment variable atau secret manager. Jangan menulisnya di kode, log, pesan error, atau variabel berawalan NEXT_PUBLIC_ dan VITE_.
+- Secret yang pernah ter-commit dianggap bocor: cabut dan ganti.
+- Jangan memasang paket baru tanpa menyebut link resminya dan menunggu persetujuan. Pastikan paketnya benar-benar ada dan masih dirawat.
+- CI dan server memasang dari lockfile.
+
+## Header
+- Strict-Transport-Security, Content-Security-Policy dengan frame-ancestors, X-Content-Type-Options: nosniff, dan Referrer-Policy dipasang di satu tempat untuk semua halaman.
+`,
 };

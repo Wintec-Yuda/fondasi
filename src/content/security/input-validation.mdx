@@ -3,7 +3,9 @@
 		{ when: "Laravel", use: "Form Request dengan rules, lalu pakai $request->validated()" },
 		{ when: "TypeScript", use: "Skema Zod atau Valibot, parse di server" },
 		{ when: "NestJS", use: "class-validator dengan ValidationPipe whitelist: true" },
-		{ when: "Go", use: "json.Decoder dengan DisallowUnknownFields, http.MaxBytesReader, lalu go-playground/validator" },
+		{ when: "Go", use: "json.Decoder ke struct khusus request (field lain otomatis terabaikan), http.MaxBytesReader, lalu go-playground/validator" },
+		{ when: "Harga, total, dan ongkir", use: "Tidak diterima dari request sama sekali. Hitung di server dari database" },
+		{ when: "Teks bebas (nama, alamat)", use: "Batasi panjangnya saja. Nama orang boleh punya tanda petik dan huruf apa pun" },
 	]}
 />
 

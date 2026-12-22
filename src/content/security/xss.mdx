@@ -6,6 +6,8 @@
 		{ when: "React", use: "{nilai} sudah aman. Hindari dangerouslySetInnerHTML, atau bersihkan dulu dengan DOMPurify" },
 		{ when: "Vue", use: "{{ nilai }} sudah aman. Hindari v-html, atau bersihkan dulu dengan DOMPurify" },
 		{ when: "Go", use: "html/template (escape otomatis sesuai konteks), bluemonday untuk HTML dari pengguna" },
+		{ when: "NestJS", use: "Mengirim JSON tidak rawan sendiri. Yang harus aman tempat menampilkannya. Pastikan responsnya application/json, bukan text/html" },
+		{ when: "Data di dalam <script> (JSON-LD, state awal)", use: "Ganti < menjadi \\u003c, karena </script> di dalam data bisa menutup tag-nya" },
 	]}
 />
 

@@ -1,0 +1,55 @@
+<QuickPick
+	items={[
+		{ when: "Sebelum memasang paket saran AI", use: "Buka halamannya dulu: namanya persis, ada repo-nya, unduhannya wajar. AI kadang mengarang nama paket" },
+		{ when: "Memasang di CI dan server", use: "npm ci, composer install, atau go mod download, supaya versinya sama dengan lockfile" },
+		{ when: "Versi yang baru terbit", use: "Tunggu beberapa hari. Paket yang dibajak biasanya ketahuan cepat" },
+		{ when: "Memeriksa celah", use: "npm audit, composer audit, atau govulncheck, ditambah Dependabot atau Renovate" },
+		{ when: "Butuh satu fungsi kecil", use: "Tulis sendiri. Setiap paket membawa paket lain yang ikut dipercaya" },
+		{ when: "Script di frontend (analytics, chat)", use: "Bisa membaca seluruh halaman. Jangan dipasang di halaman pembayaran" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Paket karangan"
+	nodes={["AI", "Developer", "npm", "Penyerang"]}
+	steps={[
+		{ from: "AI", to: "Developer", text: "Menyarankan paket yang namanya masuk akal, tapi sebenarnya tidak ada." },
+		{ from: "Penyerang", to: "npm", text: "Mendaftarkan nama itu lebih dulu, berisi script yang mencuri env." },
+		{ from: "Developer", to: "npm", failed: true, text: "npm install langsung dijalankan tanpa membuka halamannya." },
+		{ from: "Developer", text: "Yang benar: cek repo, umur paket, dan unduhannya. Ragu? Cari paket resmi dari dokumentasinya." },
+		{ from: "Developer", to: "npm", text: "Pasang, lalu commit lockfile-nya. CI memakai npm ci." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Commit lockfile, dan pasang dengan perintah yang mematuhinya",
+		"Pembaruan otomatis lewat pull request yang dites CI",
+		"Hapus paket yang tidak dipakai",
+		"Celah kritis di paket yang terpakai ditambal hari itu juga",
+	]}
+	donts={[
+		"npm install dari saran AI tanpa membuka halaman paketnya",
+		"npm install di server production",
+		"Memperbarui semua paket sekaligus menjelang rilis",
+		"Mengabaikan npm audit selamanya karena terlalu ramai",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa paket pihak ketiga di aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
+- Untuk setiap paket langsung, sebutkan kegunaannya, tempat dipakainya, dan apakah masih dirawat. Tandai yang tidak dipakai atau bisa diganti beberapa baris kode.
+- Pastikan lockfile ikut di-commit, dan CI serta server memasang dari lockfile (npm ci atau padanannya).
+- Jalankan pemeriksaan celah (npm audit, composer audit, atau govulncheck) di CI. Jelaskan mana yang benar-benar berpengaruh ke aplikasi ini.
+- Atur pembaruan otomatis lewat pull request, dengan jeda beberapa hari sejak versi terbit, kecuali untuk tambalan keamanan.
+- Jangan menyarankan paket baru tanpa menyertakan link halaman resminya, dan jangan memasangnya sebelum saya setuju.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP Top 10:2025, Software Supply Chain Failures", url: "https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/" },
+		{ title: "Penelitian: paket karangan LLM", url: "https://arxiv.org/abs/2406.10279" },
+		{ title: "npm ci", url: "https://docs.npmjs.com/cli/v11/commands/npm-ci" },
+		{ title: "govulncheck", url: "https://go.dev/doc/security/vuln/" },
+	]}
+/>

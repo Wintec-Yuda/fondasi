@@ -4,6 +4,8 @@
 		{ when: "Next.js", use: "Header CORS di Route Handler, termasuk handler OPTIONS" },
 		{ when: "Express / NestJS", use: "Paket cors, atau app.enableCors() di NestJS" },
 		{ when: "Go", use: "rs/cors dengan AllowedOrigins yang ditulis persis" },
+		{ when: "Frontend dan API satu domain", use: "Tidak perlu CORS. Paling sederhana: API di /api pada domain yang sama" },
+		{ when: "Aplikasi mobile", use: "CORS tidak berlaku, karena itu aturan browser" },
 	]}
 />
 

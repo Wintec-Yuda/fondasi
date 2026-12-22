@@ -4,6 +4,9 @@
 		{ when: "Node.js / serverless", use: "@upstash/ratelimit, atau express-rate-limit dengan store Redis" },
 		{ when: "Di depan aplikasi", use: "Aturan rate limit di CDN atau WAF, misalnya Cloudflare" },
 		{ when: "Go", use: "go-redis/redis_rate untuk banyak instance. golang.org/x/time/rate hanya untuk satu proses" },
+		{ when: "NestJS", use: "@nestjs/throttler dengan storage Redis" },
+		{ when: "Satu server saja", use: "Penghitung di memori sudah cukup untuk mulai. Pindah ke Redis saat server lebih dari satu" },
+		{ when: "Redis sedang mati", use: "Endpoint umum tetap jalan. Login dan kode 2FA memakai penghitung cadangan, jangan dibiarkan tanpa batas" },
 	]}
 />
 
@@ -15,6 +18,28 @@
 		{ from: "Server", to: "Browser", failed: true, text: "Melewati batas? Balas 429 dengan header Retry-After." },
 		{ from: "Server", text: "Masih di bawah batas: proses seperti biasa." },
 	]}
+/>
+
+<Deliverable
+	file="docs/limits.md"
+	text={`# Marketplace: batas request
+Angka auth sama dengan docs/auth-rules.md. Sisanya contoh, sesuaikan dengan pemakaian asli.
+
+| Endpoint                    | Batas                   | Dihitung per | Alasan                 |
+| --------------------------- | ----------------------- | ------------ | ---------------------- |
+| POST /auth/login            | 5 per menit             | IP dan email | tebak password         |
+| POST /auth/register         | 10 per jam              | IP           | akun massal            |
+| Kirim ulang aktivasi, reset | 1 per menit, 5 per hari | email        | membanjiri email orang |
+| Kode 2FA                    | 5 per 15 menit          | akun         | tebak kode             |
+| GET /products               | 60 per menit            | IP           | scraping, query mahal  |
+| POST /orders                | 10 per menit            | akun         | menahan stok           |
+| POST /uploads               | 30 per jam              | akun         | biaya storage          |
+| POST /stores/{id}/invites   | 20 per hari             | toko         | spam lewat undangan    |
+| POST /webhooks/payment      | tanpa batas             | -            | dicek tanda tangannya  |
+| Lainnya, sudah login        | 120 per menit           | akun         | jaring pengaman        |
+
+Balasan: 429 dengan Retry-After. Tampilkan sisa waktunya ke pengguna.
+Dalam satu jaringan kantor atau operator, banyak orang memakai satu IP. Jangan terlalu ketat untuk batas per IP.`}
 />
 
 <DoDont

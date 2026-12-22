@@ -2,6 +2,9 @@
 	items={[
 		{ when: "Laravel", use: "@csrf di setiap form, middleware bawaan tetap aktif" },
 		{ when: "Next.js Server Actions", use: "Pengecekan Origin bawaan ditambah cookie SameSite=Lax" },
+		{ when: "Next.js Route Handler", use: "Tidak ada pengecekan bawaan. Tolak POST, PUT, PATCH, dan DELETE yang Origin-nya bukan domainmu" },
+		{ when: "NestJS", use: "Middleware yang menolak Sec-Fetch-Site: cross-site, dan mengecek Origin kalau header itu tidak ada" },
+		{ when: "Webhook dari luar", use: "Dikecualikan dari CSRF, karena yang dicek tanda tangannya" },
 		{ when: "API dengan token di header Authorization", use: "Umumnya tidak rawan CSRF, karena browser tidak mengirim header itu otomatis" },
 		{ when: "Go", use: "http.CrossOriginProtection (Go 1.25+), ditambah cookie SameSite=Lax" },
 		{ when: "SPA React atau Vue dengan cookie sesi", use: "Kirim token CSRF di header, misalnya X-XSRF-TOKEN dari Laravel Sanctum" },
@@ -31,6 +34,7 @@
 		"Mematikan middleware CSRF karena muncul error 419",
 		"Mengira CORS sudah melindungi dari CSRF",
 		"Token CSRF yang sama untuk semua pengguna",
+		"Mengandalkan SameSite saja, padahal subdomain lain dianggap situs yang sama",
 	]}
 />
 
