@@ -85,6 +85,18 @@ import frontendLoadingErrorStates from "./frontend/loading-error-states.mdx";
 import frontendRendering from "./frontend/rendering.mdx";
 import frontendSeoSharing from "./frontend/seo-sharing.mdx";
 import frontendState from "./frontend/state.mdx";
+import mobileAppUpdates from "./mobile/app-updates.mdx";
+import mobileBuildSigning from "./mobile/build-signing.mdx";
+import mobileChooseApp from "./mobile/choose-app.mdx";
+import mobileDeepLinks from "./mobile/deep-links.mdx";
+import mobileDeviceTesting from "./mobile/device-testing.mdx";
+import mobileLogin from "./mobile/login.mdx";
+import mobileOffline from "./mobile/offline.mdx";
+import mobilePermissions from "./mobile/permissions.mdx";
+import mobilePlan from "./mobile/plan.mdx";
+import mobilePushNotifications from "./mobile/push-notifications.mdx";
+import mobileScreens from "./mobile/screens.mdx";
+import mobileStoreRelease from "./mobile/store-release.mdx";
 import paymentsPaymentFlow from "./payments/payment-flow.mdx";
 import paymentsPaymentMethods from "./payments/payment-methods.mdx";
 import paymentsReconciliation from "./payments/reconciliation.mdx";
@@ -213,6 +225,18 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"frontend/rendering": frontendRendering,
 	"frontend/seo-sharing": frontendSeoSharing,
 	"frontend/state": frontendState,
+	"mobile/app-updates": mobileAppUpdates,
+	"mobile/build-signing": mobileBuildSigning,
+	"mobile/choose-app": mobileChooseApp,
+	"mobile/deep-links": mobileDeepLinks,
+	"mobile/device-testing": mobileDeviceTesting,
+	"mobile/login": mobileLogin,
+	"mobile/offline": mobileOffline,
+	"mobile/permissions": mobilePermissions,
+	"mobile/plan": mobilePlan,
+	"mobile/push-notifications": mobilePushNotifications,
+	"mobile/screens": mobileScreens,
+	"mobile/store-release": mobileStoreRelease,
 	"payments/payment-flow": paymentsPaymentFlow,
 	"payments/payment-methods": paymentsPaymentMethods,
 	"payments/reconciliation": paymentsReconciliation,

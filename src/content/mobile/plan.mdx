@@ -1,0 +1,113 @@
+<QuickPick
+	items={[
+		{ when: "Layar mana yang masuk", use: "Yang dibuka sambil berdiri: cek pesanan, foto, scan, bayar. Pengaturan rumit tetap di web" },
+		{ when: "Versi OS paling lama", use: "Ikuti framework-nya. Expo SDK 58: Android 7 dan iOS 16.4 ke atas" },
+		{ when: "Izin perangkat", use: "Satu baris per izin: untuk fitur apa, kapan diminta, dan apa jadinya kalau ditolak" },
+		{ when: "Saat tidak ada sinyal", use: "Tentukan per aksi: bisa dilihat, bisa ditunda, atau harus online" },
+		{ when: "Link dari email dan WhatsApp", use: "Alamatnya sama dengan web. Aplikasi terpasang: langsung ke layarnya" },
+		{ when: "Versi lama", use: "Versi yang sudah terpasang bisa bertahan berbulan-bulan. API lama harus tetap jalan" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Dari layar web ke rancangan mobile"
+	nodes={["Layar web", "Rancangan", "AI"]}
+	steps={[
+		{ from: "Layar web", to: "Rancangan", text: "Dari docs/screens.md, pilih layar yang dipakai di luar meja kerja." },
+		{ from: "Rancangan", text: "Tambah yang tidak ada di web: izin, tanpa sinyal, push, dan versi." },
+		{ from: "Rancangan", to: "AI", text: "docs/mobile.md jadi acuan setiap tugas, sama seperti dokumen lain." },
+		{ from: "AI", failed: true, text: "Tanpa dokumen ini: semua izin diminta saat dibuka, dan checkout diantrekan saat offline." },
+	]}
+/>
+
+<Deliverable
+	file="docs/mobile.md"
+	text={`# Marketplace: aplikasi mobile
+Dipakai kalau aplikasinya jadi dibuat. Aturan bisnis tetap mengikuti docs/rules.md.
+Untuk penjual dulu. Expo, Android 7 dan iOS 16.4 ke atas. Halaman admin tetap di web.
+
+## Layar versi pertama
+| Layar         | Path web             | Yang berbeda di HP                     |
+| ------------- | -------------------- | -------------------------------------- |
+| Masuk         | /login               | tetap masuk sampai keluar sendiri      |
+| Pesanan masuk | /seller/orders       | tab pertama, tarik untuk memuat ulang  |
+| Isi pesanan   | /seller/orders/:id   | resi bisa dipindai kamera              |
+| Tambah produk | /seller/products/new | foto langsung dari kamera              |
+| Saldo         | /seller/balance      | pencairan minta sidik jari atau PIN HP |
+
+## Izin
+| Izin       | Untuk                  | Diminta saat                     | Kalau ditolak            |
+| ---------- | ---------------------- | -------------------------------- | ------------------------ |
+| Notifikasi | kabar pesanan baru     | setelah pesanan pertama terlihat | email tetap dikirim      |
+| Kamera     | foto produk, scan resi | tombol kamera ditekan            | pilih dari galeri, ketik |
+
+Galeri lewat pemilih foto bawaan, jadi tidak butuh izin. Lokasi dan kontak tidak dipakai.
+
+## Tanpa sinyal
+| Aksi                          | Perilaku                                           |
+| ----------------------------- | -------------------------------------------------- |
+| Melihat pesanan               | data terakhir, dengan jam pembaruannya             |
+| Mengirim resi                 | disimpan di antrean, dikirim saat tersambung       |
+| Cairkan saldo, ganti rekening | harus online, tombolnya mati dan alasannya ditulis |
+
+## Push
+| Pesan             | Isi                          | Dibuka ke          |
+| ----------------- | ---------------------------- | ------------------ |
+| order-paid-seller | "Pesanan baru masuk"         | /seller/orders/:id |
+| order-cancelled   | "Pesanan dibatalkan"         | /seller/orders/:id |
+| payout-paid       | "Pencairan sudah ditransfer" | /seller/balance    |
+
+Tanpa nama pembeli, alamat, dan jumlah uang, karena terlihat di layar terkunci.
+
+## Endpoint tambahan, dipindah ke docs/api.md saat mulai dikerjakan
+| Method | Path           | Role   | Keterangan                                   |
+| ------ | -------------- | ------ | -------------------------------------------- |
+| POST   | /auth/token    | publik | masuk dari aplikasi, token akses dan refresh |
+| POST   | /auth/refresh  | publik | token baru, 401 jika sudah dicabut           |
+| PUT    | /me/push-token | user   | daftarkan HP ini                             |
+| DELETE | /me/push-token | user   | saat keluar                                  |
+| GET    | /app/version   | publik | versi minimal dan terbaru                    |
+
+## Angka
+| Hal                            | Nilai                                  |
+| ------------------------------ | -------------------------------------- |
+| Token akses, refresh           | 15 menit, 30 hari (docs/auth-rules.md) |
+| Versi lama yang masih didukung | 6 bulan                                |
+| Antrean tanpa sinyal           | paling lama 3 hari, lalu ditanya       |`}
+/>
+
+<DoDont
+	dos={[
+		"Tulis perilaku setiap aksi saat tidak ada sinyal",
+		"Mulai dari satu jenis pengguna",
+		"Pakai path yang sama dengan web, supaya satu link jalan di dua tempat",
+		"Cocokkan lagi dengan docs/screens.md setiap ada layar baru",
+	]}
+	donts={[
+		"Memindahkan semua layar web sekaligus",
+		"Meminta izin untuk fitur yang belum ada",
+		"Aturan yang hanya ditulis di kode aplikasi",
+		"Menganggap semua orang memakai versi terbaru",
+	]}
+/>
+
+<AiPrompt
+	text={`Rancang aplikasi mobile dari web yang sudah ada: [tempel docs/screens.md, docs/api.md, dan docs/messages.md]
+
+Aturan:
+- Pilih layar untuk versi pertama, paling banyak lima, dan sebutkan alasannya.
+- Buat tabel izin perangkat: untuk apa, kapan diminta, dan apa jadinya kalau ditolak. Hapus izin yang bisa dihindari.
+- Buat tabel perilaku tanpa sinyal per aksi. Uang, stok, dan ganti rekening selalu harus online.
+- Buat daftar push dari pesan yang sudah ada, tanpa data pribadi di isinya, dan layar yang dibuka.
+- Tulis endpoint tambahan dan berapa lama versi lama didukung.
+Keluarkan docs/mobile.md. Tanyakan yang belum jelas sebelum menulis.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Expo: Versi Android dan iOS yang didukung", url: "https://docs.expo.dev/versions/latest/" },
+		{ title: "Android: Offline-first", url: "https://developer.android.com/topic/architecture/data-layer/offline-first" },
+		{ title: "Android: Meminta izin", url: "https://developer.android.com/training/permissions/requesting" },
+		{ title: "Apple HIG: Privacy", url: "https://developer.apple.com/design/human-interface-guidelines/privacy" },
+	]}
+/>

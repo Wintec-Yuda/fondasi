@@ -1,0 +1,94 @@
+<QuickPick
+	items={[
+		{ when: "Link di email dan WhatsApp", use: "Alamat web biasa (https). Aplikasi terpasang: terbuka di aplikasi. Belum: terbuka di web" },
+		{ when: "Android", use: "App Links: berkas assetlinks.json di domainmu" },
+		{ when: "iOS", use: "Universal Links: berkas apple-app-site-association di domainmu" },
+		{ when: "Link skema sendiri, misalnya toko://", use: "Hanya untuk kembali dari login atau pembayaran. Aplikasi lain bisa memakai nama yang sama" },
+		{ when: "Expo", use: "Expo Router memetakan path ke layar otomatis. Tinggal intentFilters dan associatedDomains" },
+		{ when: "Flutter", use: "go_router, dengan berkas domain yang sama" },
+		{ when: "Belum login", use: "Simpan tujuannya, minta masuk, lalu lanjutkan ke sana" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Penjual menekan link di email"
+	nodes={["Email", "HP", "Aplikasi"]}
+	steps={[
+		{ from: "Email", to: "HP", text: "https://toko.contoh.com/seller/orders/42" },
+		{ from: "HP", text: "Domain ini sudah menyatakan aplikasinya resmi, jadi tidak bertanya lagi." },
+		{ from: "HP", to: "Aplikasi", text: "Buka isi pesanan 42. Datanya diambil lewat API yang mengecek izin." },
+		{ from: "HP", text: "Aplikasi belum terpasang: link yang sama terbuka di web." },
+		{ from: "HP", to: "Aplikasi", failed: true, text: "Sidik jari sertifikat di assetlinks.json salah: link selalu terbuka di browser." },
+	]}
+/>
+
+<Deliverable
+	file="public/.well-known/assetlinks.json"
+	text={`[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.contoh.toko",
+      "sha256_cert_fingerprints": [
+        "GANTI: SHA-256 app signing key dari Play Console",
+        "GANTI: SHA-256 dari eas credentials, untuk APK yang dibagikan langsung"
+      ]
+    }
+  }
+]`}
+/>
+
+<Deliverable
+	title="Contoh hasil: iOS (tanpa akhiran .json)"
+	file="public/.well-known/apple-app-site-association"
+	text={`{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "TEAMID.com.contoh.toko",
+        "paths": ["/seller/orders", "/seller/orders/*", "/seller/balance"]
+      }
+    ]
+  }
+}`}
+/>
+
+<DoDont
+	dos={[
+		"Berkas domain dibuka lewat https, tanpa redirect dan tanpa login",
+		"Pakai sidik jari dari Play Console. Google menandatangani ulang aplikasimu",
+		"Batasi path yang dibuka aplikasi. Halaman admin tetap di browser",
+		"Uji di HP asli: aplikasi terpasang, belum terpasang, dan belum login",
+	]}
+	donts={[
+		"Menjalankan aksi hanya karena link dibuka",
+		"Menaruh token login di link skema sendiri",
+		"Membuka alamat apa pun yang datang dari luar",
+		"Mengira perubahan berkas langsung terasa. Apple menyimpannya di CDN",
+	]}
+/>
+
+<AiPrompt
+	text={`Pasang deep link untuk aplikasi [Expo / Flutter] dengan domain [domain]: [tempel daftar path yang boleh dibuka aplikasi]
+
+Aturan:
+- Pakai App Links dan Universal Links dengan alamat yang sama seperti web.
+- Buat assetlinks.json dan apple-app-site-association. Sebutkan dari mana sidik jari dan Team ID diambil.
+- Hanya path di daftar yang masuk ke aplikasi. Path lain tetap di browser.
+- Path dan ID dari link divalidasi, dan izinnya tetap dicek server.
+- Membuka link tidak pernah mengubah data. Perubahan terjadi setelah tombol ditekan.
+- Belum login: simpan tujuan, masuk, lalu lanjutkan.
+- Beri perintah untuk menguji di Android dan iOS.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Android: Verifikasi App Links", url: "https://developer.android.com/training/app-links/verify-applinks" },
+		{ title: "Apple: Associated domains", url: "https://developer.apple.com/documentation/xcode/supporting-associated-domains" },
+		{ title: "Expo: Android App Links", url: "https://docs.expo.dev/linking/android-app-links/" },
+		{ title: "Expo: iOS Universal Links", url: "https://docs.expo.dev/linking/ios-universal-links/" },
+		{ title: "React Native: Security", url: "https://reactnative.dev/docs/security#authentication-and-deep-linking" },
+	]}
+/>

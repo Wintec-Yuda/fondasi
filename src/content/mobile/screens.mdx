@@ -1,0 +1,63 @@
+<QuickPick
+	items={[
+		{ when: "Tiga sampai lima bagian utama", use: "Tab di bawah. Pindah tab tidak menghapus posisi gulir" },
+		{ when: "Dari daftar ke detail", use: "Ditumpuk (stack). Tombol dan gerakan kembali harus jalan di Android dan iOS" },
+		{ when: "Tugas singkat, misalnya pilih alamat", use: "Sheet dari bawah" },
+		{ when: "Poni, sudut bulat, dan bar bawah", use: "Safe area. Android 15 ke atas memaksa aplikasi tampil sampai ke tepi layar" },
+		{ when: "Form", use: "Keyboard tidak boleh menutupi field dan tombol. Pakai keyboard angka untuk nominal" },
+		{ when: "Daftar panjang", use: "FlatList atau FlashList di Expo, ListView.builder di Flutter. Bukan ScrollView" },
+		{ when: "Ukuran tombol", use: "Minimal 48 x 48 dp, dengan jarak 8 dp" },
+		{ when: "Expo", use: "Expo Router: susunan file jadi navigasi, sekaligus deep link" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Penjual membuka pesanan"
+	nodes={["Daftar", "Detail", "Form resi"]}
+	steps={[
+		{ from: "Daftar", to: "Detail", text: "Ditekan: detail muncul dari samping, daftar tetap di bawahnya." },
+		{ from: "Detail", to: "Form resi", text: "Sheet naik. Keyboard muncul, tombol Kirim ikut naik." },
+		{ from: "Form resi", to: "Detail", text: "Gerakan kembali menutup sheet, bukan keluar dari aplikasi." },
+		{ from: "Detail", to: "Daftar", text: "Kembali ke posisi gulir yang sama." },
+		{ from: "Form resi", failed: true, text: "Isian belum disimpan dan gerakan kembali membuang semuanya tanpa bertanya." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Coba gerakan kembali di setiap layar, terutama saat form terisi",
+		"Tarik untuk memuat ulang di setiap daftar",
+		"Ikuti ukuran huruf dari pengaturan HP, dan coba di ukuran terbesar",
+		"Gambar daftar dikirim seukuran tampilannya",
+	]}
+	donts={[
+		"Menu garis tiga untuk bagian yang dipakai tiap hari",
+		"Aksi penting hanya lewat geser atau tekan lama",
+		"ScrollView berisi ratusan baris",
+		"Tinggi tetap untuk kotak berisi teks",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan navigasi dan layar [nama layar] di [Expo / Flutter] dari dokumen ini: [tempel docs/mobile.md]
+
+Aturan:
+- Paling banyak lima tab di bawah. Detail ditumpuk di atas daftar.
+- Tombol dan gerakan kembali di Android selalu melakukan hal yang wajar. Form yang terisi bertanya dulu sebelum dibuang.
+- Isi layar tidak tertutup poni, bar sistem, atau keyboard.
+- Daftar memakai komponen yang hanya menggambar baris terlihat, dengan key dari id.
+- Area tekan minimal 48 x 48 dp dan punya label untuk pembaca layar.
+- Setiap layar punya keadaan memuat, kosong, gagal, dan tanpa sinyal.
+- Coba di layar lebar 360 dp dengan huruf terbesar, lalu tunjukkan tangkapan layarnya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Expo Router: Susunan file", url: "https://docs.expo.dev/router/basics/notation/" },
+		{ title: "Expo: Safe areas", url: "https://docs.expo.dev/develop/user-interface/safe-areas/" },
+		{ title: "Expo: Keyboard", url: "https://docs.expo.dev/guides/keyboard-handling/" },
+		{ title: "Android 16: Perubahan perilaku", url: "https://developer.android.com/about/versions/16/behavior-changes-16" },
+		{ title: "React Native: Mengoptimalkan FlatList", url: "https://reactnative.dev/docs/optimizing-flatlist-configuration" },
+		{ title: "Google: Ukuran area tekan", url: "https://support.google.com/accessibility/android/answer/7101858?hl=en" },
+	]}
+/>

@@ -142,7 +142,7 @@ Jika proyek punya docs/security.md atau docs/limits.md, dokumen itu yang berlaku
 - Tujuan redirect dari parameter hanya boleh path di situs sendiri.
 
 ## Secret dan paket
-- Secret hanya di environment variable atau secret manager. Jangan menulisnya di kode, log, pesan error, atau variabel berawalan NEXT_PUBLIC_ dan VITE_.
+- Secret hanya di environment variable atau secret manager. Jangan menulisnya di kode, log, pesan error, atau variabel berawalan NEXT_PUBLIC_, VITE_, dan EXPO_PUBLIC_.
 - Secret yang pernah ter-commit dianggap bocor: cabut dan ganti.
 - Jangan memasang paket baru tanpa menyebut link resminya dan menunggu persetujuan. Pastikan paketnya benar-benar ada dan masih dirawat.
 - CI dan server memasang dari lockfile.
@@ -478,5 +478,46 @@ Jika proyek punya docs/ui.md, docs/ui-text.md, dan docs/screen-focus.md, isinya 
 ## Memeriksa
 - Buka hasilnya di 320, 375, 768, dan 1280 piksel, dengan teks panjang, data kosong, dan data banyak.
 - Jangan bilang tampilannya rapi tanpa melihatnya. Kalau tidak bisa membuka browser, katakan.
+`,
+	mobile: `# Aturan aplikasi mobile
+
+Sumber: Fondasi (https://fondasi.vercel.app/mobile), merangkum dokumentasi Android, Apple, Google Play, dan Expo.
+Terapkan aturan ini setiap kali menulis atau mengubah aplikasi Android dan iOS, atau endpoint yang dipakainya.
+Jika proyek punya docs/mobile.md, daftar izin, perilaku tanpa sinyal, dan push mengikuti dokumen itu.
+
+## Data dan login
+- Aturan bisnis, harga, dan izin diputuskan server. Aplikasi hanya menampilkan.
+- Token hanya di Keychain atau Keystore. Tidak di AsyncStorage, SharedPreferences, log, atau laporan crash.
+- Tidak ada secret di dalam aplikasi, termasuk di variabel EXPO_PUBLIC_.
+- Penukaran refresh token hanya berjalan satu pada satu waktu. Pengguna dikeluarkan hanya kalau server menjawab 401 saat menukar.
+- Login Google lewat tombol bawaan atau browser sistem dengan PKCE, bukan WebView.
+- Keluar menghapus sesi, cache, antrean, dan token push di HP itu.
+
+## Tampilan
+- Tombol dan gerakan kembali di Android selalu diuji. Form yang terisi tidak dibuang tanpa bertanya.
+- Isi layar tidak tertutup poni, bar sistem, atau keyboard. Area tekan minimal 48 x 48 dp.
+- Daftar panjang memakai FlatList, FlashList, atau ListView.builder.
+
+## Izin
+- Diminta saat fiturnya dipakai, satu per satu, dan selalu ada jalan lain kalau ditolak.
+- Memilih foto memakai pemilih bawaan, tanpa izin galeri.
+- Jangan menambah izin atau library native tanpa persetujuan. Keduanya butuh build baru dan peninjauan toko.
+
+## Sinyal putus
+- Setiap layar data punya keadaan tanpa sinyal, dengan jam pembaruan terakhir.
+- Pembayaran, checkout, dan pencairan tidak pernah diantrekan.
+- Aksi yang diantrekan membawa Idempotency-Key yang dibuat saat tombol ditekan. Penolakan server ditampilkan.
+
+## Push dan link
+- Satu token per HP, pindah pemilik saat ganti akun, dan dihapus saat keluar atau ditolak layanan push.
+- Isi push tanpa data pribadi. Kabar penting tetap lewat email.
+- Path dari push dan deep link dicocokkan dengan daftar yang dikenal. Membuka link tidak mengubah data.
+
+## Versi dan rilis
+- API hanya menambah, karena versi lama tetap dipakai. Versi dibandingkan per angka.
+- Perubahan native, izin, dan SDK lewat build baru. Update langsung hanya untuk JavaScript dan gambar.
+- Jangan membuat build production, mengirim ke toko, atau menjalankan eas update tanpa diminta.
+- Kunci penanda tangan tidak masuk repo dan tidak pernah diganti tanpa persetujuan.
+- Syarat Google Play dan App Store dicek di halaman resminya, bukan dari ingatan.
 `,
 };

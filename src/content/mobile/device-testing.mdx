@@ -1,0 +1,84 @@
+<QuickPick
+	items={[
+		{ when: "Setiap hari", use: "Satu HP Android murah yang asli. Emulator untuk ukuran layar lain" },
+		{ when: "Logika", use: "Unit test biasa, tanpa HP" },
+		{ when: "Alur utama", use: "Maestro: langkahnya ditulis di YAML. Bisa untuk Expo, Flutter, dan native" },
+		{ when: "Punya iPhone, tidak punya Mac", use: "Build lewat EAS, lalu coba lewat TestFlight" },
+		{ when: "Crash di HP orang lain", use: "Sentry atau Crashlytics, lengkap dengan source map supaya nama fungsinya terbaca" },
+		{ when: "Batas Google Play", use: "Crash 1,09% dan ANR 0,47% pengguna harian. Lewat dari itu, aplikasimu makin jarang ditampilkan" },
+		{ when: "Terasa lambat", use: "Ukur di build release. Mode development memang lebih lambat" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Sebelum rilis"
+	nodes={["Kamu", "HP asli", "Laporan crash"]}
+	steps={[
+		{ from: "Kamu", to: "HP asli", text: "Pasang build yang sama dengan yang akan dirilis." },
+		{ from: "HP asli", text: "Jalankan daftar: mode pesawat, telepon masuk, huruf besar, dan izin ditolak." },
+		{ from: "HP asli", to: "Laporan crash", text: "Buat satu crash dengan sengaja. Pastikan laporannya masuk dan terbaca." },
+		{ from: "Laporan crash", to: "Kamu", text: "Rilis ke 10% dulu. Naikkan kalau angkanya aman." },
+		{ from: "Kamu", to: "HP asli", failed: true, text: "Hanya dicoba di emulator: kamera, push, dan HP 3 GB belum pernah diuji." },
+	]}
+/>
+
+<Deliverable
+	file="docs/device-tests.md"
+	text={`# Marketplace: yang dicoba di HP asli
+Setiap rilis, di build yang akan dirilis. Aturan bisnis sudah diuji di docs/test-plan.md.
+
+HP: satu Android murah (RAM 3 sampai 4 GB), satu Android baru, satu iPhone.
+
+| Dicoba                                    | Harapan                                              |
+| ----------------------------------------- | ---------------------------------------------------- |
+| Pasang di atas versi lama                 | tetap masuk, antrean dan data tidak hilang           |
+| Pasang baru, tolak semua izin             | semua pekerjaan tetap bisa selesai                   |
+| Mode pesawat, lalu kirim resi             | "Menunggu sinyal", terkirim sekali saat tersambung   |
+| Sinyal putus saat memuat daftar           | data lama dengan jamnya, dan tombol coba lagi        |
+| Aplikasi dibiarkan sehari, lalu dibuka    | tetap masuk, data dimuat ulang                       |
+| Keluar, lalu masuk dengan akun lain       | tidak ada data, antrean, atau push akun lama         |
+| Push ditekan saat aplikasi tertutup       | langsung ke pesanan yang benar                       |
+| Link dari WhatsApp, sudah dan belum masuk | sampai ke layar yang sama                            |
+| Kembali ke aplikasi dari halaman bayar    | status dicek ke server, tidak langsung ditulis lunas |
+| Gerakan kembali saat form terisi          | bertanya dulu                                        |
+| Huruf HP paling besar, mode gelap         | teks tidak terpotong, tombol tetap terlihat          |
+| Telepon masuk saat memotret               | aplikasi tidak menutup, isian masih ada              |
+| Versi di bawah minimal                    | layar "Perbarui aplikasi" muncul                     |`}
+/>
+
+<DoDont
+	dos={[
+		"Pakai build release, bukan mode development",
+		"Uji pasang di atas versi lama, bukan hanya pasang baru",
+		"Laporan crash membawa versi, tapi tidak membawa data pribadi",
+		"Selalu ada satu HP murah di meja",
+	]}
+	donts={[
+		"Hanya menguji di HP sendiri yang bagus",
+		"Menguji dengan WiFi kencang saja",
+		"Merilis ke semua orang sekaligus",
+		"Token atau isi form masuk ke laporan crash",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan rencana uji HP untuk aplikasi [Expo / Flutter] saya: [tempel docs/mobile.md dan docs/test-plan.md]
+
+Aturan:
+- Jangan mengulang yang sudah diuji di server. Fokus ke hal yang hanya terjadi di HP.
+- Wajib ada: pasang di atas versi lama, izin ditolak, sinyal putus, aplikasi tertutup, ganti akun, huruf terbesar, dan versi terlalu lama.
+- Tulis tiga alur Maestro: masuk, alur utama, dan keluar.
+- Pasang laporan crash dengan source map. Saring token, nama, alamat, dan nomor HP sebelum dikirim.
+- Tentukan angka crash untuk melanjutkan, menahan, atau mengembalikan rilis.
+- Sebutkan yang hanya bisa dicoba manual, dan siapa yang mencobanya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Maestro", url: "https://docs.maestro.dev/get-started" },
+		{ title: "Google Play: Android vitals", url: "https://support.google.com/googleplay/android-developer/answer/9844486" },
+		{ title: "Sentry: React Native", url: "https://docs.sentry.io/platforms/react-native/" },
+		{ title: "Apple: TestFlight", url: "https://developer.apple.com/testflight/" },
+		{ title: "Expo: Tes e2e dengan Maestro", url: "https://docs.expo.dev/eas/workflows/examples/e2e-tests/" },
+	]}
+/>

@@ -1,0 +1,60 @@
+<QuickPick
+	items={[
+		{ when: "Dibuka sesekali, atau baru mencoba ide", use: "Web yang enak dipakai di ponsel. Belum perlu aplikasi" },
+		{ when: "Dipakai tiap hari, tapi cukup dari browser", use: "PWA: ikon di layar utama, tanpa toko aplikasi. Di iPhone dipasang manual lewat menu Bagikan" },
+		{ when: "Butuh push yang andal, kamera, lokasi, atau tampil di Play Store", use: "Aplikasi mobile" },
+		{ when: "Tim sudah memakai React", use: "Expo (React Native). Satu kode untuk Android dan iOS, dan bug JavaScript bisa diperbaiki tanpa lewat toko" },
+		{ when: "Mulai dari nol, tampilan sangat khusus", use: "Flutter. Bahasanya Dart" },
+		{ when: "Web sudah jadi, butuh sedikit fitur HP", use: "Capacitor. Untuk App Store tetap harus terasa seperti aplikasi, bukan web yang dibungkus" },
+		{ when: "Fitur paling baru dari Android atau iOS, atau kerja berat di HP", use: "Kotlin dan Swift, dua kode terpisah" },
+		{ when: "Backend", use: "Tetap yang sudah ada: Laravel, NestJS, Go, atau Next.js lewat REST. Aplikasi mobile hanya klien baru" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Perlu aplikasi atau tidak"
+	nodes={["Kamu", "Web", "Aplikasi"]}
+	steps={[
+		{ from: "Kamu", to: "Web", text: "Mulai dari web. Lihat siapa yang kembali tiap minggu." },
+		{ from: "Web", to: "Kamu", text: "Penjual membuka pesanan 20 kali sehari dan sering terlambat tahu." },
+		{ from: "Kamu", to: "Aplikasi", text: "Buat untuk penjual dulu: pesanan masuk, foto produk, dan push." },
+		{ from: "Aplikasi", to: "Web", text: "API dan aturannya sama. Halaman admin tetap di web." },
+		{ from: "Kamu", to: "Aplikasi", failed: true, text: "Semua layar web dipindah sekaligus: dua kali kerja, dan belum tentu ada yang memasang." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Pilih satu jenis pengguna dan tiga layar untuk versi pertama",
+		"Aturan bisnis tetap di server, supaya web dan aplikasi tidak berbeda",
+		"Coba di HP murah sejak hari pertama",
+		"Hitung biaya toko: Google US$25 sekali, Apple US$99 per tahun",
+	]}
+	donts={[
+		"Membuat aplikasi hanya supaya kelihatan serius",
+		"Kode Android dan iOS terpisah untuk tim satu orang",
+		"Menyalin tampilan web apa adanya",
+		"Menghitung harga atau izin di aplikasi",
+	]}
+/>
+
+<AiPrompt
+	text={`Saya punya [web / ide baru] untuk [siapa penggunanya] dengan backend [Laravel / Next.js / NestJS / Go]. Bantu putuskan apakah perlu aplikasi mobile.
+
+Aturan:
+- Bandingkan web, PWA, Expo, Flutter, dan Capacitor untuk kebutuhan ini. Pilih satu dan jelaskan dalam tiga kalimat.
+- Sebutkan fitur yang benar-benar butuh aplikasi, bukan sekadar lebih enak.
+- Tentukan satu jenis pengguna dan paling banyak lima layar untuk versi pertama.
+- Sebutkan biaya dan syarat tiap toko aplikasi, dan berapa lama prosesnya.
+- Endpoint yang sudah ada dipakai lagi. Tulis yang harus ditambah.`}
+/>
+
+<Sources
+	items={[
+		{ title: "web.dev: Memasang PWA", url: "https://web.dev/learn/pwa/installation" },
+		{ title: "Expo: Development builds", url: "https://docs.expo.dev/develop/development-builds/introduction/" },
+		{ title: "Flutter: untuk developer React Native", url: "https://docs.flutter.dev/get-started/flutter-for/react-native-devs" },
+		{ title: "Capacitor", url: "https://capacitorjs.com/docs" },
+		{ title: "Apple: App Review Guidelines 4.2", url: "https://developer.apple.com/app-store/review/guidelines/" },
+	]}
+/>

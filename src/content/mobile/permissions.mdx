@@ -1,0 +1,62 @@
+<QuickPick
+	items={[
+		{ when: "Memilih foto", use: "Pemilih foto bawaan. Tidak butuh izin galeri" },
+		{ when: "Memotret", use: "Izin kamera, diminta saat tombol kamera ditekan" },
+		{ when: "Lokasi sekali pakai, misalnya isi alamat", use: "Lokasi saat aplikasi dipakai. Perkiraan dulu, tepat hanya kalau perlu" },
+		{ when: "Lokasi di latar belakang", use: "Hindari. Google Play meminta alasan kuat dan menolaknya kalau bukan fitur utama" },
+		{ when: "Notifikasi", use: "Android 13 ke atas dan iOS: mati sampai pengguna mengizinkan" },
+		{ when: "Sudah ditolak permanen", use: "Dialognya tidak muncul lagi. Jelaskan, lalu beri tombol ke Pengaturan" },
+		{ when: "Izin titipan dari library", use: "Cek daftar izin di hasil build. Expo: android.blockedPermissions untuk membuangnya" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Tombol Pindai resi ditekan"
+	nodes={["Penjual", "Aplikasi", "Sistem HP"]}
+	steps={[
+		{ from: "Penjual", to: "Aplikasi", text: "Menekan Pindai resi. Alasannya sudah jelas dari tombolnya." },
+		{ from: "Aplikasi", to: "Sistem HP", text: "Baru sekarang meminta izin kamera." },
+		{ from: "Sistem HP", to: "Aplikasi", text: "Ditolak: tampilkan kolom ketik resi. Pekerjaannya tetap bisa selesai." },
+		{ from: "Aplikasi", to: "Sistem HP", text: "Ditolak dua kali di Android: dialog tidak muncul lagi, jadi arahkan ke Pengaturan." },
+		{ from: "Aplikasi", to: "Sistem HP", failed: true, text: "Lima izin diminta saat pertama dibuka: ditolak semua, atau aplikasinya dihapus." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Minta saat fiturnya dipakai, satu per satu",
+		"Selalu ada jalan lain kalau ditolak",
+		"Cek ulang izinnya setiap dipakai. Pengguna bisa mencabutnya kapan saja",
+		"Tulis alasan yang jelas di iOS: \"Untuk memindai resi\", bukan \"Aplikasi butuh kamera\"",
+	]}
+	donts={[
+		"Meminta semua izin saat aplikasi pertama dibuka",
+		"Izin galeri penuh hanya untuk satu foto",
+		"Mengunci aplikasi karena satu izin ditolak",
+		"Membiarkan izin dari library yang tidak dipakai",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa dan rapikan izin perangkat di aplikasi [Expo / Flutter] saya: [tempel app.json atau AndroidManifest.xml dan Info.plist]
+
+Aturan:
+- Buat daftar izin yang benar-benar ada di hasil build, termasuk dari library, dan fitur yang memakainya.
+- Hapus izin tanpa fitur. Ganti izin galeri dengan pemilih foto bawaan.
+- Izin diminta saat tombol fiturnya ditekan, bukan saat aplikasi dibuka.
+- Tangani tiga keadaan: belum ditanya, ditolak, dan ditolak permanen. Yang terakhir diarahkan ke Pengaturan.
+- Setiap fitur punya jalan lain tanpa izin itu.
+- Tulis kalimat alasan untuk iOS dalam bahasa Indonesia.
+- Sebutkan izin yang butuh formulir tambahan di Google Play.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Android: Meminta izin", url: "https://developer.android.com/training/permissions/requesting" },
+		{ title: "Android: Photo picker", url: "https://developer.android.com/training/data-storage/shared/photopicker" },
+		{ title: "Google Play: Izin dan data sensitif", url: "https://support.google.com/googleplay/android-developer/answer/9888170" },
+		{ title: "Google Play: Lokasi di latar belakang", url: "https://support.google.com/googleplay/android-developer/answer/9799150" },
+		{ title: "Apple HIG: Privacy", url: "https://developer.apple.com/design/human-interface-guidelines/privacy" },
+		{ title: "Expo: Permissions", url: "https://docs.expo.dev/guides/permissions/" },
+	]}
+/>

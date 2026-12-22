@@ -1,0 +1,124 @@
+<QuickPick
+	items={[
+		{ when: "Tempat menyimpan token", use: "Keychain (iOS) dan Keystore (Android). Expo: expo-secure-store. Flutter: flutter_secure_storage" },
+		{ when: "Laravel", use: "Sanctum: satu token per perangkat, dan bisa dicabut dari daftar perangkat" },
+		{ when: "Next.js dengan Better Auth", use: "Plugin Expo resminya. Sesinya sama dengan web, cookie disimpan di SecureStore" },
+		{ when: "NestJS atau Go", use: "Token akses 15 menit dan refresh token 30 hari yang diganti setiap dipakai" },
+		{ when: "Supabase", use: "SDK-nya memperbarui token sendiri. Nyalakan hanya saat aplikasi di depan" },
+		{ when: "Login Google", use: "Tombol bawaan HP, atau browser sistem dengan PKCE. Jangan di dalam WebView" },
+		{ when: "Sidik jari atau wajah", use: "Untuk membuka aplikasi yang sudah masuk, bukan pengganti login di server" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Token habis saat dipakai"
+	nodes={["Aplikasi", "Server"]}
+	steps={[
+		{ from: "Aplikasi", to: "Server", text: "Tiga request sekaligus, semuanya dibalas 401." },
+		{ from: "Aplikasi", to: "Server", text: "Hanya satu yang menukar refresh token. Dua lainnya menunggu." },
+		{ from: "Server", to: "Aplikasi", text: "Token baru. Ketiga request diulang satu kali." },
+		{ from: "Aplikasi", to: "Server", text: "Sinyal putus saat menukar: tetap masuk, coba lagi nanti." },
+		{ from: "Aplikasi", to: "Server", failed: true, text: "Ketiganya menukar token yang sama: dianggap pencurian, dan pengguna dikeluarkan." },
+	]}
+/>
+
+<Deliverable
+	file="src/shared/session.ts"
+	text={`import * as SecureStore from "expo-secure-store";
+
+type Session = { accessToken: string; refreshToken: string };
+
+const KEY = "session";
+const BASE = process.env.EXPO_PUBLIC_API_URL; // terbaca semua orang, jadi bukan tempat secret
+
+let current: Session | null = null;
+let refreshing: Promise<void> | null = null;
+
+// Dipanggil sekali saat aplikasi dibuka.
+export async function loadSession() {
+  const saved = await SecureStore.getItemAsync(KEY);
+  current = saved ? JSON.parse(saved) : null;
+  return current !== null;
+}
+
+// null untuk keluar.
+export async function setSession(session: Session | null) {
+  current = session;
+  if (session) await SecureStore.setItemAsync(KEY, JSON.stringify(session));
+  else await SecureStore.deleteItemAsync(KEY);
+}
+
+async function refresh() {
+  const before = current;
+  if (!before) return;
+  const response = await fetch(BASE + "/auth/refresh", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh_token: before.refreshToken }),
+  });
+  if (current !== before) return; // pengguna keluar atau ganti akun selagi menunggu
+  if (response.status === 401) return setSession(null);
+  if (!response.ok) throw new Error("Gagal memperbarui sesi"); // server bermasalah, jangan dikeluarkan
+  const body = await response.json();
+  await setSession({ accessToken: body.access_token, refreshToken: body.refresh_token });
+}
+
+export async function authFetch(path: string, init: RequestInit = {}) {
+  const send = (token?: string) => {
+    const headers = new Headers(init.headers);
+    if (token) headers.set("Authorization", "Bearer " + token);
+    return fetch(BASE + path, { ...init, headers });
+  };
+  const used = current;
+  const response = await send(used?.accessToken);
+  if (response.status !== 401 || !used) return response;
+
+  if (current === used) {
+    refreshing ??= refresh().finally(() => {
+      refreshing = null;
+    });
+    await refreshing;
+  }
+  return current ? send(current.accessToken) : response;
+}`}
+/>
+
+<DoDont
+	dos={[
+		"Tukar token satu per satu, walau banyak request gagal bersamaan",
+		"Server memberi toleransi pendek untuk refresh token yang baru saja diganti. Supabase memakai 10 detik",
+		"Hapus sisa sesi saat pertama kali dibuka. Di iPhone, Keychain bisa bertahan walau aplikasi dihapus",
+		"Keluar berarti mencabut token di server dan melepas token push",
+	]}
+	donts={[
+		"Token di AsyncStorage atau SharedPreferences",
+		"Client secret atau API key di dalam aplikasi. Semua isinya bisa dibongkar",
+		"Mengeluarkan pengguna karena sinyal putus",
+		"Login Google di dalam WebView",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan login dan penyimpanan sesi untuk aplikasi [Expo / Flutter] dengan backend [Laravel Sanctum / Better Auth / NestJS / Go / Supabase].
+
+Aturan:
+- Token hanya disimpan di Keychain atau Keystore. Tidak ada token di AsyncStorage, log, atau laporan crash.
+- Token akses berlaku 15 menit. Refresh token 30 hari, hash-nya disimpan di server, dan diganti setiap dipakai.
+- Beberapa request yang gagal 401 bersamaan hanya memicu satu penukaran token.
+- Pengguna dikeluarkan hanya kalau server menjawab 401 saat menukar token. Sinyal putus dan 5xx tidak mengeluarkan pengguna.
+- Login Google lewat tombol bawaan atau browser sistem dengan PKCE dan state.
+- Keluar mencabut token di server, menghapus sesi, cache, antrean, dan token push di HP itu.
+- Buat tes: tiga request bersamaan saat token habis, sinyal putus saat menukar, dan keluar saat penukaran berjalan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Expo: SecureStore", url: "https://docs.expo.dev/versions/latest/sdk/securestore/" },
+		{ title: "React Native: Security", url: "https://reactnative.dev/docs/security" },
+		{ title: "RFC 8252: OAuth untuk aplikasi native", url: "https://www.rfc-editor.org/rfc/rfc8252" },
+		{ title: "Supabase: Sesi pengguna", url: "https://supabase.com/docs/guides/auth/sessions" },
+		{ title: "Better Auth: Expo", url: "https://better-auth.com/docs/integrations/expo" },
+		{ title: "Laravel Sanctum: Mobile", url: "https://laravel.com/docs/sanctum#mobile-application-authentication" },
+		{ title: "OWASP MASVS", url: "https://mas.owasp.org/MASVS/" },
+	]}
+/>

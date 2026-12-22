@@ -30,7 +30,7 @@ export const levelInfo: Record<Level, { label: string; description: string }> = 
 };
 
 export const areaInfo: Record<Area, { label: string; description: string }> = {
-	frontend: { label: "Frontend", description: "Yang dikerjakan di browser: tampilan, form, dan state." },
+	frontend: { label: "Frontend", description: "Yang dikerjakan di browser atau aplikasi HP: tampilan, form, dan state." },
 	backend: { label: "Backend", description: "Yang dikerjakan di server: aturan, database, dan job." },
 	general: { label: "Umum", description: "Dipakai di seluruh proyek, apa pun bagiannya." },
 };
@@ -241,6 +241,25 @@ export const topics: Topic[] = [
 			{ slug: "loading-error-states", title: "Loading & error state", summary: "Selalu siapkan empat keadaan: loading (skeleton), kosong, error dengan Coba lagi, dan berhasil.", areas: ["frontend"], level: "required", ready: true },
 			{ slug: "accessibility", title: "Aksesibilitas", summary: "Elemen HTML asli, bisa dipakai dengan keyboard, fokus terlihat, kontras cukup, dan ada alt.", areas: ["frontend"], level: "important", ready: true },
 			{ slug: "seo-sharing", title: "SEO & pratinjau link", summary: "Judul, keterangan, dan gambar sudah ada di HTML dari server, supaya terbaca Google dan WhatsApp.", areas: ["frontend"], level: "important", ready: true },
+		],
+	},
+	{
+		slug: "mobile",
+		title: "Aplikasi mobile",
+		summary: "Yang berbeda saat aplikasimu dipasang di HP: token, izin, koneksi putus, push, versi lama yang tetap dipakai, dan rilis ke toko aplikasi.",
+		subtopics: [
+			{ slug: "choose-app", title: "Perlu aplikasi atau tidak", summary: "Web, PWA, Expo, Flutter, atau native. Mulai dari yang paling ringan, dan backend-nya tetap sama.", areas: ["general"], level: "required", ready: true },
+			{ slug: "plan", title: "Rancangan mobile", summary: "Layar mana yang masuk, izin apa yang diminta, dan apa yang terjadi saat tidak ada sinyal.", areas: ["general"], level: "required", ready: true },
+			{ slug: "screens", title: "Layar & navigasi", summary: "Tab, tumpukan layar, gerakan kembali, keyboard, dan daftar panjang yang tetap ringan.", areas: ["frontend"], level: "required", ready: true },
+			{ slug: "login", title: "Login & token", summary: "Token di Keychain atau Keystore, ditukar satu per satu, dan sinyal putus tidak mengeluarkan pengguna.", areas: ["frontend", "backend"], level: "required", ready: true },
+			{ slug: "permissions", title: "Izin perangkat", summary: "Minta saat fiturnya dipakai, dan sediakan jalan lain kalau ditolak.", areas: ["frontend"], level: "required", ready: true },
+			{ slug: "offline", title: "Saat sinyal putus", summary: "Tampilkan data terakhir, antrekan aksi yang aman ditunda, dan uang selalu harus online.", areas: ["frontend", "backend"], level: "important", ready: true },
+			{ slug: "push-notifications", title: "Push notification", summary: "Satu token per HP, dikirim lewat job, tanpa data pribadi, dan token mati dihapus.", areas: ["frontend", "backend"], level: "important", ready: true },
+			{ slug: "deep-links", title: "Deep link", summary: "Satu alamat untuk web dan aplikasi, dengan bukti di domain bahwa aplikasinya resmi.", areas: ["frontend", "backend"], level: "important", ready: true },
+			{ slug: "app-updates", title: "Update & versi lama", summary: "Bug kecil diperbaiki tanpa lewat toko, dan versi lama tetap jalan sampai waktunya.", areas: ["frontend", "backend"], level: "required", ready: true },
+			{ slug: "build-signing", title: "Build & kunci", summary: "APK atau AAB, profil per environment, dan kunci penanda tangan yang tidak boleh hilang.", areas: ["general"], level: "required", ready: true },
+			{ slug: "store-release", title: "Rilis ke toko aplikasi", summary: "Akun, masa tes, akun demo, dan aturan pembayaran yang membuat rilis tertunda.", areas: ["general"], level: "important", ready: true },
+			{ slug: "device-testing", title: "Tes di HP asli", summary: "HP murah, mode pesawat, pasang di atas versi lama, dan laporan crash yang terbaca.", areas: ["general"], level: "important", ready: true },
 		],
 	},
 	{

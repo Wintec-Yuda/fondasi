@@ -1,7 +1,7 @@
 <QuickPick
 	items={[
 		{ when: "Aplikasi web milik sendiri", use: "Session + cookie HttpOnly" },
-		{ when: "Aplikasi mobile", use: "Token akses pendek + refresh token, simpan di Keychain / Keystore" },
+		{ when: "Aplikasi mobile", use: "Satu sesi per perangkat yang bisa dicabut (Sanctum, Better Auth), atau token akses pendek + refresh token. Simpan di Keychain / Keystore" },
 		{ when: "Antar layanan, OAuth, OpenID Connect", use: "JWT berumur pendek, tanda tangan asimetris (RS256 / ES256)" },
 		{ when: "Umur sesi", use: "Pengguna biasa 30 hari, admin 24 jam atau 1 jam tidak aktif (NIST). JWT: akses 15 menit, refresh 30 hari" },
 		{ when: "NestJS", use: "Session: express-session dengan connect-redis. JWT: @nestjs/jwt dengan algorithms yang dikunci" },

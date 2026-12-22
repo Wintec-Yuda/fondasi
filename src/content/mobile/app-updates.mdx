@@ -1,0 +1,84 @@
+<QuickPick
+	items={[
+		{ when: "Bug di JavaScript, teks, atau gambar", use: "Expo: eas update. Terpasang saat aplikasi dibuka ulang, tanpa lewat toko" },
+		{ when: "Library native, izin, ikon, atau versi SDK", use: "Harus build baru dan lewat toko" },
+		{ when: "Mencegah update salah pasang", use: "runtimeVersion dengan policy fingerprint. Update hanya masuk ke build yang cocok" },
+		{ when: "Fitur baru yang besar", use: "Lewat toko. Update langsung untuk perbaikan, bukan untuk mengubah tujuan aplikasi" },
+		{ when: "Versi yang tidak bisa didukung lagi", use: "Server mengirim versi minimal. Di bawah itu, aplikasi meminta diperbarui" },
+		{ when: "API", use: "Hanya menambah. Menghapus field menunggu versi yang memakainya hilang" },
+		{ when: "Android native atau Flutter", use: "In-app updates dari Google Play: flexible untuk biasa, immediate untuk darurat" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Memperbaiki bug tanpa merusak versi lama"
+	nodes={["Kamu", "Server", "Aplikasi"]}
+	steps={[
+		{ from: "Kamu", to: "Server", text: "Field baru ditambahkan. Field lama tetap dikirim." },
+		{ from: "Kamu", to: "Aplikasi", text: "eas update ke staging, dicoba, lalu ke production." },
+		{ from: "Aplikasi", to: "Server", text: "GET /app/version saat dibuka: minimal 1.4.0, terbaru 1.6.0." },
+		{ from: "Aplikasi", text: "Versi 1.5.2 terpasang: masih jalan, dengan ajakan memperbarui." },
+		{ from: "Server", to: "Aplikasi", failed: true, text: "Field lama dihapus hari ini: semua yang belum memperbarui langsung error." },
+	]}
+/>
+
+<Deliverable
+	file="src/shared/app-version.ts"
+	text={`type Versions = { minimum: string; latest: string }; // jawaban GET /app/version
+
+const parts = (version: string) => version.split(".").map(Number);
+
+// "1.10.0" lebih baru dari "1.9.0", jadi jangan dibandingkan sebagai teks.
+export function isOlder(version: string, than: string) {
+  const [a, b] = [parts(version), parts(than)];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const difference = (a[i] ?? 0) - (b[i] ?? 0);
+    if (difference !== 0) return difference < 0;
+  }
+  return false;
+}
+
+// required: layar "Perbarui aplikasi" yang tidak bisa dilewati. offer: ajakan yang bisa ditutup.
+export function updateState(installed: string, versions: Versions | null) {
+  if (!versions) return "ok"; // server tidak bisa dihubungi, jangan mengunci pengguna
+  if (isOlder(installed, versions.minimum)) return "required";
+  return isOlder(installed, versions.latest) ? "offer" : "ok";
+}`}
+/>
+
+<DoDont
+	dos={[
+		"Kirim versi aplikasi di setiap request, supaya tahu versi mana yang masih dipakai",
+		"Pasang layar \"Perbarui aplikasi\" sejak rilis pertama. Versi tanpa layar ini tidak bisa dipaksa",
+		"Rilis bertahap, dan pantau crash sebelum ke semua orang",
+		"Coba cara mengembalikan update: eas update:rollback",
+	]}
+	donts={[
+		"Menghapus endpoint begitu web tidak memakainya lagi",
+		"Naikkan versi minimal sebelum versi baru tersedia di toko",
+		"Memaksa memperbarui untuk perubahan kecil",
+		"eas update langsung ke production tanpa dicoba",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan cara memperbarui aplikasi [Expo / Flutter] dan menjaga versi lama tetap jalan: [tempel docs/api.md dan versi yang sedang beredar]
+
+Aturan:
+- Pisahkan perubahan yang bisa lewat update langsung dan yang butuh build baru.
+- Update hanya diterima build yang native-nya cocok, lalu dicoba di staging sebelum production.
+- Endpoint versi mengirim versi minimal dan terbaru. Gagal menghubunginya tidak mengunci pengguna.
+- Bandingkan versi per angka, bukan sebagai teks.
+- Perubahan API hanya menambah. Sebutkan versi terakhir yang memakai field lama sebelum dihapus.
+- Tulis langkah mengembalikan update dan build yang bermasalah.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Expo: EAS Update", url: "https://docs.expo.dev/eas-update/introduction/" },
+		{ title: "Expo: Runtime version", url: "https://docs.expo.dev/eas-update/runtime-versions/" },
+		{ title: "Expo: Rollback", url: "https://docs.expo.dev/eas-update/rollbacks/" },
+		{ title: "Android: In-app updates", url: "https://developer.android.com/guide/playcore/in-app-updates" },
+		{ title: "Apple: App Review Guidelines 2.5.2", url: "https://developer.apple.com/app-store/review/guidelines/" },
+	]}
+/>

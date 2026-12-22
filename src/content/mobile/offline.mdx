@@ -1,0 +1,129 @@
+<QuickPick
+	items={[
+		{ when: "Hanya melihat data", use: "Simpan hasil terakhir, tampilkan dengan jam pembaruannya. TanStack Query bisa menyimpannya ke HP" },
+		{ when: "Aksi yang aman ditunda, misalnya kirim resi", use: "Antrean di HP, dikirim berurutan saat tersambung" },
+		{ when: "Bayar, checkout, dan cairkan saldo", use: "Harus online. Matikan tombolnya dan tulis alasannya" },
+		{ when: "Harus tetap jalan seharian tanpa sinyal", use: "SQLite di HP dan sinkronisasi dua arah. Jauh lebih rumit, pastikan memang perlu" },
+		{ when: "Mengecek koneksi", use: "Hanya petunjuk. Tersambung ke WiFi belum tentu ada internet, jadi hasil request yang menentukan" },
+		{ when: "Dua HP mengubah data yang sama", use: "Server yang memutuskan lewat status asal. Balasan 409 ditampilkan, bukan ditimpa" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Kirim resi di basement gudang"
+	nodes={["Penjual", "HP", "Server"]}
+	steps={[
+		{ from: "Penjual", to: "HP", text: "Menekan Kirim. Tersimpan di antrean, ditandai \"Menunggu sinyal\"." },
+		{ from: "HP", to: "Server", text: "Sinyal kembali: dikirim dengan Idempotency-Key yang dibuat saat ditekan." },
+		{ from: "HP", to: "Server", text: "Jawabannya hilang di jalan? Kirim lagi dengan key yang sama, tidak jadi dobel." },
+		{ from: "Server", to: "HP", text: "409: pesanan sudah dibatalkan. Penjual diberi tahu, dan aksinya dikeluarkan dari antrean." },
+		{ from: "HP", to: "Penjual", failed: true, text: "Menulis \"Terkirim\" padahal belum sampai ke server." },
+	]}
+/>
+
+<Deliverable
+	file="src/shared/send-queue.ts"
+	text={`import AsyncStorage from "@react-native-async-storage/async-storage";
+import { randomUUID } from "expo-crypto";
+import { api, ApiError } from "@/shared/api-client"; // seperti kartu Menghubungi API, dengan token dari session.ts
+
+export type Action = { key: string; path: string; body?: unknown; createdAt: number };
+
+// Hanya untuk aksi yang aman ditunda. Uang dan stok tidak lewat sini.
+const NAME = "send-queue";
+let queue: Action[] = [];
+let sending = false;
+let onRejected = (_action: Action, _error: ApiError) => {};
+
+const loaded = AsyncStorage.getItem(NAME).then((saved) => {
+  if (saved) queue = JSON.parse(saved);
+});
+
+let saving: Promise<void> = Promise.resolve();
+const save = () => {
+  const next = saving.then(() => AsyncStorage.setItem(NAME, JSON.stringify(queue)));
+  saving = next.catch(() => {});
+  return next;
+};
+
+// Kembali setelah tersimpan di HP. Gagal menyimpan dilempar, supaya layar tidak menulis "tersimpan".
+export async function enqueue(path: string, body?: unknown) {
+  await loaded;
+  const action = { key: randomUUID(), path, body, createdAt: Date.now() };
+  queue.push(action);
+  await save();
+  void flush();
+  return action.key;
+}
+
+// Panggil saat aplikasi dibuka, kembali ke depan, dan koneksi tersambung lagi.
+export async function flush() {
+  await loaded;
+  if (sending) return;
+  sending = true;
+  try {
+    while (queue.length > 0) {
+      const action = queue[0];
+      try {
+        await api(action.path, { method: "POST", body: action.body, idempotencyKey: action.key });
+      } catch (error) {
+        if (!(error instanceof ApiError)) throw error;
+        // Belum pasti ditolak: tetap di antrean, coba lagi nanti.
+        if ([0, 401, 429].includes(error.status) || error.status >= 500) return;
+        onRejected(action, error); // misalnya 409 atau 422
+      }
+      queue = queue.filter((item) => item.key !== action.key);
+      await save();
+    }
+  } finally {
+    sending = false;
+  }
+}
+
+export const pending = () => [...queue];
+export const setOnRejected = (handler: typeof onRejected) => {
+  onRejected = handler;
+};
+
+// Wajib saat keluar, supaya aksi lama tidak terkirim atas nama akun berikutnya.
+export async function clearQueue() {
+  await loaded;
+  queue = [];
+  await save();
+}`}
+/>
+
+<DoDont
+	dos={[
+		"Tulis \"Menunggu sinyal\", lalu \"Terkirim\" setelah server menjawab",
+		"Buat Idempotency-Key saat tombol ditekan, bukan saat dikirim",
+		"Aksi yang ditolak server ditampilkan ke pengguna",
+		"Coba dengan mode pesawat dan sinyal lambat",
+	]}
+	donts={[
+		"Mengantrekan pembayaran",
+		"Menampilkan stok atau harga lama tanpa tanda",
+		"Membuang aksi yang gagal tanpa kabar",
+		"Antrean yang ikut terbawa ke akun berikutnya",
+	]}
+/>
+
+<AiPrompt
+	text={`Buat aplikasi [Expo / Flutter] saya tetap berguna saat sinyal putus: [tempel tabel Tanpa sinyal di docs/mobile.md]
+
+Aturan:
+- Data terakhir ditampilkan dengan jam pembaruannya. Data pribadi di HP dihapus saat keluar.
+- Aksi yang boleh ditunda masuk antrean yang tersimpan di HP dan dikirim berurutan.
+- Setiap aksi membawa Idempotency-Key yang dibuat saat tombol ditekan. Endpoint-nya harus mengenali key itu.
+- Tidak ada jawaban, 401, 429, dan 5xx: tetap di antrean. 4xx lain: keluarkan dan beri tahu pengguna.
+- Pembayaran, checkout, dan pencairan tidak pernah diantrekan.
+- Buat tes: jawaban hilang setelah server menyimpan, aplikasi ditutup saat antrean berisi, 409, dan ganti akun.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Android: Offline-first", url: "https://developer.android.com/topic/architecture/data-layer/offline-first" },
+		{ title: "Expo: Network", url: "https://docs.expo.dev/versions/latest/sdk/network/" },
+		{ title: "Expo: Local-first", url: "https://docs.expo.dev/guides/local-first/" },
+	]}
+/>

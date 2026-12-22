@@ -1,0 +1,90 @@
+<QuickPick
+	items={[
+		{ when: "Dibagikan langsung ke orang tertentu", use: "APK" },
+		{ when: "Google Play", use: "AAB. Google membuat APK yang pas untuk setiap HP" },
+		{ when: "iPhone", use: "IPA lewat TestFlight atau App Store. Tidak bisa dibagikan sebagai file biasa" },
+		{ when: "Expo", use: "eas build di cloud, jadi iPhone tidak butuh Mac. Kuncinya dibuat dan disimpan EAS" },
+		{ when: "Kunci Android", use: "Play App Signing: Google memegang kunci utama, kamu memegang upload key yang bisa diganti kalau hilang" },
+		{ when: "APK di luar Play", use: "Kamu memegang kunci satu-satunya. Hilang berarti tidak bisa memperbarui aplikasi yang sudah terpasang" },
+		{ when: "Secret", use: "Tidak ada di dalam aplikasi. EXPO_PUBLIC_ terbaca semua orang" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Dari kode ke HP"
+	nodes={["Kode", "EAS Build", "HP"]}
+	steps={[
+		{ from: "Kode", to: "EAS Build", text: "Profil preview: API staging, hasilnya APK untuk dicoba." },
+		{ from: "EAS Build", to: "HP", text: "Ditandatangani, lalu dipasang lewat link." },
+		{ from: "Kode", to: "EAS Build", text: "Profil production: API asli, hasilnya AAB untuk toko." },
+		{ from: "EAS Build", to: "HP", text: "Versi baru menimpa yang lama, karena kuncinya sama." },
+		{ from: "EAS Build", to: "HP", failed: true, text: "Kunci hilang: HP menolak versi baru. Pengguna harus menghapus aplikasi dan datanya." },
+	]}
+/>
+
+<Deliverable
+	file="eas.json"
+	text={`{
+  "cli": { "appVersionSource": "remote" },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "development"
+    },
+    "preview": {
+      "distribution": "internal",
+      "channel": "preview",
+      "environment": "preview",
+      "android": { "buildType": "apk" }
+    },
+    "production": {
+      "channel": "production",
+      "environment": "production",
+      "autoIncrement": true
+    }
+  },
+  "submit": {
+    "production": {
+      "android": { "track": "internal" }
+    }
+  }
+}`}
+/>
+
+<DoDont
+	dos={[
+		"Unduh cadangan kunci lewat eas credentials, simpan di pengelola password",
+		"Nama paket (com.contoh.toko) dipikirkan sekali. Setelah terbit tidak bisa diganti",
+		"Bedakan nama dan ikon aplikasi staging, supaya tidak tertukar",
+		"Naikkan nomor build otomatis",
+	]}
+	donts={[
+		"Keystore atau berkas .p12 di repo",
+		"API key rahasia di dalam aplikasi, walau sudah diacak",
+		"Satu orang yang tahu cara merilis",
+		"Build production yang memakai API staging",
+	]}
+/>
+
+<AiPrompt
+	text={`Siapkan build aplikasi [Expo / Flutter] untuk development, staging, dan production: [tempel eas.json atau build.gradle]
+
+Aturan:
+- Setiap profil punya API, channel, nama aplikasi, dan ikon sendiri.
+- Staging menghasilkan APK untuk dicoba. Production menghasilkan AAB dan IPA.
+- Kunci penanda tangan tidak masuk repo. Tulis di mana disimpan dan cara memulihkannya.
+- Cari secret yang ikut masuk ke aplikasi, dan pindahkan pemakaiannya ke server.
+- Nomor build naik otomatis.
+- Tulis langkah rilis yang bisa diikuti orang lain dari nol.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Expo: App credentials", url: "https://docs.expo.dev/app-signing/app-credentials/" },
+		{ title: "Expo: eas.json", url: "https://docs.expo.dev/eas/json/" },
+		{ title: "Expo: Environment variables", url: "https://docs.expo.dev/guides/environment-variables/" },
+		{ title: "Android: Menandatangani aplikasi", url: "https://developer.android.com/studio/publish/app-signing" },
+		{ title: "Google: Play App Signing", url: "https://support.google.com/googleplay/android-developer/answer/9842756" },
+	]}
+/>

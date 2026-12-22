@@ -1,0 +1,99 @@
+<QuickPick
+	items={[
+		{ when: "Akun Google Play", use: "US$25 sekali bayar. Akun pribadi baru wajib closed test: 12 penguji selama 14 hari berturut-turut" },
+		{ when: "Akun Apple", use: "US$99 per tahun. Coba lewat TestFlight sebelum App Store" },
+		{ when: "Barang fisik dan jasa di dunia nyata", use: "Pakai payment gateway sendiri, seperti di web" },
+		{ when: "Barang digital: langganan, koin, fitur", use: "Aturannya berbeda. Umumnya wajib lewat Google Play Billing dan In-App Purchase" },
+		{ when: "Aplikasi butuh login", use: "Beri akun demo untuk peninjau, lengkap dengan datanya" },
+		{ when: "Bisa membuat akun", use: "Wajib bisa menghapus akun di dalam aplikasi. Google juga meminta alamat webnya" },
+		{ when: "Target Android", use: "Sejak 31 Agustus 2026, aplikasi baru dan pembaruan minimal Android 16 (API 36). Batasnya naik tiap tahun" },
+		{ when: "APK di luar toko", use: "Daftarkan identitas developer. Google memperluas pemeriksaannya ke seluruh dunia mulai 2027" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Rilis pertama ke Google Play"
+	nodes={["Kamu", "Play Console", "Pengguna"]}
+	steps={[
+		{ from: "Kamu", to: "Play Console", text: "Verifikasi identitas, lalu isi Data safety dan kebijakan privasi." },
+		{ from: "Kamu", to: "Play Console", text: "Closed test: 12 orang ikut terus selama 14 hari." },
+		{ from: "Play Console", to: "Kamu", text: "Ajukan akses production, jawab pertanyaan tentang hasil tesnya." },
+		{ from: "Play Console", to: "Pengguna", text: "Rilis bertahap, sambil memantau crash." },
+		{ from: "Play Console", to: "Kamu", failed: true, text: "Ditolak: peninjau tidak bisa masuk, karena tidak ada akun demo." },
+	]}
+/>
+
+<Deliverable
+	file="docs/store-checklist.md"
+	text={`# Marketplace: rilis ke toko aplikasi
+Angka dan syarat dicek Desember 2026. Cek lagi sebelum rilis, karena sering berubah.
+
+## Beberapa minggu sebelumnya
+- [ ] Akun Google Play dan Apple atas nama pemilik usaha, identitas terverifikasi
+- [ ] Google Play, akun pribadi baru: 12 penguji ikut closed test 14 hari berturut-turut
+- [ ] Nama paket final. Setelah terbit tidak bisa diganti
+
+## Isi aplikasi
+- [ ] Hapus akun ada di dalam aplikasi, dan ada halaman web untuk memintanya
+- [ ] Kebijakan privasi bisa dibuka tanpa login
+- [ ] Target API sesuai syarat Google Play tahun ini
+- [ ] iOS: kalau memakai login Google, sediakan juga pilihan yang menjaga privasi, misalnya Sign in with Apple
+- [ ] Barang digital memakai pembayaran toko. Barang fisik memakai payment gateway
+- [ ] Layar "Perbarui aplikasi" sudah jalan
+
+## Halaman toko
+- [ ] Data safety (Google) dan App Privacy (Apple) cocok dengan docs/privacy.md, termasuk data yang diambil library
+- [ ] Alasan setiap izin sama dengan tabel di docs/mobile.md
+- [ ] Tangkapan layar dari versi yang dirilis, tanpa data asli
+- [ ] Akun demo untuk peninjau: tanpa 2FA, berisi pesanan contoh, tidak kedaluwarsa
+
+## Hari rilis
+- [ ] Semua baris docs/device-tests.md lulus di build production
+- [ ] Satu pembayaran asli dan refund-nya sudah dicoba dari aplikasi
+- [ ] Rilis bertahap di Google Play, phased release di App Store
+- [ ] Laporan crash masuk, dengan nama fungsi yang terbaca
+
+## Setiap tahun
+- [ ] Naikkan target API sebelum 31 Agustus
+- [ ] Perpanjang Apple Developer Program. Kalau lewat, aplikasi hilang dari App Store`}
+/>
+
+<DoDont
+	dos={[
+		"Mulai urus akun sebelum aplikasinya selesai. Prosesnya bisa berminggu-minggu",
+		"Akun toko atas nama pemilik usaha, bukan developer",
+		"Isi Data safety dari docs/privacy.md, termasuk data yang diambil library",
+		"Sisakan waktu untuk ditolak sekali",
+	]}
+	donts={[
+		"Menjanjikan tanggal rilis sebelum lolos peninjauan",
+		"Membeli penguji palsu",
+		"Menyembunyikan fitur dari peninjau",
+		"Aplikasi yang isinya hanya web dibungkus",
+	]}
+/>
+
+<AiPrompt
+	text={`Siapkan rilis aplikasi [nama] ke [Google Play / App Store]: [tempel docs/privacy.md, tabel izin, dan cara masuknya]
+
+Aturan:
+- Buka halaman kebijakan resmi yang berlaku hari ini dan sebutkan alamatnya. Jangan mengandalkan ingatan untuk angka dan tanggal.
+- Buat daftar periksa berurutan dengan perkiraan waktu tunggu tiap langkah.
+- Bandingkan data yang benar-benar dikirim aplikasi dan library-nya dengan isian Data safety dan App Privacy.
+- Tentukan jual beli mana yang wajib lewat pembayaran toko, beserta aturannya.
+- Tulis catatan untuk peninjau: akun demo, langkah mencoba, dan alasan setiap izin.
+- Sebutkan tiga alasan penolakan yang paling mungkin untuk aplikasi ini, dan cara mencegahnya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Google Play: Syarat closed test", url: "https://support.google.com/googleplay/android-developer/answer/14151465" },
+		{ title: "Google Play: Target API", url: "https://support.google.com/googleplay/android-developer/answer/11926878" },
+		{ title: "Google Play: Data safety", url: "https://support.google.com/googleplay/android-developer/answer/10787469" },
+		{ title: "Google Play: Pembayaran", url: "https://support.google.com/googleplay/android-developer/answer/9858738" },
+		{ title: "Google Play: Penghapusan akun", url: "https://support.google.com/googleplay/android-developer/answer/13327111" },
+		{ title: "Android: Verifikasi developer", url: "https://developer.android.com/developer-verification/guides/faq" },
+		{ title: "Apple: App Review Guidelines", url: "https://developer.apple.com/app-store/review/guidelines/" },
+		{ title: "Apple: Program developer", url: "https://developer.apple.com/programs/" },
+	]}
+/>
