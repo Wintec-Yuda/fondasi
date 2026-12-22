@@ -31,8 +31,11 @@ const staff = [
   "order.view", "order.cancel", "order.ship", "store_order.list",
   "product.list_own", "product.create", "product.update", "product.delete", "stock.adjust", "member.leave",
 ];
-const owner = [...staff, "member.view", "member.manage", "balance.view", "payout.request"];
-const admin = ["store.view_all", "store.suspend", "payout.view_all", "payout.mark_paid", "payout.reject"];
+const owner = [...staff, "store.update", "member.view", "member.manage", "balance.view", "payout.request"];
+const admin = [
+  "store.view_all", "store.suspend", "user.view_all", "user.suspend", "user.reset_2fa",
+  "payout.view_all", "payout.mark_paid", "payout.reject",
+];
 const byRole: Record<string, string[]> = { staff, owner };
 
 type User = { id: string; isAdmin: boolean };

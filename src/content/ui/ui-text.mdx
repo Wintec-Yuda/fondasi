@@ -46,19 +46,27 @@ Pembeli dan penjual melihat kata yang berbeda, karena yang harus mereka lakukan 
 | cancelled        | Dibatalkan          | Dibatalkan     |
 
 ## Pesan per code
-| code              | Teks                                                                           | Tombol             |
-| ----------------- | ------------------------------------------------------------------------------ | ------------------ |
-| bad_request       | Permintaan tidak bisa diproses. Muat ulang halaman, lalu coba lagi.            | Muat ulang         |
-| unauthenticated   | Sesi kamu sudah berakhir. Masuk lagi untuk melanjutkan.                        | Masuk              |
-| forbidden         | Kamu tidak punya akses ke bagian ini. Minta pemilik toko mengubah peranmu.     | Kembali            |
-| not_found         | Halaman ini tidak ada atau sudah dihapus.                                      | Ke beranda         |
-| invalid_status    | Status pesanan ini baru saja berubah.                                          | Lihat yang terbaru |
-| last_owner        | Toko harus punya minimal satu pemilik. Tunjuk pemilik lain dulu.               | Buka anggota       |
-| validation_failed | Teks per field, misalnya: Isi nomor HP penerima.                               | -                  |
-| out_of_stock      | Kopi Robusta 250 g tinggal 2. Kurangi jumlahnya.                               | Ubah jumlah        |
-| too_many_requests | Terlalu banyak percobaan. Coba lagi dalam 5 menit.                             | -                  |
-| internal_error    | Ada gangguan di sistem kami. Coba lagi, atau kirim kode 01JH8Z6V7Q ke bantuan. | Coba lagi          |
-| (koneksi putus)   | Tidak ada koneksi. Isianmu masih tersimpan.                                    | Coba lagi          |
+| code                 | Teks                                                                           | Tombol             |
+| -------------------- | ------------------------------------------------------------------------------ | ------------------ |
+| bad_request          | Permintaan tidak bisa diproses. Muat ulang halaman, lalu coba lagi.            | Muat ulang         |
+| unauthenticated      | Sesi kamu sudah berakhir. Masuk lagi untuk melanjutkan.                        | Masuk              |
+| invalid_credentials  | Email atau password salah.                                                     | -                  |
+| account_pending      | Akunmu belum aktif. Buka link di emailmu, atau minta link baru.                | Kirim ulang link   |
+| account_suspended    | Akunmu dinonaktifkan. Hubungi bantuan untuk mengaktifkannya lagi.              | Hubungi bantuan    |
+| reauth_required      | Masukkan password sekali lagi untuk melanjutkan.                               | Lanjutkan          |
+| forbidden            | Kamu tidak punya akses ke bagian ini. Minta pemilik toko mengubah peranmu.     | Kembali            |
+| not_found            | Halaman ini tidak ada atau sudah dihapus.                                      | Ke beranda         |
+| invalid_status       | Status pesanan ini baru saja berubah.                                          | Lihat yang terbaru |
+| last_owner           | Toko harus punya minimal satu pemilik. Tunjuk pemilik lain dulu.               | Buka anggota       |
+| already_member       | Orang ini sudah jadi anggota toko.                                             | -                  |
+| store_suspended      | Tokomu sedang dinonaktifkan, jadi saldo belum bisa dicairkan.                  | Hubungi bantuan    |
+| validation_failed    | Teks per field, misalnya: Isi nomor HP penerima.                               | -                  |
+| out_of_stock         | Kopi Robusta 250 g tinggal 2. Kurangi jumlahnya.                               | Ubah jumlah        |
+| insufficient_balance | Saldo yang bisa dicairkan Rp 105.000.                                          | Cairkan semua      |
+| link_expired         | Link ini sudah kedaluwarsa atau sudah dipakai.                                 | Minta link baru    |
+| too_many_requests    | Terlalu banyak percobaan. Coba lagi dalam 5 menit.                             | -                  |
+| internal_error       | Ada gangguan di sistem kami. Coba lagi, atau kirim kode 01JH8Z6V7Q ke bantuan. | Coba lagi          |
+| (koneksi putus)      | Tidak ada koneksi. Isianmu masih tersimpan.                                    | Coba lagi          |
 
 ## Daftar kosong
 | Layar             | Teks                                 | Tombol        |

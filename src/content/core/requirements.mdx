@@ -49,7 +49,7 @@ Berhasil jika: 100 pesanan selesai per bulan dalam 3 bulan pertama.
 
 ## User story (MVP)
 S1  Sebagai pengguna, saya ingin mendaftar, mengaktifkan akun lewat email, login, dan mereset password.
-S2  Sebagai pemilik, saya ingin membuka toko, lalu mengundang dan mengeluarkan staf.
+S2  Sebagai pemilik, saya ingin membuka toko, mengubah ongkir dan rekeningnya, lalu mengundang dan mengeluarkan staf.
 S3  Sebagai penjual, saya ingin menambah produk dengan foto, harga, dan stok.
 S4  Sebagai pembeli, saya ingin mencari produk dan melihat detailnya.
 S5  Sebagai pembeli, saya ingin memesan isi keranjang dari satu toko ke satu alamat.
@@ -60,20 +60,21 @@ S8  Sebagai penjual, saya ingin mengirim pesanan dengan nomor resi, atau membata
     - Diberikan pesanan sudah dibayar, ketika penjual membatalkan, maka uang pembeli kembali penuh.
 S9  Sebagai pembeli, saya ingin mengonfirmasi barang diterima.
 S10 Sebagai pemilik, saya ingin melihat saldo dan mencairkannya ke rekening.
-S11 Sebagai admin, saya ingin menonaktifkan toko yang bermasalah.
+S11 Sebagai admin, saya ingin menonaktifkan toko atau akun yang bermasalah, dan mengaktifkannya lagi.
 S12 Sebagai admin, saya ingin menandai pencairan yang sudah ditransfer, atau menolaknya dengan alasan.
+S13 Sebagai pengguna, saya ingin mengelola akun: password, email, alamat, perangkat, 2FA, dan menghapusnya.
 
 ## Role × aksi (penjual = pemilik dan staf)
-| Aksi                                     | Pembeli  | Staf         | Pemilik      | Admin |
-| ---------------------------------------- | -------- | ------------ | ------------ | ----- |
-| Pesan, bayar, konfirmasi                 | miliknya | -            | -            | -     |
-| Batalkan sebelum dibayar                 | miliknya | -            | -            | -     |
-| Batalkan sesudah dibayar                 | -        | toko sendiri | toko sendiri | -     |
-| Kelola produk dan stok                   | -        | toko sendiri | toko sendiri | -     |
-| Kirim pesanan                            | -        | toko sendiri | toko sendiri | -     |
-| Kelola staf, cairkan saldo               | -        | -            | toko sendiri | -     |
-| Nonaktifkan toko                         | -        | -            | -            | ya    |
-| Tandai pencairan ditransfer atau ditolak | -        | -            | -            | ya    |
+| Aksi                                       | Pembeli  | Staf         | Pemilik      | Admin |
+| ------------------------------------------ | -------- | ------------ | ------------ | ----- |
+| Pesan, bayar, konfirmasi                   | miliknya | -            | -            | -     |
+| Batalkan sebelum dibayar                   | miliknya | -            | -            | -     |
+| Batalkan sesudah dibayar                   | -        | toko sendiri | toko sendiri | -     |
+| Kelola produk dan stok                     | -        | toko sendiri | toko sendiri | -     |
+| Kirim pesanan                              | -        | toko sendiri | toko sendiri | -     |
+| Kelola staf, ubah data toko, cairkan saldo | -        | -            | toko sendiri | -     |
+| Nonaktifkan dan aktifkan toko atau akun    | -        | -            | -            | ya    |
+| Tandai pencairan ditransfer atau ditolak   | -        | -            | -            | ya    |
 
 ## Alur uang (diputuskan owner, angkanya contoh)
 1. Pembeli membayar ke payment gateway, belum ke penjual.
@@ -84,6 +85,8 @@ S12 Sebagai admin, saya ingin menandai pencairan yang sudah ditransfer, atau men
 ## Aturan bisnis
 Batas waktu, stok, dan perpindahan status ada di docs/rules.md.
 - Ongkir satu tarif per toko.
+- Biaya payment gateway ditanggung marketplace, sudah termasuk di komisi (docs/payments.md).
+- Kategori diisi lewat data awal (seed). Belum ada layar untuk mengubahnya.
 - Metode bayar MVP hanya yang bisa dikembalikan otomatis: QRIS dan e-wallet (docs/payments.md).
 - Harga, nama produk, ongkir, dan alamat di pesanan tidak berubah walau aslinya diubah.
 
@@ -92,7 +95,6 @@ Batas waktu, stok, dan perpindahan status ada di docs/rules.md.
 - Ekspor dan impor CSV, status pesanan realtime. MVP cukup dengan memuat ulang secara berkala
 
 ## Pertanyaan terbuka
-- Biaya payment gateway ditanggung penjual atau marketplace? Untuk QRIS, tidak boleh dibebankan ke pembeli.
 - Menahan uang pembeli bisa terikat aturan pembayaran. Apakah gateway punya fitur split payment atau escrow?`}
 />
 

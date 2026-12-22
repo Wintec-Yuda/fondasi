@@ -43,7 +43,17 @@ CREATE TABLE products (
   name text NOT NULL,
   price bigint NOT NULL CONSTRAINT price_positive CHECK (price > 0),
   stock int NOT NULL CONSTRAINT stock_not_negative CHECK (stock >= 0),
-  created_at timestamptz NOT NULL DEFAULT now()
+  image_key text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz -- terisi berarti hilang dari katalog
+);
+
+CREATE TABLE addresses (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL, -- REFERENCES users
+  recipient text NOT NULL,
+  phone text NOT NULL,
+  full_address text NOT NULL
 );
 
 CREATE TABLE orders (
@@ -54,6 +64,7 @@ CREATE TABLE orders (
     CHECK (status IN ('awaiting_payment', 'paid', 'shipped', 'completed', 'cancelled')),
   subtotal bigint NOT NULL CHECK (subtotal > 0),
   shipping_fee bigint NOT NULL CHECK (shipping_fee >= 0),
+  ship_to jsonb NOT NULL, -- salinan alamat, tidak ikut berubah
   idempotency_key text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT one_order_per_key UNIQUE (user_id, idempotency_key)
@@ -85,7 +96,7 @@ CREATE UNIQUE INDEX one_paid_payment ON payments (order_id) WHERE status = 'paid
 		"Foreign key untuk setiap relasi, dengan ON DELETE yang disengaja",
 		"NOT NULL sebagai default, nullable hanya jika memang boleh kosong",
 		"UNIQUE untuk data yang tidak boleh ganda, misalnya email",
-		"Uang disimpan sebagai integer (sen/rupiah) atau numeric",
+		"Uang disimpan sebagai bigint dalam rupiah, atau numeric",
 		"Waktu disimpan sebagai timestamptz (UTC)",
 		"Kolom created_at dan updated_at",
 		"Beri nama constraint, supaya error-nya bisa diterjemahkan jadi pesan yang jelas",
@@ -103,7 +114,7 @@ CREATE UNIQUE INDEX one_paid_payment ON payments (order_id) WHERE status = 'paid
 - Primary key id (bigint identity atau UUID).
 - Semua relasi memakai foreign key, dengan ON DELETE yang dipilih sengaja (RESTRICT, CASCADE, atau SET NULL) dan dijelaskan alasannya.
 - Kolom NOT NULL kecuali memang boleh kosong. UNIQUE dan CHECK untuk aturan bisnis (misalnya stok >= 0).
-- Uang sebagai integer atau numeric, waktu sebagai timestamptz, status sebagai enum atau CHECK.
+- Uang sebagai bigint atau numeric (int biasa terlalu kecil), waktu sebagai timestamptz, status sebagai enum atau CHECK.
 - Tabel penghubung punya unique pada pasangan kolomnya.
 - Sertakan created_at dan updated_at.
 Berikan file migrasi untuk [Laravel / Prisma / Drizzle / Go dengan pgx atau sqlc] beserta alasan setiap constraint.`}

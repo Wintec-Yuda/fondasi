@@ -26,11 +26,12 @@
 	file="docs/files.md"
 	text={`# Marketplace: file
 
-| File               | Batas               | Asli disimpan di        | Yang ditampilkan                  | Yang boleh membuka       | Dihapus                       |
-| ------------------ | ------------------- | ----------------------- | --------------------------------- | ------------------------ | ----------------------------- |
-| Foto produk        | JPG, PNG, WebP 5 MB | tmp/{user_id}/{uuid}    | products/{id}/{uuid}-{lebar}.webp | semua orang, lewat CDN   | 30 hari setelah tidak dirujuk |
-| Invoice pesanan    | PDF buatan server   | invoices/{order_id}.pdf | file yang sama                    | pembeli dan anggota toko | mengikuti masa simpan pesanan |
-| Unggahan sementara | -                   | tmp/                    | tidak pernah                      | tidak ada                | otomatis setelah 1 hari       |
+| File                    | Batas               | Asli disimpan di        | Yang ditampilkan                  | Yang boleh membuka       | Dihapus                       |
+| ----------------------- | ------------------- | ----------------------- | --------------------------------- | ------------------------ | ----------------------------- |
+| Foto produk             | JPG, PNG, WebP 5 MB | tmp/{user_id}/{uuid}    | products/{id}/{uuid}-{lebar}.webp | semua orang, lewat CDN   | 30 hari setelah tidak dirujuk |
+| Invoice pesanan         | PDF buatan server   | invoices/{order_id}.pdf | file yang sama                    | pembeli dan anggota toko | mengikuti masa simpan pesanan |
+| Ekspor dan salinan data | buatan server       | exports/{id}.csv        | file yang sama                    | yang memintanya          | otomatis setelah 1 hari       |
+| Unggahan sementara      | -                   | tmp/                    | tidak pernah                      | tidak ada                | otomatis setelah 1 hari       |
 
 ## Aturan
 - Dua bucket: private (asli, invoice, tmp) dan public (hasil olahan foto).

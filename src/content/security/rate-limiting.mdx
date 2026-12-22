@@ -25,18 +25,18 @@
 	text={`# Marketplace: batas request
 Angka auth sama dengan docs/auth-rules.md. Sisanya contoh, sesuaikan dengan pemakaian asli.
 
-| Endpoint                    | Batas                   | Dihitung per | Alasan                 |
-| --------------------------- | ----------------------- | ------------ | ---------------------- |
-| POST /auth/login            | 5 per menit             | IP dan email | tebak password         |
-| POST /auth/register         | 10 per jam              | IP           | akun massal            |
-| Kirim ulang aktivasi, reset | 1 per menit, 5 per hari | email        | membanjiri email orang |
-| Kode 2FA                    | 5 per 15 menit          | akun         | tebak kode             |
-| GET /products               | 60 per menit            | IP           | scraping, query mahal  |
-| POST /orders                | 10 per menit            | akun         | menahan stok           |
-| POST /uploads               | 30 per jam              | akun         | biaya storage          |
-| POST /stores/{id}/invites   | 20 per hari             | toko         | spam lewat undangan    |
-| POST /webhooks/payment      | tanpa batas             | -            | dicek tanda tangannya  |
-| Lainnya, sudah login        | 120 per menit           | akun         | jaring pengaman        |
+| Endpoint                    | Batas                   | Dihitung per | Alasan                   |
+| --------------------------- | ----------------------- | ------------ | ------------------------ |
+| POST /auth/login            | 5 per menit             | IP dan email | tebak password           |
+| POST /auth/register         | 10 per jam              | IP           | akun massal              |
+| Kirim ulang aktivasi, reset | 1 per menit, 5 per hari | email        | membanjiri email orang   |
+| Kode 2FA, verifikasi ulang  | 5 per 15 menit          | akun         | tebak kode atau password |
+| GET /products               | 60 per menit            | IP           | scraping, query mahal    |
+| POST /orders                | 10 per menit            | akun         | menahan stok             |
+| POST /uploads               | 30 per jam              | akun         | biaya storage            |
+| POST /stores/{id}/invites   | 20 per hari             | toko         | spam lewat undangan      |
+| POST /webhooks/payment      | tanpa batas             | -            | dicek tanda tangannya    |
+| Lainnya, sudah login        | 120 per menit           | akun         | jaring pengaman          |
 
 Balasan: 429 dengan Retry-After. Tampilkan sisa waktunya ke pengguna.
 Dalam satu jaringan kantor atau operator, banyak orang memakai satu IP. Jangan terlalu ketat untuk batas per IP.`}

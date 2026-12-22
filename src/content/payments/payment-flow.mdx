@@ -47,7 +47,7 @@ RETURNING p.id, p.order_id, p.status;
 
 -- 3a. Hasilnya paid
 UPDATE orders SET status = 'paid' WHERE id = $3 AND status = 'awaiting_payment';
--- lalu catat order_events dan masukkan email order-paid ke outbox
+-- lalu catat order_events dan masukkan email order-paid-buyer dan order-paid-seller ke outbox
 
 -- 3b. Hasilnya refund_pending
 INSERT INTO outbox (job, payload) VALUES ('refund-payment', jsonb_build_object('payment_id', $4::text));

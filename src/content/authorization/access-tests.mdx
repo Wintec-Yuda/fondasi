@@ -40,7 +40,9 @@ ok = berhasil. Selain itu, status yang harus dibalas.
 | POST /stores/A/invites       | 401         | 403           | 403          | 403    | ok        | 403       | 403   |
 | GET /stores/A/balance        | 401         | 403           | 403          | 403    | ok        | 403       | 403   |
 | POST /stores/A/payouts       | 401         | 403           | 403          | 403    | ok        | 403       | 403   |
+| PATCH /stores/A              | 401         | 403           | 403          | 403    | ok        | 403       | 403   |
 | POST /admin/stores/A/suspend | 401         | 403           | 403          | 403    | 403       | 403       | ok    |
+| GET /admin/users             | 401         | 403           | 403          | 403    | 403       | 403       | ok    |
 
 ## Tes tambahan
 - GET /orders dan GET /stores/B/orders tidak pernah memuat data pihak lain, termasuk jumlah totalnya.

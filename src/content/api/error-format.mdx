@@ -34,18 +34,26 @@ Content-Type: application/problem+json (RFC 9457). code, errors, dan requestId a
   "requestId": "01JH8Z6V7Q"
 }
 
-| status | code              | Kapan                                  | Yang dilakukan frontend         |
-| ------ | ----------------- | -------------------------------------- | ------------------------------- |
-| 400    | bad_request       | JSON rusak, tanda tangan webhook salah | tampilkan pesan umum            |
-| 401    | unauthenticated   | belum login, sesi dicabut              | ke halaman masuk, lalu kembali  |
-| 403    | forbidden         | tidak punya izin                       | jelaskan, sembunyikan aksinya   |
-| 404    | not_found         | tidak ada, atau tidak boleh diketahui  | halaman tidak ditemukan         |
-| 409    | invalid_status    | statusnya sudah berubah                | muat ulang datanya              |
-| 409    | last_owner        | pemilik terakhir                       | minta tunjuk pemilik lain       |
-| 422    | validation_failed | input salah                            | tampilkan errors di dekat field |
-| 422    | out_of_stock      | stok kurang                            | tampilkan sisa stok             |
-| 429    | too_many_requests | melewati batas                         | tunggu sesuai Retry-After       |
-| 500    | internal_error    | tak terduga                            | pesan umum dan requestId        |`}
+| status | code                 | Kapan                                  | Yang dilakukan frontend                  |
+| ------ | -------------------- | -------------------------------------- | ---------------------------------------- |
+| 400    | bad_request          | JSON rusak, tanda tangan webhook salah | tampilkan pesan umum                     |
+| 401    | unauthenticated      | belum login, sesi dicabut              | ke halaman masuk, lalu kembali           |
+| 401    | invalid_credentials  | email atau password salah              | tampilkan di form, jangan pindah halaman |
+| 403    | forbidden            | tidak punya izin                       | jelaskan, sembunyikan aksinya            |
+| 403    | account_pending      | password benar, akun belum diaktifkan  | tawarkan kirim ulang link                |
+| 403    | account_suspended    | password benar, akun dinonaktifkan     | tampilkan cara menghubungi admin         |
+| 403    | reauth_required      | aksi sensitif tanpa verifikasi ulang   | minta password atau kode, lalu ulangi    |
+| 404    | not_found            | tidak ada, atau tidak boleh diketahui  | halaman tidak ditemukan                  |
+| 409    | invalid_status       | statusnya sudah berubah                | muat ulang datanya                       |
+| 409    | last_owner           | pemilik terakhir                       | minta tunjuk pemilik lain                |
+| 409    | already_member       | mengundang orang yang sudah anggota    | tampilkan di dekat field                 |
+| 409    | store_suspended      | mencairkan saldo toko yang nonaktif    | jelaskan, arahkan ke bantuan             |
+| 422    | validation_failed    | input salah                            | tampilkan errors di dekat field          |
+| 422    | out_of_stock         | stok kurang                            | tampilkan sisa stok                      |
+| 422    | insufficient_balance | pencairan melebihi saldo               | tampilkan saldo sekarang                 |
+| 422    | link_expired         | link aktivasi, reset, atau undangan    | tawarkan minta link baru                 |
+| 429    | too_many_requests    | melewati batas                         | tunggu sesuai Retry-After                |
+| 500    | internal_error       | tak terduga                            | pesan umum dan requestId                 |`}
 />
 
 <DoDont

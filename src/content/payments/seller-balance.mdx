@@ -6,6 +6,7 @@
 		{ when: "Dua pencairan bersamaan", use: "Kunci baris tokonya dulu, baru hitung saldo" },
 		{ when: "Rekening salah", use: "Tolak pencairan dengan alasan, dan saldonya kembali lewat payout_return" },
 		{ when: "Transfer otomatis lewat API", use: "Tidak ada jawaban berarti belum diketahui. Yang sudah berhasil pun bisa dibatalkan bank, jadi dengarkan webhook-nya" },
+		{ when: "Pemilik mengganti rekening", use: "Verifikasi ulang, lalu kabari semua pemilik lewat email. Pencairan yang sudah diajukan tetap memakai rekening lama" },
 	]}
 />
 

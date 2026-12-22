@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
 	title: { default: "Fondasi — Fundamental untuk vibe coding", template: "%s · Fondasi" },
 	description:
-		"Panduan fundamental membuat website dan aplikasi dalam bahasa Indonesia: apa, kenapa, kapan, dan bagaimana, plus cara meminta dan memeriksa kode buatan AI.",
+		"Contekan fundamental membuat website dan aplikasi dalam bahasa Indonesia: alur, yang wajib dan yang jangan, contoh dokumen, dan prompt untuk AI.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

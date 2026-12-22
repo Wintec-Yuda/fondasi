@@ -29,10 +29,12 @@
 
 | Story | Layar                             | Endpoint                                                                                                                                                               | Tabel                                           |
 | ----- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| S1    | /register, /login                 | POST /auth/register, POST /auth/login, POST /auth/logout                                                                                                               | users                                           |
-| S1    | /activate                         | POST /auth/activate                                                                                                                                                    | users                                           |
+| S1    | /register, /login                 | POST /auth/register, POST /auth/login, POST /auth/logout, GET /auth/google, GET /auth/google/callback                                                                  | users                                           |
+| S1    | /login/code                       | POST /auth/2fa                                                                                                                                                         | users                                           |
+| S1    | /activate                         | POST /auth/activate, POST /auth/activate/resend                                                                                                                        | users                                           |
 | S1    | /forgot-password, /reset-password | POST /auth/forgot-password, POST /auth/reset-password                                                                                                                  | users                                           |
 | S2    | /seller/store/new                 | POST /stores, GET /me/stores                                                                                                                                           | stores, store_members                           |
+| S2    | /seller/store                     | GET /me/stores, PATCH /stores/{id}                                                                                                                                     | stores, audit_events                            |
 | S2    | /seller/members                   | GET /stores/{id}/members, POST /stores/{id}/invites, DELETE /stores/{id}/invites/{inviteId}, PATCH /stores/{id}/members/{userId}, DELETE /stores/{id}/members/{userId} | store_members, store_invites, audit_events      |
 | S2    | /invite                           | POST /invites/accept                                                                                                                                                   | store_invites, store_members                    |
 | S3    | /seller/products                  | GET /stores/{id}/products                                                                                                                                              | products                                        |
@@ -49,8 +51,10 @@
 | S8    | /seller/orders/:id                | GET /orders/{id}, POST /orders/{id}/ship, POST /orders/{id}/cancel                                                                                                     | shipments, payments                             |
 | S9    | /orders/:id                       | POST /orders/{id}/confirm                                                                                                                                              | orders, balance_entries                         |
 | S10   | /seller/balance                   | GET /stores/{id}/balance, POST /stores/{id}/payouts                                                                                                                    | balance_entries, payouts                        |
-| S11   | /admin/stores                     | GET /admin/stores, POST /admin/stores/{id}/suspend                                                                                                                     | stores, audit_events                            |
+| S11   | /admin/stores                     | GET /admin/stores, POST /admin/stores/{id}/suspend, POST /admin/stores/{id}/activate                                                                                   | stores, audit_events                            |
+| S11   | /admin/users                      | GET /admin/users, POST /admin/users/{id}/suspend, POST /admin/users/{id}/activate, DELETE /admin/users/{id}/2fa                                                        | users, audit_events                             |
 | S12   | /admin/payouts                    | GET /admin/payouts, POST /admin/payouts/{id}/pay, POST /admin/payouts/{id}/reject                                                                                      | payouts, audit_events                           |
+| S13   | /settings/account                 | GET /me, PATCH /me, PATCH /me/addresses/{id}, DELETE /me/addresses/{id}, dan semua di docs/account.md                                                                  | users, addresses                                |
 
 ## Status yang dijalankan sistem
 | Perpindahan                   | Pemicu                 |
@@ -66,7 +70,13 @@
 - [x] Admin boleh menonaktifkan toko, tapi tidak punya layar -> tambah /admin/stores
 - [x] Pesanan dibuat per toko, tapi orders tidak punya store_id -> tambah kolom
 - [x] Pembeli membayar, tapi uang penjual tidak pernah cair -> tambah saldo dan pencairan
-- [x] Pemilik bisa mengundang staf, tapi tidak bisa mengeluarkannya -> tambah endpoint anggota`}
+- [x] Pemilik bisa mengundang staf, tapi tidak bisa mengeluarkannya -> tambah endpoint anggota
+
+## Bolong di putaran kedua, setelah auth, izin, dan uang dirancang
+- [x] Pencairan ditolak karena rekening salah, tapi pemilik tidak bisa memperbaikinya -> tambah /seller/store
+- [x] Toko dan akun bisa dinonaktifkan, tapi tidak bisa diaktifkan lagi -> tambah activate dan /admin/users
+- [x] Link aktivasi habis dalam 24 jam, tapi tidak bisa dikirim ulang -> tambah resend
+- [x] Kelola akun punya endpoint, tapi tidak punya story dan layar -> tambah S13`}
 />
 
 <DoDont

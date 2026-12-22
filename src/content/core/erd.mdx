@@ -98,14 +98,16 @@
 <Deliverable
 	file="docs/schema.dbml"
 	text={`// Marketplace. Tempel ke dbdiagram.io untuk melihat gambarnya.
-// Sesi login dan token reset password memakai tabel dari library auth.
+// Sesi, token, dan 2FA ada di docs/auth.dbml, biasanya dibuatkan library auth.
 // created_at dan updated_at ada di semua tabel. Di sini hanya ditulis kalau dipakai aturan bisnis.
 
 // ===== Akun =====
 Table users {
   id uuid [pk]
+  name text [not null]
   email text [unique, not null]
-  password_hash text [not null]
+  password_hash text [note: 'kosong jika hanya memakai Google']
+  status text [not null, note: 'pending, active, suspended, deleted']
   is_admin boolean [not null, default: false]
 }
 Table addresses {

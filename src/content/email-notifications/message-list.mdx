@@ -26,24 +26,29 @@
 Semua lewat email untuk MVP. Notifikasi in-app menyusul.
 
 ## Akun (tidak bisa dimatikan)
-| Pesan                | Kapan                                | Ke                     | Isi utama                          |
-| -------------------- | ------------------------------------ | ---------------------- | ---------------------------------- |
-| account-activate     | daftar                               | email yang didaftarkan | link 24 jam, "Bukan kamu? Abaikan" |
-| account-exists       | daftar dengan email yang sudah aktif | pemilik email          | cara masuk dan reset password      |
-| password-reset       | lupa password                        | pemilik email          | link 1 jam                         |
-| password-changed     | password diganti atau di-reset       | pemilik akun           | waktu, link amankan akun           |
-| email-change-confirm | minta ganti email                    | alamat baru            | link 1 jam                         |
-| email-change-notice  | minta ganti email                    | alamat lama            | "Bukan kamu? Amankan akun"         |
-| security-changed     | Google ditautkan, 2FA dimatikan      | pemilik akun           | apa yang berubah dan kapan         |
+| Pesan                | Kapan                                | Ke                     | Isi utama                                           |
+| -------------------- | ------------------------------------ | ---------------------- | --------------------------------------------------- |
+| account-activate     | daftar                               | email yang didaftarkan | link 24 jam, "Bukan kamu? Abaikan"                  |
+| account-exists       | daftar dengan email yang sudah aktif | pemilik email          | cara masuk dan reset password                       |
+| password-reset       | lupa password                        | pemilik email          | link 1 jam                                          |
+| password-changed     | password diganti atau di-reset       | pemilik akun           | waktu, link amankan akun                            |
+| email-change-confirm | minta ganti email                    | alamat baru            | link 1 jam                                          |
+| email-change-notice  | minta ganti email                    | alamat lama            | "Bukan kamu? Amankan akun"                          |
+| security-changed     | Google ditautkan, 2FA dimatikan      | pemilik akun           | apa yang berubah dan kapan                          |
+| two-factor-removal   | admin memproses pencabutan 2FA       | semua kontak akun      | berlaku dalam 3 hari, bisa dibatalkan setelah masuk |
+| account-suspended    | akun dinonaktifkan admin             | pemilik akun           | alasan dan cara menghubungi admin                   |
+| account-deleted      | hapus akun                           | pemilik akun           | dihapus dalam 7 hari, masuk lagi untuk membatalkan  |
+| data-export-ready    | salinan data selesai dibuat          | pemilik akun           | link 24 jam                                         |
 
 ## Toko
-| Pesan           | Kapan                               | Ke                  | Isi utama                              |
-| --------------- | ----------------------------------- | ------------------- | -------------------------------------- |
-| store-invite    | diundang jadi anggota               | email yang diundang | nama toko, role, link 7 hari           |
-| owner-added     | ada pemilik baru                    | semua pemilik       | siapa dan oleh siapa                   |
-| store-suspended | toko dinonaktifkan                  | semua pemilik       | alasan dan cara menghubungi admin      |
-| payout-paid     | pencairan ditandai sudah ditransfer | semua pemilik       | jumlah dan rekening (4 angka terakhir) |
-| payout-rejected | pencairan ditolak                   | semua pemilik       | alasan, saldo sudah kembali            |
+| Pesan                | Kapan                               | Ke                  | Isi utama                              |
+| -------------------- | ----------------------------------- | ------------------- | -------------------------------------- |
+| store-invite         | diundang jadi anggota               | email yang diundang | nama toko, role, link 7 hari           |
+| owner-added          | ada pemilik baru                    | semua pemilik       | siapa dan oleh siapa                   |
+| store-suspended      | toko dinonaktifkan                  | semua pemilik       | alasan dan cara menghubungi admin      |
+| bank-account-changed | rekening toko diganti               | semua pemilik       | siapa, kapan, 4 angka terakhir         |
+| payout-paid          | pencairan ditandai sudah ditransfer | semua pemilik       | jumlah dan rekening (4 angka terakhir) |
+| payout-rejected      | pencairan ditolak                   | semua pemilik       | alasan, saldo sudah kembali            |
 
 ## Pesanan
 | Pesan             | Kapan                                  | Ke                       | Isi utama                            |

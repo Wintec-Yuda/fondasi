@@ -3,7 +3,7 @@
 		{ when: "Next.js, data untuk halaman", use: "Ambil di Server Component, langsung lewat service. Tidak perlu memanggil API sendiri" },
 		{ when: "React atau Vue, data berubah-ubah", use: "TanStack Query, dengan satu fungsi api() di bawahnya" },
 		{ when: "Nuxt", use: "useFetch untuk halaman, $fetch untuk aksi, dengan satu plugin untuk menangani error" },
-		{ when: "401 saat sedang dipakai", use: "Sesi habis: ke halaman masuk, simpan alamat dan isian, lalu kembali" },
+		{ when: "401 saat sedang dipakai", use: "Sesi habis: ke halaman masuk, simpan alamat dan isian, lalu kembali. Di form masuk, code invalid_credentials cukup ditampilkan di form" },
 		{ when: "403", use: "Jangan suruh login ulang. Jelaskan, dan muat ulang izinnya" },
 		{ when: "409", use: "Datanya sudah berubah. Muat ulang, lalu tampilkan status terbaru" },
 		{ when: "422", use: "Tampilkan errors di field masing-masing" },

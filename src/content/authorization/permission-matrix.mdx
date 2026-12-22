@@ -35,37 +35,43 @@ pemilik   ada di store_members toko itu, role owner
 admin     users.is_admin
 
 ## Izin
-| Izin             | Endpoint                               | Siapa                  | Syarat                                             |
-| ---------------- | -------------------------------------- | ---------------------- | -------------------------------------------------- |
-| (miliknya)       | /me/*, POST /uploads                   | pengguna               | user_id dari sesi                                  |
-| store.create     | POST /stores                           | pengguna               | pembuat jadi owner                                 |
-| invite.accept    | POST /invites/accept                   | pengguna               | email sama dengan undangan, belum 7 hari           |
-| order.create     | POST /orders                           | pengguna               | toko active, produk dari toko itu, alamat miliknya |
-| order.list       | GET /orders                            | pembeli                | hanya miliknya                                     |
-| order.view       | GET /orders/{id}                       | pembeli, staf, pemilik | -                                                  |
-| order.pay        | POST /orders/{id}/pay                  | pembeli                | awaiting_payment                                   |
-| order.cancel     | POST /orders/{id}/cancel               | pembeli, staf, pemilik | pembeli: awaiting_payment, staf dan pemilik: paid  |
-| order.ship       | POST /orders/{id}/ship                 | staf, pemilik          | paid                                               |
-| order.confirm    | POST /orders/{id}/confirm              | pembeli                | shipped                                            |
-| product.list_own | GET /stores/{id}/products              | staf, pemilik          | -                                                  |
-| product.create   | POST /stores/{id}/products             | staf, pemilik          | -                                                  |
-| product.update   | PATCH /products/{id}                   | staf, pemilik          | -                                                  |
-| product.delete   | DELETE /products/{id}                  | staf, pemilik          | disembunyikan, pesanan lama tetap utuh             |
-| stock.adjust     | POST /products/{id}/stock              | staf, pemilik          | hasilnya tidak minus                               |
-| store_order.list | GET /stores/{id}/orders                | staf, pemilik          | -                                                  |
-| member.view      | GET /stores/{id}/members               | pemilik                | -                                                  |
-| member.manage    | POST /stores/{id}/invites              | pemilik                | -                                                  |
-| member.manage    | DELETE /stores/{id}/invites/{inviteId} | pemilik                | undangan toko itu                                  |
-| member.manage    | PATCH /stores/{id}/members/{userId}    | pemilik                | minimal satu owner tersisa                         |
-| member.manage    | DELETE /stores/{id}/members/{userId}   | pemilik                | minimal satu owner tersisa                         |
-| member.leave     | DELETE /stores/{id}/members/{userId}   | staf, pemilik          | dirinya sendiri, minimal satu owner tersisa        |
-| balance.view     | GET /stores/{id}/balance               | pemilik                | -                                                  |
-| payout.request   | POST /stores/{id}/payouts              | pemilik                | toko active, saldo cukup                           |
-| store.view_all   | GET /admin/stores                      | admin                  | -                                                  |
-| store.suspend    | POST /admin/stores/{id}/suspend        | admin                  | -                                                  |
-| payout.view_all  | GET /admin/payouts                     | admin                  | -                                                  |
-| payout.mark_paid | POST /admin/payouts/{id}/pay           | admin                  | requested                                          |
-| payout.reject    | POST /admin/payouts/{id}/reject        | admin                  | requested                                          |
+| Izin             | Endpoint                               | Siapa                  | Syarat                                               |
+| ---------------- | -------------------------------------- | ---------------------- | ---------------------------------------------------- |
+| (miliknya)       | /me, /me/*, POST /uploads              | pengguna               | user_id dari sesi                                    |
+| store.create     | POST /stores                           | pengguna               | pembuat jadi owner                                   |
+| store.update     | PATCH /stores/{id}                     | pemilik                | ganti rekening butuh verifikasi ulang                |
+| invite.accept    | POST /invites/accept                   | pengguna               | email sama dengan undangan, belum 7 hari             |
+| order.create     | POST /orders                           | pengguna               | toko active, produk dari toko itu, alamat miliknya   |
+| order.list       | GET /orders                            | pembeli                | hanya miliknya                                       |
+| order.view       | GET /orders/{id}                       | pembeli, staf, pemilik | -                                                    |
+| order.pay        | POST /orders/{id}/pay                  | pembeli                | awaiting_payment                                     |
+| order.cancel     | POST /orders/{id}/cancel               | pembeli, staf, pemilik | pembeli: awaiting_payment, staf dan pemilik: paid    |
+| order.ship       | POST /orders/{id}/ship                 | staf, pemilik          | paid                                                 |
+| order.confirm    | POST /orders/{id}/confirm              | pembeli                | shipped                                              |
+| product.list_own | GET /stores/{id}/products              | staf, pemilik          | -                                                    |
+| product.create   | POST /stores/{id}/products             | staf, pemilik          | -                                                    |
+| product.update   | PATCH /products/{id}                   | staf, pemilik          | -                                                    |
+| product.delete   | DELETE /products/{id}                  | staf, pemilik          | disembunyikan, pesanan lama tetap utuh               |
+| stock.adjust     | POST /products/{id}/stock              | staf, pemilik          | hasilnya tidak minus                                 |
+| store_order.list | GET /stores/{id}/orders                | staf, pemilik          | -                                                    |
+| member.view      | GET /stores/{id}/members               | pemilik                | -                                                    |
+| member.manage    | POST /stores/{id}/invites              | pemilik                | -                                                    |
+| member.manage    | DELETE /stores/{id}/invites/{inviteId} | pemilik                | undangan toko itu                                    |
+| member.manage    | PATCH /stores/{id}/members/{userId}    | pemilik                | minimal satu owner tersisa                           |
+| member.manage    | DELETE /stores/{id}/members/{userId}   | pemilik                | minimal satu owner tersisa                           |
+| member.leave     | DELETE /stores/{id}/members/{userId}   | staf, pemilik          | dirinya sendiri, minimal satu owner tersisa          |
+| balance.view     | GET /stores/{id}/balance               | pemilik                | -                                                    |
+| payout.request   | POST /stores/{id}/payouts              | pemilik                | toko active, saldo cukup                             |
+| store.view_all   | GET /admin/stores                      | admin                  | -                                                    |
+| store.suspend    | POST /admin/stores/{id}/suspend        | admin                  | -                                                    |
+| store.suspend    | POST /admin/stores/{id}/activate       | admin                  | -                                                    |
+| user.view_all    | GET /admin/users                       | admin                  | -                                                    |
+| user.suspend     | POST /admin/users/{id}/suspend         | admin                  | bukan dirinya sendiri                                |
+| user.suspend     | POST /admin/users/{id}/activate        | admin                  | sedang dinonaktifkan                                 |
+| user.reset_2fa   | DELETE /admin/users/{id}/2fa           | admin                  | berlaku setelah 3 hari, bisa dibatalkan pemilik akun |
+| payout.view_all  | GET /admin/payouts                     | admin                  | -                                                    |
+| payout.mark_paid | POST /admin/payouts/{id}/pay           | admin                  | requested                                            |
+| payout.reject    | POST /admin/payouts/{id}/reject        | admin                  | requested                                            |
 
 Webhook gateway bukan pengguna: yang dicek tanda tangannya. Job sistem dicatat dengan actor_id kosong.
 
@@ -75,19 +81,21 @@ Webhook gateway bukan pengguna: yang dicek tanda tangannya. Job sistem dicatat d
 | products: name, image_key, price, category_id | boleh diubah lewat PATCH                                           |
 | products.stock                                | hanya lewat /stock, supaya riwayatnya tercatat                     |
 | products.store_id                             | tidak bisa diubah                                                  |
+| stores: name, shipping_fee, bank_account      | hanya pemilik, lewat PATCH /stores/{id}                            |
 | orders.status                                 | hanya lewat aksi: pay, cancel, ship, confirm                       |
 | stores.bank_account                           | hanya terlihat pemilik, dan admin saat memproses pencairan         |
 | users.is_admin, users.status                  | tidak ada di body endpoint mana pun                                |
 | email pembeli                                 | tidak dikirim ke penjual, cukup nama penerima, telepon, dan alamat |
 
 ## Kalau ditolak
-| Keadaan                                       | Balasan |
-| --------------------------------------------- | ------- |
-| Belum login, sesi dicabut, akun diblokir      | 401     |
-| Data tidak boleh ia ketahui (pesanan)         | 404     |
-| Data atau tokonya publik, aksinya tidak boleh | 403     |
-| Halaman /admin untuk yang bukan admin         | 403     |
-| Aksinya boleh, statusnya tidak tepat          | 409     |`}
+| Keadaan                                                | Balasan                   |
+| ------------------------------------------------------ | ------------------------- |
+| Belum login, sesi dicabut, akun diblokir               | 401                       |
+| Data tidak boleh ia ketahui (pesanan)                  | 404                       |
+| Data atau tokonya publik, aksinya tidak boleh          | 403                       |
+| Halaman /admin untuk yang bukan admin                  | 403                       |
+| Aksi sensitif tanpa verifikasi ulang 10 menit terakhir | 403, code reauth_required |
+| Aksinya boleh, statusnya tidak tepat                   | 409                       |`}
 />
 
 <DoDont

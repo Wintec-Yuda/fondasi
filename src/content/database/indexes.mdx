@@ -39,12 +39,13 @@ CREATE INDEX products_store ON products (store_id, created_at DESC, id DESC);
 
 -- Foreign key yang belum tertutup index lain
 CREATE INDEX order_items_product ON order_items (product_id);
-CREATE INDEX payments_order ON payments (order_id);`}
+CREATE INDEX payments_order ON payments (order_id);
+CREATE INDEX addresses_user ON addresses (user_id);`}
 />
 
 <DoDont
 	dos={[
-		"Index untuk setiap foreign key",
+		"Index untuk foreign key yang belum paling depan di index lain",
 		"Index untuk kolom yang sering difilter dan diurutkan",
 		"Cek dengan EXPLAIN ANALYZE, bukan menebak",
 		"Di tabel besar, buat index dengan CREATE INDEX CONCURRENTLY",
@@ -62,7 +63,7 @@ CREATE INDEX payments_order ON payments (order_id);`}
 	text={`Bantu saya mengoptimalkan query lambat di database PostgreSQL berikut: [tempel query dan hasil EXPLAIN ANALYZE].
 - Jelaskan bagian mana yang lambat (Seq Scan, sort besar, nested loop) dengan bahasa sederhana.
 - Sarankan index yang paling tepat (biasa, gabungan, partial, atau ekspresi) beserta urutan kolomnya dan alasannya.
-- Pastikan setiap foreign key punya index.
+- Pastikan setiap foreign key punya index, kecuali kolomnya sudah paling depan di index lain.
 - Berikan migrasi pembuatan index dengan CREATE INDEX CONCURRENTLY untuk tabel besar.
 - Sebutkan dampaknya ke kecepatan insert dan update.`}
 />

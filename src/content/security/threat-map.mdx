@@ -25,19 +25,20 @@
 	text={`# Marketplace: peta ancaman
 Yang dijaga: uang, akun, alamat dan telepon pembeli.
 
-| Ancaman                   | Contoh                                        | Penahan                                        | Dibuktikan dengan                |
-| ------------------------- | --------------------------------------------- | ---------------------------------------------- | -------------------------------- |
-| Akses data orang lain     | Mengganti ID pesanan di URL                   | Izin dicek bersama datanya                     | docs/access-tests.md             |
-| Akun direbut              | Mencoba password bocor dari situs lain        | Rate limit, password bocor ditolak, 2FA        | Percobaan login ke-6 dibalas 429 |
-| Harga diubah dari browser | Mengirim price: 1 saat memesan                | Harga dibaca dari database, bukan dari request | Total pesanan tidak berubah      |
-| Pembayaran palsu          | Mengirim webhook "sudah dibayar" sendiri      | Cek tanda tangan webhook                       | Tanda tangan salah dibalas 400   |
-| Script di halaman orang   | Nama produk berisi <script>                   | Escape bawaan framework, CSP                   | Tampil sebagai teks              |
-| Perintah SQL dari input   | Pencarian berisi ' OR 1=1 --                  | Query dengan parameter                         | Hasil pencarian kosong           |
-| Aksi lewat situs lain     | Form tersembunyi ke /orders/{id}/confirm      | Cookie SameSite, cek asal request              | Origin asing dibalas 403         |
-| File berbahaya            | HTML yang diberi nama foto.jpg                | Cek isi file, simpan di storage terpisah       | Ditolak dengan 422               |
-| Secret bocor              | Key gateway ikut ter-commit                   | Secret scanning di CI                          | CI gagal                         |
-| Paket jahat               | Nama paket karangan AI yang didaftarkan orang | Cek paket sebelum dipasang, lockfile           | npm ci di CI                     |
-| Dibanjiri request         | Bot memanggil pencarian terus-menerus         | Rate limit, batas jumlah data                  | docs/limits.md                   |
+| Ancaman                    | Contoh                                        | Penahan                                        | Dibuktikan dengan                  |
+| -------------------------- | --------------------------------------------- | ---------------------------------------------- | ---------------------------------- |
+| Akses data orang lain      | Mengganti ID pesanan di URL                   | Izin dicek bersama datanya                     | docs/access-tests.md               |
+| Akun direbut               | Mencoba password bocor dari situs lain        | Rate limit, password bocor ditolak, 2FA        | Percobaan login ke-6 dibalas 429   |
+| Rekening pencairan diganti | Akun pemilik dipinjam sebentar                | Verifikasi ulang, email ke semua pemilik       | Tanpa verifikasi ulang dibalas 403 |
+| Harga diubah dari browser  | Mengirim price: 1 saat memesan                | Harga dibaca dari database, bukan dari request | Total pesanan tidak berubah        |
+| Pembayaran palsu           | Mengirim webhook "sudah dibayar" sendiri      | Cek tanda tangan webhook                       | Tanda tangan salah dibalas 400     |
+| Script di halaman orang    | Nama produk berisi <script>                   | Escape bawaan framework, CSP                   | Tampil sebagai teks                |
+| Perintah SQL dari input    | Pencarian berisi ' OR 1=1 --                  | Query dengan parameter                         | Hasil pencarian kosong             |
+| Aksi lewat situs lain      | Form tersembunyi ke /orders/{id}/confirm      | Cookie SameSite, cek asal request              | Origin asing dibalas 403           |
+| File berbahaya             | HTML yang diberi nama foto.jpg                | Cek isi file, simpan di storage terpisah       | Ditolak dengan 422                 |
+| Secret bocor               | Key gateway ikut ter-commit                   | Secret scanning di CI                          | CI gagal                           |
+| Paket jahat                | Nama paket karangan AI yang didaftarkan orang | Cek paket sebelum dipasang, lockfile           | npm ci di CI                       |
+| Dibanjiri request          | Bot memanggil pencarian terus-menerus         | Rate limit, batas jumlah data                  | docs/limits.md                     |
 
 ## Diterima untuk sekarang
 - Tidak ada WAF. Ditinjau lagi kalau ada serangan atau lewat 1.000 pembeli.

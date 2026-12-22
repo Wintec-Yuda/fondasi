@@ -10,7 +10,7 @@
 <AnimatedFlow
 	nodes={["Browser", "Server", "Redis / DB"]}
 	steps={[
-		{ from: "Browser", to: "Server", text: "Klik logout: kirim POST /logout (bukan GET), lengkap dengan token CSRF." },
+		{ from: "Browser", to: "Server", text: "Klik logout: kirim POST /auth/logout (bukan GET), lengkap dengan token CSRF." },
 		{ from: "Server", to: "Redis / DB", text: "Hapus sesi di server." },
 		{ from: "Server", to: "Browser", text: "Hapus cookie (Max-Age=0), lalu arahkan ke halaman login." },
 		{ from: "Browser", to: "Server", failed: true, text: "Cookie lama dipakai lagi? Sesinya sudah tidak ada, jadi ditolak." },

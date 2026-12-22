@@ -50,10 +50,12 @@
 Format: path, isi -> aksi (story)
 
 ## Akun
-/register, /login       -> daftar, masuk (S1)
-/activate               password -> aktifkan akun dari link email (S1)
+/register, /login       -> daftar, masuk, atau lewat Google (S1)
+/login/code             kode 2FA atau kode pemulihan -> masuk (S1)
+/activate               password -> aktifkan akun dari link email, kirim ulang link (S1)
 /forgot-password        email -> kirim link (S1)
 /reset-password         password baru -> simpan (S1)
+/settings/account       profil, alamat, perangkat, Google, 2FA -> ubah, keluarkan, hapus akun (S13)
 
 ## Pembeli
 /                       cari dan filter kategori -> buka produk (S4)
@@ -65,6 +67,7 @@ Format: path, isi -> aksi (story)
 
 ## Penjual
 /seller/store/new       nama, ongkir, rekening -> buka toko (S2)
+/seller/store           nama, ongkir, rekening -> ubah (S2, pemilik)
 /seller/members         daftar anggota dan undangan -> undang, ganti role, keluarkan (S2, pemilik)
 /invite                 nama toko dan role -> terima undangan (S2)
 /seller/products        daftar produk -> tambah, ubah (S3)
@@ -75,7 +78,8 @@ Format: path, isi -> aksi (story)
 /seller/balance         saldo dan riwayatnya -> cairkan (S10, pemilik)
 
 ## Admin
-/admin/stores           daftar toko -> nonaktifkan (S11)
+/admin/stores           daftar toko -> nonaktifkan, aktifkan lagi (S11)
+/admin/users            cari akun -> nonaktifkan, aktifkan lagi, matikan 2FA (S11)
 /admin/payouts          pencairan yang diminta -> tandai sudah ditransfer, tolak dengan alasan (S12)
 
 ## State wajib setiap layar data

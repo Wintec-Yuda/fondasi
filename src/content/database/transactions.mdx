@@ -22,18 +22,21 @@
 <Deliverable
 	title="Contoh hasil: checkout satu transaksi"
 	file="checkout.sql"
-	text={`-- Membuat pesanan: $1 user, $2 toko, $3 idempotency key, $4 id produk[], $5 jumlah[]
+	text={`-- Membuat pesanan: $1 user, $2 toko, $3 idempotency key, $4 id produk[], $5 jumlah[], $6 alamat
 BEGIN;
 
 -- 1. Kunci produknya, selalu urut id, supaya dua pembeli tidak saling menunggu.
 SELECT id, name, price, stock FROM products
-WHERE id = ANY($4) AND store_id = $2
+WHERE id = ANY($4) AND store_id = $2 AND deleted_at IS NULL
 ORDER BY id FOR UPDATE;
--- Baris yang kembali kurang dari yang dipesan? ROLLBACK: ada produk dari toko lain (422).
+-- Baris yang kembali kurang dari yang dipesan? ROLLBACK: ada produk dari toko lain atau sudah dihapus (422).
 
 -- 2. Buat pesanan. Harga dan ongkir dibaca dari database, bukan dari request.
-INSERT INTO orders (user_id, store_id, idempotency_key, subtotal, shipping_fee)
-SELECT $1, $2, $3, sum(p.price * i.qty), max(s.shipping_fee)
+--    ship_to kosong kalau alamatnya bukan milik pembeli, dan NOT NULL menggagalkannya (422).
+INSERT INTO orders (user_id, store_id, idempotency_key, subtotal, shipping_fee, ship_to)
+SELECT $1::uuid, $2, $3, sum(p.price * i.qty), max(s.shipping_fee),
+  (SELECT jsonb_build_object('recipient', a.recipient, 'phone', a.phone, 'full_address', a.full_address)
+   FROM addresses a WHERE a.id = $6 AND a.user_id = $1::uuid)
 FROM unnest($4::uuid[], $5::int[]) AS i(product_id, qty)
 JOIN products p ON p.id = i.product_id
 JOIN stores s ON s.id = p.store_id AND s.status = 'active'

@@ -28,6 +28,7 @@
 	file="docs/auth.dbml"
 	text={`Table users {
   id uuid [pk]
+  name text [not null]
   email text [unique, not null, note: 'huruf kecil, sudah di-trim']
   password_hash text [note: 'kosong jika hanya memakai Google atau passkey']
   status text [not null, note: 'pending, active, suspended, deleted']
@@ -142,7 +143,7 @@ Table auth_events {
 | Reset password, 2FA aktif                   | 2FA tetap aktif, login berikutnya tetap minta kode                |
 | Ganti email ke alamat yang sudah dipakai    | Balasan sama, tidak ada yang berubah                              |
 | Akun diblokir saat sedang masuk             | Request berikutnya ditolak 401                                    |
-| Melepas cara masuk terakhir                   | Ditolak, harus ada satu yang tersisa                            |`}
+| Melepas cara masuk terakhir                 | Ditolak, harus ada satu yang tersisa                              |`}
 />
 
 <DoDont

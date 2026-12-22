@@ -58,7 +58,7 @@ Angka bertanda (contoh) boleh diganti pemilik aplikasi. Jika proyek punya docs/a
 - Kalau semua faktor hilang: beri tahu semua kontak akun dan tunggu 3 hari (contoh) sebelum 2FA dimatikan.
 
 ## Kelola akun
-- Ganti password, ganti email, tautkan atau lepas login sosial, 2FA, dan hapus akun butuh verifikasi ulang yang berlaku 10 menit (contoh).
+- Ganti password, ganti email, tautkan atau lepas login sosial, 2FA, rekening pencairan, dan hapus akun butuh verifikasi ulang yang berlaku 10 menit (contoh).
 - Akun tanpa password dan passkey diverifikasi ulang dengan kode ke email sekarang.
 - Email baru berganti setelah link di alamat baru dikonfirmasi. Alamat lama diberi tahu.
 - Cara masuk terakhir tidak bisa dilepas. Hapus akun tersedia di dalam aplikasi.

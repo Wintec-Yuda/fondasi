@@ -70,8 +70,8 @@ export async function waitForPayment(orderId: string, signal: AbortSignal, maxMs
 	file="src/app/api/orders/[id]/events/route.ts"
 	text={`// SSE, kalau polling sudah tidak cukup. Untuk server yang selalu hidup, bukan serverless.
 import { can } from "@/shared/can";
-import { currentUser } from "@/modules/auth/session";
-import { findOrder } from "@/modules/orders/queries";
+import { currentUser } from "@/modules/account/session";
+import { findOrder } from "@/modules/order/queries";
 import { subscribe } from "@/shared/events"; // mengembalikan fungsi untuk berhenti
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {

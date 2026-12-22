@@ -3,7 +3,7 @@
 		{ when: "Sebelum memilih apa pun", use: "Baca batasan di kebutuhan. Offline, anggaran, jumlah pengguna, dan ukuran tim lebih menentukan daripada selera teknologi" },
 		{ when: "Produk baru, tim kecil", use: "Modular monolith: satu app dan satu database, kode dibagi per domain dari ERD" },
 		{ when: "Kapan microservice", use: "Hanya jika ada tim terpisah per domain, skala yang sangat berbeda, atau deploy yang harus independen" },
-		{ when: "Struktur folder", use: "Per domain (modules/orders, modules/catalog), bukan per jenis file (controllers/, models/)" },
+		{ when: "Struktur folder", use: "Per domain (modules/order, modules/catalog), bukan per jenis file (controllers/, models/)" },
 		{ when: "Layer di setiap modul", use: "Controller (HTTP) → service (aturan bisnis) → repository (query)" },
 		{ when: "Modul butuh data modul lain", use: "Panggil service publik modul itu, jangan query tabelnya langsung" },
 		{ when: "Pekerjaan lambat (email, gambar, laporan)", use: "Queue dan worker, request langsung membalas" },

@@ -34,8 +34,13 @@ CREATE INDEX outbox_unsent ON outbox (id) WHERE sent_at IS NULL;
 
 -- Di transaksi yang sama dengan perubahan datanya
 BEGIN;
-UPDATE payments SET status = 'refund_pending' WHERE id = $1 AND status = 'paid';
-INSERT INTO outbox (job, payload) VALUES ('refund-payment', jsonb_build_object('payment_id', $1));
+WITH refund AS (
+  UPDATE payments SET status = 'refund_pending' WHERE id = $1 AND status = 'paid'
+  RETURNING id
+)
+INSERT INTO outbox (job, payload)
+SELECT 'refund-payment', jsonb_build_object('payment_id', id) FROM refund;
+-- Tidak ada yang berubah berarti tidak ada job.
 COMMIT;
 
 -- Pengirim, boleh jalan di beberapa server sekaligus

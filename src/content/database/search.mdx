@@ -32,7 +32,7 @@ CREATE INDEX CONCURRENTLY products_name_search ON products USING gin (name gin_t
 -- GET /products?q=kopi robsta
 -- $1 kata kunci
 -- $2 kata kunci yang \\, %, dan _ di dalamnya sudah diberi \\ di depan
--- $3 batas, $4 mulai dari
+-- $3 batas, $4 mulai dari (angka ini yang dibawa cursor)
 SELECT p.id, p.name, p.price, p.stock
 FROM products p
 JOIN stores s ON s.id = p.store_id AND s.status = 'active'

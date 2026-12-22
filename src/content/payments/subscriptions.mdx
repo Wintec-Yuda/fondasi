@@ -15,7 +15,7 @@
 	steps={[
 		{ from: "Job", to: "Pengguna", text: "Tujuh hari sebelum habis: pengingat dan link bayar." },
 		{ from: "Job", to: "Aplikasi", text: "Hari ini habis dan belum dibayar: past_due, akses masih jalan 3 hari." },
-		{ from: "Pengguna", to: "Aplikasi", text: "Membayar di hari kedua. paid_until bertambah 30 hari dari tanggal habis yang lama." },
+		{ from: "Pengguna", to: "Aplikasi", text: "Membayar di hari kedua. paid_until bertambah satu bulan dari tanggal habis yang lama." },
 		{ from: "Job", to: "Aplikasi", text: "Kalau tidak dibayar sampai tenggang lewat: canceled, dan aplikasi hanya bisa dibaca." },
 		{ from: "Aplikasi", failed: true, text: "Akses dicek dari status saja, dan job-nya mati seminggu: semua orang gratis." },
 	]}

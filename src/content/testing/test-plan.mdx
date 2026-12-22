@@ -34,21 +34,23 @@
 | Skema request   | qty 0, produk dobel, harga dikirim dari browser             |
 
 ## Integration
-| Aturan                                       | Harapan                                               |
-| -------------------------------------------- | ----------------------------------------------------- |
-| Dua pembeli memesan stok terakhir            | satu 201, satu 422, stok 0                            |
-| Idempotency-Key sama dikirim dua kali        | satu pesanan, stok berkurang sekali                   |
-| Pembayaran masuk setelah pesanan batal       | tetap cancelled, payments jadi refund_pending         |
-| Pembayaran masuk dua kali                    | satu paid, satu refund_pending                        |
-| Webhook yang sama dikirim ulang              | 200, tidak ada perubahan                              |
-| Webhook dengan jumlah berbeda                | status tidak berubah, ada alert                       |
-| Penjual mengirim saat sistem membatalkan     | hanya satu yang menang, yang kedua 409                |
-| Toko dinonaktifkan saat ada pesanan berjalan | pesanan baru 422, pesanan berjalan tetap bisa dikirim |
-| Dua pencairan diajukan bersamaan             | saldo tidak pernah minus, yang kedua 422              |
-| Refund gagal di gateway                      | tetap refund_pending, tidak dianggap selesai          |
-| Transfer pencairan gagal, rekening salah     | rejected, saldo kembali tepat sekali                  |
-| Job dijalankan dua kali                      | hasilnya sama dengan sekali                           |
-| Tes izin                                     | semua baris docs/access-tests.md                      |
+| Aturan                                                  | Harapan                                               |
+| ------------------------------------------------------- | ----------------------------------------------------- |
+| Dua pembeli memesan stok terakhir                       | satu 201, satu 422, stok 0                            |
+| Idempotency-Key sama dikirim dua kali                   | satu pesanan, stok berkurang sekali                   |
+| Alamat milik orang lain, atau produk yang sudah dihapus | 422, tidak ada pesanan, stok tetap                    |
+| Pembayaran masuk setelah pesanan batal                  | tetap cancelled, payments jadi refund_pending         |
+| Pembayaran masuk dua kali                               | satu paid, satu refund_pending                        |
+| Webhook yang sama dikirim ulang                         | 200, tidak ada perubahan                              |
+| Webhook dengan jumlah berbeda                           | status tidak berubah, ada alert                       |
+| Penjual mengirim saat sistem membatalkan                | hanya satu yang menang, yang kedua 409                |
+| Toko dinonaktifkan saat ada pesanan berjalan            | pesanan baru 422, pesanan berjalan tetap bisa dikirim |
+| Dua pencairan diajukan bersamaan                        | saldo tidak pernah minus, yang kedua 422              |
+| Refund gagal di gateway                                 | tetap refund_pending, tidak dianggap selesai          |
+| Transfer pencairan gagal, rekening salah                | rejected, saldo kembali tepat sekali                  |
+| Rekening diganti saat pencairan masih diproses          | pencairan itu tetap ke rekening lama                  |
+| Job dijalankan dua kali                                 | hasilnya sama dengan sekali                           |
+| Tes izin                                                | semua baris docs/access-tests.md                      |
 
 ## E2E
 1. Daftar, aktivasi lewat email, masuk
@@ -57,7 +59,7 @@
 
 ## Dicek dengan tangan
 - Email di Gmail dan Outlook, sebelum rilis yang mengubah template
-- Pemulihan backup, tiap tiga bulan (docs/restore.md)`}
+- Pemulihan backup, sebulan sekali (docs/restore.md)`}
 />
 
 <DoDont

@@ -112,7 +112,7 @@ export const topics: Topic[] = [
 		title: "Database",
 		summary: "Menyimpan data supaya benar, konsisten, cepat dicari, dan tidak hilang.",
 		subtopics: [
-			{ slug: "constraints", title: "Constraint & tipe data", summary: "NOT NULL, UNIQUE, CHECK, dan foreign key menjaga data tetap benar walau kode lupa mengecek. Uang integer atau numeric, waktu timestamptz.", level: "required", ready: true },
+			{ slug: "constraints", title: "Constraint & tipe data", summary: "NOT NULL, UNIQUE, CHECK, dan foreign key menjaga data tetap benar walau kode lupa mengecek. Uang bigint atau numeric, waktu timestamptz.", level: "required", ready: true },
 			{ slug: "indexes", title: "Index", summary: "Index membuat WHERE, JOIN, dan ORDER BY cepat. Pasang yang dipakai saja dan buktikan dengan EXPLAIN.", level: "important", ready: true },
 			{ slug: "transactions", title: "Transaksi", summary: "Beberapa perubahan yang saling terkait: berhasil semua (COMMIT) atau batal semua (ROLLBACK).", level: "required", ready: true },
 			{ slug: "race-conditions", title: "Race condition", summary: "Dua request bersamaan bisa membuat stok minus. Hitung di database dengan update atomik atau lock.", level: "important", ready: true },

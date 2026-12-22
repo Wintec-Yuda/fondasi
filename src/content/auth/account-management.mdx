@@ -31,19 +31,23 @@
 	text={`# Marketplace: kelola akun
 
 /settings/account
-| Aksi             | Endpoint                     | Verifikasi ulang | Sesudahnya                             |
-| ---------------- | ---------------------------- | ---------------- | -------------------------------------- |
-| Verifikasi ulang | POST /me/reauthenticate      | -                | berlaku 10 menit di sesi itu           |
-| Ganti password   | PUT /me/password             | ya               | sesi lain dicabut, email pemberitahuan |
-| Ganti email      | POST /me/email               | ya               | link ke email baru, info ke email lama |
-| Lihat perangkat  | GET /me/sessions             | -                | perangkat dan terakhir aktif           |
-| Keluarkan satu   | DELETE /me/sessions/{id}     | -                | sesi itu dicabut                       |
-| Keluarkan semua  | DELETE /me/sessions          | -                | semua sesi dicabut, termasuk yang ini  |
-| Tautkan Google   | POST /me/identities/google   | ya               | email pemberitahuan                    |
-| Lepas Google     | DELETE /me/identities/google | ya               | 409 jika itu cara masuk terakhir       |
-| Nyalakan 2FA     | POST /me/2fa                 | ya               | aktif setelah satu kode benar          |
-| Matikan 2FA      | DELETE /me/2fa               | ya, dan kode 2FA | email pemberitahuan                    |
-| Hapus akun       | DELETE /me                   | ya               | status deleted, semua sesi dicabut     |
+| Aksi                               | Endpoint                     | Verifikasi ulang | Sesudahnya                             |
+| ---------------------------------- | ---------------------------- | ---------------- | -------------------------------------- |
+| Verifikasi ulang                   | POST /me/reauthenticate      | -                | berlaku 10 menit di sesi itu           |
+| Ganti password                     | PUT /me/password             | ya               | sesi lain dicabut, email pemberitahuan |
+| Ganti email                        | POST /me/email               | ya               | link ke email baru, info ke email lama |
+| Lihat perangkat                    | GET /me/sessions             | -                | perangkat dan terakhir aktif           |
+| Keluarkan satu                     | DELETE /me/sessions/{id}     | -                | sesi itu dicabut                       |
+| Keluarkan semua                    | DELETE /me/sessions          | -                | semua sesi dicabut, termasuk yang ini  |
+| Tautkan Google                     | POST /me/identities/google   | ya               | email pemberitahuan                    |
+| Lepas Google                       | DELETE /me/identities/google | ya               | 409 jika itu cara masuk terakhir       |
+| Nyalakan 2FA                       | POST /me/2fa                 | ya               | aktif setelah satu kode benar          |
+| Matikan 2FA                        | DELETE /me/2fa               | ya, dan kode 2FA | email pemberitahuan                    |
+| Batalkan pencabutan 2FA oleh admin | DELETE /me/2fa/removal       | -                | 2FA tetap aktif                        |
+| Minta salinan data                 | POST /me/export              | ya               | link lewat email, berlaku 24 jam       |
+| Hapus akun                         | DELETE /me                   | ya               | status deleted, semua sesi dicabut     |
+
+Belum diverifikasi ulang: 403 dengan code reauth_required. Mengganti rekening toko (PATCH /stores/{id}) memakai aturan yang sama.
 
 ## Hapus akun
 - Ditolak selama masih ada pesanan berjalan, saldo toko, atau ia pemilik satu-satunya sebuah toko, dengan penjelasan.

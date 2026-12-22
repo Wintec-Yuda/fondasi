@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { topics } from "@/content/topics";
 
 function normalize(s: string) {
@@ -11,6 +11,7 @@ function normalize(s: string) {
 
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
 	const pathname = usePathname();
+	const searchId = useId();
 	const [query, setQuery] = useState("");
 	const q = normalize(query.trim());
 
@@ -26,11 +27,11 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
 
 	return (
 		<nav aria-label="Topik">
-			<label htmlFor="search" className="sr-only">
+			<label htmlFor={searchId} className="sr-only">
 				Cari topik
 			</label>
 			<input
-				id="search"
+				id={searchId}
 				type="search"
 				value={query}
 				onChange={(e) => setQuery(e.target.value)}
@@ -81,11 +82,16 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
 
 export function Sidebar() {
 	const [open, setOpen] = useState(false);
-	const pathname = usePathname();
+	const dialogRef = useRef<HTMLDialogElement>(null);
 
+	// <dialog> bawaan browser mengurus Escape, fokus, dan isi halaman di belakangnya.
 	useEffect(() => {
-		document.body.style.overflow = open ? "hidden" : "";
+		const dialog = dialogRef.current;
+		if (!open || !dialog) return;
+		dialog.showModal();
+		document.body.style.overflow = "hidden";
 		return () => {
+			dialog.close();
 			document.body.style.overflow = "";
 		};
 	}, [open]);
@@ -104,10 +110,15 @@ export function Sidebar() {
 				Daftar topik
 			</button>
 
-			{open && (
-				<div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Daftar topik">
-					<button type="button" aria-label="Tutup" className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-					<div key={pathname} className="absolute inset-y-0 left-0 w-[85%] max-w-sm overflow-y-auto bg-bg p-5 shadow-xl">
+			<dialog
+				ref={dialogRef}
+				aria-label="Daftar topik"
+				onClose={() => setOpen(false)}
+				onClick={(e) => e.target === e.currentTarget && setOpen(false)}
+				className="m-0 h-dvh max-h-none w-[85%] max-w-sm overflow-y-auto bg-bg text-fg shadow-xl backdrop:bg-black/40 lg:hidden"
+			>
+				{open && (
+					<div className="p-5">
 						<div className="mb-4 flex items-center justify-between">
 							<span className="font-semibold">Daftar topik</span>
 							<button type="button" onClick={() => setOpen(false)} className="rounded-md px-2 py-1 text-sm text-muted hover:text-fg">
@@ -116,8 +127,8 @@ export function Sidebar() {
 						</div>
 						<Nav onNavigate={() => setOpen(false)} />
 					</div>
-				</div>
-			)}
+				)}
+			</dialog>
 		</>
 	);
 }
