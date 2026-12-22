@@ -17,7 +17,7 @@ export function Deliverable({ title = "Contoh hasil", file, text }: { title?: st
 			<div className="flex items-center justify-between gap-3 px-4 py-3">
 				<figcaption className="flex min-w-0 flex-col gap-0.5">
 					<span className="text-xs font-semibold tracking-wide text-accent uppercase">{title}</span>
-					{file && <span className="truncate font-mono text-xs text-muted">{file}</span>}
+					{file && <span className="font-mono break-all text-xs text-muted">{file}</span>}
 				</figcaption>
 				<button
 					type="button"
