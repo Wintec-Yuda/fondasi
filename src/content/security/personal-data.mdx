@@ -1,0 +1,95 @@
+<QuickPick
+	items={[
+		{ when: "Data pribadi itu apa", use: "Semua yang bisa mengenali seseorang: nama, email, nomor HP, alamat, rekening, IP, dan lokasi" },
+		{ when: "Butuh lebih hati-hati", use: "Kesehatan, biometrik, catatan kejahatan, data anak, dan data keuangan. Hindari kalau tidak benar-benar perlu" },
+		{ when: "Boleh diproses kalau", use: "Ada dasarnya: menjalankan perjanjian (mengirim pesanan), kewajiban hukum, atau persetujuan. Tidak semuanya butuh centang" },
+		{ when: "Promosi, iklan, dan analitik", use: "Persetujuan terpisah, tidak dicentang dari awal, dan mudah ditarik" },
+		{ when: "Pengguna meminta datanya, atau minta diperbaiki", use: "Paling lambat 3 x 24 jam sejak diminta" },
+		{ when: "Pengguna di bawah umur", use: "Perlu persetujuan orang tua atau wali" },
+		{ when: "Aturan yang berlaku", use: "UU 27/2022. Aturan pelaksananya, PP 33/2026, berlaku mulai 16 Januari 2027" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Pengguna minta datanya dihapus"
+	nodes={["Pengguna", "Aplikasi", "Layanan lain"]}
+	steps={[
+		{ from: "Pengguna", to: "Aplikasi", text: "Menekan Hapus akun, lalu memasukkan password lagi." },
+		{ from: "Aplikasi", to: "Pengguna", text: "Yang dihapus: profil dan alamat. Yang disimpan: riwayat pesanan, karena pembukuan." },
+		{ from: "Aplikasi", text: "Semua sesi dicabut. Tujuh hari kemudian identitasnya disamarkan." },
+		{ from: "Aplikasi", to: "Layanan lain", text: "Hapus juga dari layanan email, analitik, dan error tracking." },
+		{ from: "Aplikasi", failed: true, text: "Hanya mengisi deleted_at: email dan alamatnya masih utuh di lima tempat." },
+	]}
+/>
+
+<Deliverable
+	file="docs/privacy.md"
+	text={`# Marketplace: data pribadi
+Ini catatan teknis, bukan nasihat hukum. Minta ahli hukum memeriksanya sebelum dibuka untuk umum.
+
+## Data apa, untuk apa
+Lama simpan mengikuti docs/retention.md.
+| Data                           | Tabel                     | Untuk                | Dasar                       | Dikirim ke              |
+| ------------------------------ | ------------------------- | -------------------- | --------------------------- | ----------------------- |
+| Email, password (hash)         | users                     | masuk, kabar pesanan | perjanjian                  | layanan email           |
+| Nama penerima, HP, alamat      | addresses, orders.ship_to | mengirim pesanan     | perjanjian                  | penjual, kurir          |
+| Rekening penjual               | stores, payouts           | mencairkan saldo     | perjanjian                  | admin, bank             |
+| Riwayat pesanan dan pembayaran | orders, payments          | layanan, pembukuan   | perjanjian, kewajiban hukum | payment gateway         |
+| IP dan perangkat               | sesi, log                 | keamanan akun        | kepentingan yang sah        | hosting, error tracking |
+| Email untuk promosi            | belum ada                 | promosi              | persetujuan                 | layanan email           |
+
+## Permintaan pengguna
+| Permintaan                        | Batas                                   | Caranya                                       |
+| --------------------------------- | --------------------------------------- | --------------------------------------------- |
+| Melihat atau meminta salinan data | 3 x 24 jam                              | halaman akun, atau email ke bantuan           |
+| Memperbaiki data                  | 3 x 24 jam                              | halaman akun                                  |
+| Menarik persetujuan               | 3 x 24 jam                              | tombol di halaman akun, link di email promosi |
+| Menghapus akun                    | langsung tidak aktif, 7 hari disamarkan | halaman akun                                  |
+Yang meminta dipastikan pemilik akunnya. Setiap permintaan dan jawabannya dicatat.
+
+## Aturan di kode
+- Kolom baru berisi data pribadi: tambah dulu barisnya di tabel atas.
+- Penjual hanya melihat alamat pesanan di tokonya. Setelah selesai 30 hari, nomor HP disamarkan di layar.
+- Data pribadi tidak masuk log, URL, atau analitik. Data production tidak dipakai di laptop.
+- Data asli tidak ditempel ke alat AI. Pakai data contoh.
+
+## Kalau bocor
+Ikuti docs/runbook.md. Pemberitahuan tertulis ke pengguna yang terdampak dan ke lembaga berwenang paling lambat 3 x 24 jam:
+data apa, kapan dan bagaimana terjadi, dan apa yang sudah dilakukan.`}
+/>
+
+<DoDont
+	dos={[
+		"Tanyakan \"dipakai untuk apa\" sebelum menambah kolom. Tidak ada jawabannya berarti tidak dikumpulkan",
+		"Kebijakan privasi ditulis dari tabel ini, dengan bahasa sehari-hari",
+		"Daftar semua layanan yang menerima data, termasuk yang ada di luar negeri",
+		"Catat kapan dan untuk apa persetujuan diberikan",
+	]}
+	donts={[
+		"Meminta NIK atau foto KTP tanpa kewajiban yang jelas",
+		"Satu centang untuk syarat, privasi, dan promosi sekaligus",
+		"Menyalin kebijakan privasi dari situs lain",
+		"Menghapus akun hanya bisa lewat chat ke admin",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa cara proyek ini memperlakukan data pribadi: [tempel docs/schema.dbml, dan daftar layanan luar yang dipakai]
+
+Aturan:
+- Temukan semua kolom, log, file, dan panggilan ke layanan luar yang memuat data pribadi. Sebutkan path-nya.
+- Untuk masing-masing: tujuannya, dasar pemrosesannya, lama simpannya, dan siapa yang menerima. Yang tidak jelas tulis "tanyakan", jangan dikarang.
+- Tandai data yang tidak dipakai, data khusus, dan data yang bocor ke log atau analitik.
+- Rancang fitur salinan data, perbaikan, penarikan persetujuan, dan hapus akun, sesuai batas di UU 27/2022.
+- Hapus akun: jelaskan yang dihapus, disamarkan, dan tetap disimpan beserta alasannya, termasuk di layanan luar.
+- Jangan menghapus atau mengubah data sekarang. Hasilnya laporan dan docs/privacy.md.
+- Tandai pertanyaan yang harus dijawab ahli hukum.`}
+/>
+
+<Sources
+	items={[
+		{ title: "UU 27/2022 Pelindungan Data Pribadi", url: "https://id.wikisource.org/wiki/Undang-Undang_Republik_Indonesia_Nomor_27_Tahun_2022" },
+		{ title: "PP 33/2026 Aturan pelaksana UU PDP (PDF)", url: "https://pemerintahdigital.id/assets/resources/PP33_2026-PeraturanPelaksanaanUU27_2022_PerlindunganDataPribadi.pdf" },
+		{ title: "SIP Law Firm: Ringkasan PP 33/2026", url: "https://siplawfirm.id/resources/pp-33-2026-pelindungan-data-pribadi" },
+	]}
+/>

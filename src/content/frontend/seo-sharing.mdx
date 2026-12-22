@@ -1,0 +1,141 @@
+<QuickPick
+	items={[
+		{ when: "Perlu dipikirkan kalau", use: "Halamannya terbuka untuk umum: produk, artikel, toko. Dashboard di balik login tidak perlu" },
+		{ when: "Next.js", use: "generateMetadata, sitemap.ts, dan robots.ts" },
+		{ when: "Nuxt", use: "useSeoMeta, dan modul @nuxtjs/seo" },
+		{ when: "Laravel", use: "Isi title dan meta di layout Blade. Sitemap dengan spatie/laravel-sitemap" },
+		{ when: "React atau Vue dengan Vite saja", use: "Pratinjau link tidak akan muncul per halaman, karena WhatsApp dan sejenisnya umumnya tidak menjalankan JavaScript" },
+		{ when: "Halaman yang tidak boleh muncul di Google", use: "noindex atau login. robots.txt saja tidak mencegahnya" },
+		{ when: "Staging", use: "Kunci dengan password, supaya tidak ikut terindeks" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Link produk dikirim ke WhatsApp"
+	nodes={["Penjual", "WhatsApp", "Aplikasi"]}
+	steps={[
+		{ from: "Penjual", to: "WhatsApp", text: "Menempel link produk di grup." },
+		{ from: "WhatsApp", to: "Aplikasi", text: "Mengambil HTML halaman itu, tanpa menjalankan JavaScript." },
+		{ from: "Aplikasi", to: "WhatsApp", text: "Judul, keterangan, dan gambar sudah ada di HTML-nya." },
+		{ from: "WhatsApp", text: "Pratinjaunya disimpan. Harga yang ditulis di sana bisa jadi basi." },
+		{ from: "Aplikasi", to: "WhatsApp", failed: true, text: "HTML kosong dari aplikasi Vite: semua link tampil sama, tanpa gambar." },
+	]}
+/>
+
+<Deliverable
+	file="src/app/products/[id]/page.tsx"
+	text={`import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import { findPublicProduct } from "@/modules/catalog/queries";
+import { formatRupiah } from "@/shared/format";
+
+type Props = { params: Promise<{ id: string }> };
+
+// Dipakai metadata dan halaman, tapi query-nya sekali saja.
+// Produk yang dihapus atau tokonya nonaktif: null, jadi 404 dan hilang dari Google.
+const getProduct = cache(findPublicProduct);
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const product = await getProduct((await params).id);
+  if (!product) notFound();
+
+  const url = "/products/" + product.id; // metadataBase diatur di layout.tsx
+  const description = "Dijual oleh " + product.storeName + ". Lihat harga dan stok terbaru.";
+  return {
+    title: product.name,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title: product.name, description, url, images: [{ url: product.imageUrl, alt: product.name }] },
+  };
+}
+
+export default async function ProductPage({ params }: Props) {
+  const product = await getProduct((await params).id);
+  if (!product) notFound();
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    image: product.imageUrl,
+    offers: {
+      "@type": "Offer",
+      price: product.price,
+      priceCurrency: "IDR",
+      availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    },
+  };
+
+  return (
+    <main>
+      {/* < diganti, supaya nama produk tidak bisa menutup tag script */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\\\u003c") }}
+      />
+      <h1>{product.name}</h1>
+      <p>{formatRupiah(product.price)}</p>
+    </main>
+  );
+}`}
+/>
+
+<Deliverable
+	title="Contoh hasil: sitemap"
+	file="src/app/sitemap.ts"
+	text={`import type { MetadataRoute } from "next";
+import { listPublicProducts } from "@/modules/catalog/queries";
+
+export const revalidate = 3600; // dibuat ulang paling sering sejam sekali
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const base = process.env.APP_URL;
+  if (!base) throw new Error("APP_URL belum diisi");
+
+  // Satu sitemap paling banyak 50.000 alamat. Lebih dari itu, pakai generateSitemaps.
+  const products = await listPublicProducts({ limit: 49_000 });
+  return [
+    { url: base },
+    ...products.map((product) => ({ url: base + "/products/" + product.id, lastModified: product.updatedAt })),
+  ];
+}`}
+/>
+
+<DoDont
+	dos={[
+		"Satu judul dan satu h1 yang berbeda untuk setiap halaman",
+		"Gambar pratinjau 1200 x 630 piksel, dengan alamat lengkap https",
+		"Pasang Google Search Console, dan kirim sitemap di sana",
+		"Alamat halaman yang berubah dialihkan dengan 301",
+	]}
+	donts={[
+		"Halaman tidak ditemukan yang membalas 200",
+		"Menulis harga di gambar atau keterangan pratinjau",
+		"Halaman hasil filter yang tak terbatas ikut terindeks",
+		"Membuat ratusan halaman tipis hanya untuk mesin pencari",
+	]}
+/>
+
+<AiPrompt
+	text={`Siapkan SEO dan pratinjau link untuk halaman publik di proyek ini: [Next.js / Nuxt / Laravel]
+
+Aturan:
+- Daftar semua route. Tandai mana yang publik, mana yang noindex, dan mana yang di balik login.
+- Setiap halaman publik: title, description, canonical, dan Open Graph dari datanya, sudah ada di HTML dari server.
+- Data terstruktur hanya untuk yang benar-benar tampil di halaman. Karakter < di dalamnya diamankan.
+- Data yang dihapus atau tidak aktif membalas 404, dan hilang dari sitemap.
+- Sitemap diambil dari database, hanya berisi halaman yang boleh diindeks.
+- Staging tidak bisa dibuka umum.
+- Buktikan dengan curl tanpa JavaScript: tampilkan title, og:title, og:image, dan status setiap jenis halaman.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Next.js: Metadata dan OG image", url: "https://nextjs.org/docs/app/getting-started/metadata-and-og-images" },
+		{ title: "Google: robots.txt", url: "https://developers.google.com/search/docs/crawling-indexing/robots/intro" },
+		{ title: "Google: noindex", url: "https://developers.google.com/search/docs/crawling-indexing/block-indexing" },
+		{ title: "Google: Data terstruktur produk", url: "https://developers.google.com/search/docs/appearance/structured-data/merchant-listing" },
+		{ title: "Open Graph protocol", url: "https://ogp.me/" },
+	]}
+/>

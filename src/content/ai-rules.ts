@@ -147,6 +147,11 @@ Jika proyek punya docs/security.md atau docs/limits.md, dokumen itu yang berlaku
 - Jangan memasang paket baru tanpa menyebut link resminya dan menunggu persetujuan. Pastikan paketnya benar-benar ada dan masih dirawat.
 - CI dan server memasang dari lockfile.
 
+## Data pribadi
+- Kolom baru berisi data pribadi harus punya tujuan dan lama simpan di docs/privacy.md.
+- Data pribadi tidak masuk log, URL, analitik, atau prompt AI.
+- Menghapus akun juga menghapus atau menyamarkan data di layanan luar.
+
 ## Header
 - Strict-Transport-Security, Content-Security-Policy dengan frame-ancestors, X-Content-Type-Options: nosniff, dan Referrer-Policy dipasang di satu tempat untuk semua halaman.
 `,
@@ -174,6 +179,7 @@ Jika proyek punya docs/schema.dbml atau docs/rules.md, nama tabel, kolom, dan st
 - Setiap daftar punya batas, maksimal 50, dengan urutan yang pasti (created_at, id).
 - Cursor membawa created_at sebagai teks, bukan Date JavaScript.
 - Index dibuat untuk query yang nyata dan dibuktikan dengan EXPLAIN ANALYZE.
+- Pencarian nama memakai pg_trgm, teks panjang memakai full-text search indonesian. Jangan menambah mesin pencari tanpa bukti PostgreSQL kurang.
 - Tidak ada query di dalam loop.
 
 ## Migrasi
@@ -217,6 +223,10 @@ Jika proyek punya docs/api.md, docs/errors.md, atau openapi.yaml, perubahan ditu
 - Selalu ada batas waktu. Ulangi hanya untuk error jaringan, 429, dan 5xx, dengan jeda makin lama. POST diulang hanya dengan idempotency key.
 - Tidak ada panggilan keluar di dalam transaksi database.
 
+## Realtime
+- Mulai dari polling dengan batas waktu. SSE atau WebSocket hanya kalau polling terbukti kurang dan hosting-nya mendukung.
+- Pesan hanya memberi tahu ada perubahan. Data diambil lewat endpoint yang mengecek izin, juga setiap tersambung lagi.
+
 ## Perubahan
 - Utamakan menambah. Menghapus, mengganti nama, atau mengubah arti field berarti versi baru.
 `,
@@ -236,6 +246,7 @@ Jika proyek punya docs/jobs.md, job baru ditambahkan ke sana dulu.
 - Job berjadwal mengambil semua yang sudah lewat batas, per kelompok kecil, dan hanya satu yang jalan pada satu waktu.
 - Jadwal ditulis di kode dengan zona waktu yang jelas. Endpoint cron dilindungi secret.
 - Di serverless, jangan menjalankan pekerjaan setelah respons tanpa queue atau after().
+- Ekspor dibaca per halaman, dan teks yang bisa jadi rumus Excel diamankan. Impor diperiksa dan disetujui sebelum disimpan.
 - Worker di-restart setiap deploy, dan perubahan isi job harus tetap bisa membaca job lama.
 `,
 	"email-notifications": `# Aturan email dan notifikasi
@@ -322,6 +333,10 @@ Jika proyek punya docs/screens.md dan docs/errors.md, keadaan layar dan tindakan
 - Kontras teks minimal 4,5:1. Informasi tidak hanya dibedakan lewat warna.
 - Dialog, menu, dan combobox memakai library yang aksesibel.
 - Animasi menghormati prefers-reduced-motion.
+
+## Halaman publik
+- Title, description, canonical, dan Open Graph ada di HTML dari server. Data yang dihapus membalas 404.
+- Halaman yang tidak boleh diindeks memakai noindex atau login, bukan hanya robots.txt.
 `,
 	deployment: `# Aturan deployment dan operasional
 

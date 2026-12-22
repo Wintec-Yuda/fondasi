@@ -1,0 +1,150 @@
+<QuickPick
+	items={[
+		{ when: "Status pesanan, angka notifikasi", use: "Tanya berkala (polling) setiap 3 sampai 30 detik. Paling sederhana, dan sering sudah cukup" },
+		{ when: "Server mengabari browser, satu arah", use: "Server-Sent Events (SSE). HTTP biasa, dan tersambung lagi sendiri" },
+		{ when: "Dua arah dan sering: chat, kursor bersama, permainan", use: "WebSocket" },
+		{ when: "Vercel atau serverless lain", use: "Layanan khusus: Supabase Realtime, Pusher, atau Ably. Function tidak cocok menahan koneksi lama" },
+		{ when: "Laravel", use: "Broadcasting dengan Reverb, dibaca Laravel Echo" },
+		{ when: "NestJS", use: "@Sse untuk satu arah, Gateway untuk WebSocket" },
+		{ when: "Go", use: "http.Flusher untuk SSE, coder/websocket untuk WebSocket" },
+		{ when: "Server lebih dari satu", use: "Butuh penghubung: Redis pub/sub atau LISTEN/NOTIFY. LISTEN perlu koneksi langsung, bukan pooler mode transaction" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Pembeli menunggu pembayaran"
+	nodes={["Browser", "Server", "Database"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "GET /orders/42 setiap 3 detik, paling lama 2 menit." },
+		{ from: "Server", to: "Database", text: "Webhook masuk: status jadi paid." },
+		{ from: "Browser", to: "Server", text: "Tanya lagi. Jawabannya paid, jadi berhenti bertanya." },
+		{ from: "Server", to: "Browser", text: "Kalau nanti memakai SSE: kirim \"ada yang berubah\", lalu browser mengambil datanya lewat API biasa." },
+		{ from: "Server", to: "Browser", failed: true, text: "Data dikirim lewat pesan saja: koneksi putus 10 detik, dan satu perubahan hilang selamanya." },
+	]}
+/>
+
+<Deliverable
+	file="src/shared/wait-for-payment.ts"
+	text={`import { api, ApiError } from "@/shared/api-client";
+
+type Order = { id: string; status: string };
+
+const wait = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    if (signal.aborted) return reject(signal.reason);
+    const stop = () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", stop);
+      resolve();
+    }, ms);
+    signal.addEventListener("abort", stop, { once: true });
+  });
+
+// Dipakai halaman "Sedang dicek" setelah pembeli kembali dari halaman bayar.
+// null berarti belum ada kabar: tampilkan "Kami kabari lewat email", bukan "Gagal".
+export async function waitForPayment(orderId: string, signal: AbortSignal, maxMs = 120_000): Promise<Order | null> {
+  const stopAt = Date.now() + maxMs;
+  while (Date.now() < stopAt) {
+    if (!document.hidden) {
+      try {
+        const order = await api<Order>("/orders/" + orderId, { signal });
+        if (order.status !== "awaiting_payment") return order;
+      } catch (error) {
+        // Koneksi putus, 429, dan 5xx dicoba lagi. Sisanya, misalnya 401, diteruskan ke halaman.
+        const temporary = error instanceof ApiError && (error.status === 0 || error.status === 429 || error.status >= 500);
+        if (!temporary) throw error;
+        if (error.retryAfter) await wait(error.retryAfter * 1000, signal);
+      }
+    }
+    await wait(3000, signal);
+  }
+  return null;
+}`}
+/>
+
+<Deliverable
+	title="Contoh hasil: SSE"
+	file="src/app/api/orders/[id]/events/route.ts"
+	text={`// SSE, kalau polling sudah tidak cukup. Untuk server yang selalu hidup, bukan serverless.
+import { can } from "@/shared/can";
+import { currentUser } from "@/modules/auth/session";
+import { findOrder } from "@/modules/orders/queries";
+import { subscribe } from "@/shared/events"; // mengembalikan fungsi untuk berhenti
+
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const user = await currentUser(request);
+  if (!user) return new Response(null, { status: 401 });
+  const order = await findOrder(id);
+  if (!order || !(await can(user, "order.view", order))) return new Response(null, { status: 404 });
+
+  const encoder = new TextEncoder();
+  let stop = () => {};
+  const stream = new ReadableStream({
+    start(controller) {
+      const send = (text: string) => controller.enqueue(encoder.encode(text));
+      const unsubscribe = subscribe("order:" + id, () => send("event: changed\\ndata: {}\\n\\n"));
+      const ping = setInterval(() => send(": ping\\n\\n"), 25_000); // supaya proxy tidak memutus
+      const expire = setTimeout(() => {
+        stop();
+        controller.close(); // browser tersambung lagi sendiri, dan izinnya dicek ulang
+      }, 5 * 60_000);
+      stop = () => {
+        unsubscribe();
+        clearInterval(ping);
+        clearTimeout(expire);
+      };
+    },
+    cancel: () => stop(),
+  });
+
+  return new Response(stream, {
+    headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" },
+  });
+}
+
+// Di browser. onopen juga jalan setiap tersambung lagi, jadi tidak ada perubahan yang terlewat.
+// const source = new EventSource("/api/orders/" + id + "/events");
+// source.onopen = refetchOrder;
+// source.addEventListener("changed", refetchOrder);`}
+/>
+
+<DoDont
+	dos={[
+		"Mulai dari polling. Pindah kalau terbukti terlalu lambat atau terlalu banyak request",
+		"Pesan hanya berisi \"berubah\". Datanya diambil lewat API yang mengecek izin",
+		"Ambil ulang data setiap kali tersambung lagi",
+		"Berhenti saat tab tidak terlihat atau halaman ditutup",
+	]}
+	donts={[
+		"WebSocket hanya untuk angka notifikasi",
+		"Mengecek izin sekali saat tersambung, lalu dianggap berlaku selamanya",
+		"Mengandalkan pesan realtime sebagai satu-satunya catatan",
+		"Polling tanpa batas waktu dan tanpa jeda saat error",
+	]}
+/>
+
+<AiPrompt
+	text={`Saya ingin [data apa] berubah di layar tanpa refresh, di [Laravel / Next.js / NestJS / Go], hosting di [Vercel / VPS]: [jelaskan seberapa cepat harus terlihat dan berapa pengguna bersamaan]
+
+Aturan:
+- Bandingkan polling, SSE, dan WebSocket untuk kasus ini. Pilih yang paling sederhana yang cukup, dan hitung perkiraan request per menitnya.
+- Pastikan pilihannya bisa jalan di hosting saya. Kalau tidak, sebutkan layanan yang dibutuhkan beserta biayanya.
+- Pesan hanya memberi tahu ada perubahan. Data diambil lewat endpoint biasa yang mengecek izin.
+- Izin dicek saat berlangganan, dan dicek lagi paling lama setiap 5 menit.
+- Tersambung lagi berarti mengambil ulang data. Ada tanda kecil saat koneksi terputus.
+- Ada batas jumlah koneksi per pengguna, dan semuanya ditutup saat halaman ditinggalkan.
+- Buat tes: koneksi putus saat ada perubahan, izin dicabut saat terhubung, dan dua server.`}
+/>
+
+<Sources
+	items={[
+		{ title: "MDN: Server-sent events", url: "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events" },
+		{ title: "MDN: WebSocket API", url: "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API" },
+		{ title: "PostgreSQL: NOTIFY", url: "https://www.postgresql.org/docs/current/sql-notify.html" },
+		{ title: "Supabase: Realtime authorization", url: "https://supabase.com/docs/guides/realtime/authorization" },
+	]}
+/>

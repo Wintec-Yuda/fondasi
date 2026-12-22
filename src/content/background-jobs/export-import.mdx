@@ -1,0 +1,97 @@
+<QuickPick
+	items={[
+		{ when: "Ekspor sampai beberapa ribu baris", use: "Langsung diunduh, dikirim sedikit demi sedikit (stream)" },
+		{ when: "Ekspor lebih banyak", use: "Job membuat filenya, disimpan di storage private, lalu link-nya dikirim" },
+		{ when: "Dibuka di Excel", use: "CSV dengan pemisah titik koma dan BOM. Excel mengikuti pemisah daftar di pengaturan Windows" },
+		{ when: "Ada nomor HP, resi, atau NIK", use: "XLSX dengan kolom teks. Di CSV, Excel menghapus angka 0 di depan dan membulatkan angka panjang" },
+		{ when: "Impor", use: "Tiga langkah: unggah, periksa, baru simpan. Pengguna melihat hasil pemeriksaannya dulu" },
+		{ when: "Library", use: "Laravel Excel, exceljs (Node.js), atau excelize (Go) untuk XLSX" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Impor 500 produk"
+	nodes={["Penjual", "Aplikasi", "Worker"]}
+	steps={[
+		{ from: "Penjual", to: "Aplikasi", text: "Mengunggah file. Belum ada yang disimpan ke katalog." },
+		{ from: "Aplikasi", to: "Worker", text: "Setiap baris diperiksa dengan skema yang sama seperti form." },
+		{ from: "Worker", to: "Penjual", text: "482 siap, 18 bermasalah: baris 37, harga harus angka." },
+		{ from: "Penjual", to: "Worker", text: "Menekan Simpan 482 produk. Dikerjakan per 100 baris." },
+		{ from: "Penjual", to: "Worker", text: "File yang sama diunggah lagi: diperbarui menurut kode, bukan dobel." },
+		{ from: "Worker", failed: true, text: "Tanpa pemeriksaan: berhenti di baris 37, 36 sudah masuk, dan tidak ada yang tahu." },
+	]}
+/>
+
+<Deliverable
+	file="src/shared/csv.ts"
+	text={`// CSV untuk dibuka manusia di Excel. Kolom teks dari pengguna bisa berisi rumus,
+// misalnya =HYPERLINK(...), jadi diberi tanda petik di depannya.
+const looksLikeFormula = /^[=+\\-@\\t\\r\\n＝＋－＠]/;
+
+function cell(value: string | number | null): string {
+  if (value === null) return "";
+  if (typeof value === "number") return String(value);
+  const safe = looksLikeFormula.test(value) ? "'" + value : value;
+  return '"' + safe.replaceAll('"', '""') + '"';
+}
+
+export const csvRow = (values: (string | number | null)[]) => values.map(cell).join(";") + "\\r\\n";
+
+type Page<T> = { rows: T[]; next: string | null };
+
+// Dibaca per halaman, jadi 200.000 baris tidak menumpuk di memori.
+export async function* csvFile<T>(
+  header: string[],
+  readPage: (cursor: string | null) => Promise<Page<T>>,
+  toRow: (item: T) => (string | number | null)[],
+) {
+  yield "\\uFEFF" + csvRow(header); // BOM, supaya huruf seperti é terbaca benar di Excel
+  let cursor: string | null = null;
+  do {
+    const page: Page<T> = await readPage(cursor);
+    yield page.rows.map((item) => csvRow(toRow(item))).join("");
+    cursor = page.next;
+  } while (cursor);
+}
+
+// Next.js: return new Response(ReadableStream.from(csvFile(...)).pipeThrough(new TextEncoderStream()), {
+//   headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="pesanan.csv"' },
+// });`}
+/>
+
+<DoDont
+	dos={[
+		"Izin ekspor sama dengan izin melihat datanya, dan dicatat di audit_events",
+		"Sediakan file contoh untuk impor",
+		"Batasi ukuran file dan jumlah baris",
+		"Link unduhan kedaluwarsa dalam 24 jam",
+	]}
+	donts={[
+		"Mengekspor kolom yang tidak diminta, apalagi data pribadi",
+		"Menyimpan setengah file tanpa memberi tahu",
+		"Membuat file besar di dalam request sampai timeout",
+		"Memisahkan kolom dengan split(\",\"). Pakai parser CSV",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan [ekspor / impor] data [sebutkan] di [Laravel / Next.js / NestJS / Go]: [tempel skema tabel, jumlah baris, dan siapa yang boleh]
+
+Aturan ekspor:
+- Baca per halaman dengan cursor dan kirim sebagai stream. Di atas [5.000] baris, pakai job dan link unduhan private.
+- Teks yang diawali =, +, -, @, tab, atau baris baru diamankan. Tanda petik digandakan.
+- Hanya kolom yang saya sebutkan, sesuai izin yang meminta.
+Aturan impor:
+- Batasi ukuran, baca dengan parser CSV atau XLSX, dan kenali pemisah koma atau titik koma.
+- Periksa semua baris dengan skema yang sama seperti form. Laporkan nomor baris, kolom, dan cara memperbaikinya.
+- Tidak ada yang tersimpan sebelum pengguna menyetujui. Simpan per kelompok dengan kunci unik, supaya aman diulang.
+- Buat tes: file kosong, judul kolom salah, tanda petik di dalam teks, baris dobel, dan file diunggah dua kali.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP: CSV Injection", url: "https://owasp.org/www-community/attacks/CSV_Injection" },
+		{ title: "Microsoft: Impor dan ekspor CSV", url: "https://support.microsoft.com/en-us/office/import-or-export-text-txt-or-csv-files-5250ac4c-663c-47ce-937b-339e391393ba" },
+		{ title: "RFC 4180: Format CSV", url: "https://www.rfc-editor.org/rfc/rfc4180" },
+	]}
+/>

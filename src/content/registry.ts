@@ -8,6 +8,7 @@ import aiWorkflowTaskBreakdown from "./ai-workflow/task-breakdown.mdx";
 import apiCallingApis from "./api/calling-apis.mdx";
 import apiErrorFormat from "./api/error-format.mdx";
 import apiIdempotency from "./api/idempotency.mdx";
+import apiRealtime from "./api/realtime.mdx";
 import apiRequestValidation from "./api/request-validation.mdx";
 import apiRestBasics from "./api/rest-basics.mdx";
 import apiStatusCodes from "./api/status-codes.mdx";
@@ -33,6 +34,7 @@ import authorizationPermissionMatrix from "./authorization/permission-matrix.mdx
 import authorizationRbac from "./authorization/rbac.mdx";
 import authorizationServerSideChecks from "./authorization/server-side-checks.mdx";
 import backgroundJobsCron from "./background-jobs/cron.mdx";
+import backgroundJobsExportImport from "./background-jobs/export-import.mdx";
 import backgroundJobsIdempotentJobs from "./background-jobs/idempotent-jobs.mdx";
 import backgroundJobsJobList from "./background-jobs/job-list.mdx";
 import backgroundJobsOutbox from "./background-jobs/outbox.mdx";
@@ -54,6 +56,7 @@ import databaseIndexes from "./database/indexes.mdx";
 import databaseMigrations from "./database/migrations.mdx";
 import databasePagination from "./database/pagination.mdx";
 import databaseRaceConditions from "./database/race-conditions.mdx";
+import databaseSearch from "./database/search.mdx";
 import databaseSoftDelete from "./database/soft-delete.mdx";
 import databaseTransactions from "./database/transactions.mdx";
 import deploymentCiCd from "./deployment/ci-cd.mdx";
@@ -80,6 +83,7 @@ import frontendApiClient from "./frontend/api-client.mdx";
 import frontendForms from "./frontend/forms.mdx";
 import frontendLoadingErrorStates from "./frontend/loading-error-states.mdx";
 import frontendRendering from "./frontend/rendering.mdx";
+import frontendSeoSharing from "./frontend/seo-sharing.mdx";
 import frontendState from "./frontend/state.mdx";
 import paymentsPaymentFlow from "./payments/payment-flow.mdx";
 import paymentsPaymentMethods from "./payments/payment-methods.mdx";
@@ -98,6 +102,7 @@ import securityCsrf from "./security/csrf.mdx";
 import securityDependencies from "./security/dependencies.mdx";
 import securityInputValidation from "./security/input-validation.mdx";
 import securityPasswordHashing from "./security/password-hashing.mdx";
+import securityPersonalData from "./security/personal-data.mdx";
 import securityRateLimiting from "./security/rate-limiting.mdx";
 import securitySecrets from "./security/secrets.mdx";
 import securitySecurityHeaders from "./security/security-headers.mdx";
@@ -131,6 +136,7 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"api/calling-apis": apiCallingApis,
 	"api/error-format": apiErrorFormat,
 	"api/idempotency": apiIdempotency,
+	"api/realtime": apiRealtime,
 	"api/request-validation": apiRequestValidation,
 	"api/rest-basics": apiRestBasics,
 	"api/status-codes": apiStatusCodes,
@@ -156,6 +162,7 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"authorization/rbac": authorizationRbac,
 	"authorization/server-side-checks": authorizationServerSideChecks,
 	"background-jobs/cron": backgroundJobsCron,
+	"background-jobs/export-import": backgroundJobsExportImport,
 	"background-jobs/idempotent-jobs": backgroundJobsIdempotentJobs,
 	"background-jobs/job-list": backgroundJobsJobList,
 	"background-jobs/outbox": backgroundJobsOutbox,
@@ -177,6 +184,7 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"database/migrations": databaseMigrations,
 	"database/pagination": databasePagination,
 	"database/race-conditions": databaseRaceConditions,
+	"database/search": databaseSearch,
 	"database/soft-delete": databaseSoftDelete,
 	"database/transactions": databaseTransactions,
 	"deployment/ci-cd": deploymentCiCd,
@@ -203,6 +211,7 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"frontend/forms": frontendForms,
 	"frontend/loading-error-states": frontendLoadingErrorStates,
 	"frontend/rendering": frontendRendering,
+	"frontend/seo-sharing": frontendSeoSharing,
 	"frontend/state": frontendState,
 	"payments/payment-flow": paymentsPaymentFlow,
 	"payments/payment-methods": paymentsPaymentMethods,
@@ -221,6 +230,7 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"security/dependencies": securityDependencies,
 	"security/input-validation": securityInputValidation,
 	"security/password-hashing": securityPasswordHashing,
+	"security/personal-data": securityPersonalData,
 	"security/rate-limiting": securityRateLimiting,
 	"security/secrets": securitySecrets,
 	"security/security-headers": securitySecurityHeaders,

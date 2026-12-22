@@ -1,0 +1,81 @@
+<QuickPick
+	items={[
+		{ when: "Sampai ratusan ribu baris", use: "PostgreSQL saja. Tidak perlu mesin pencari terpisah" },
+		{ when: "Nama produk, orang, atau toko", use: "pg_trgm: cocok di tengah kata, dan tahan salah ketik" },
+		{ when: "Artikel atau teks panjang", use: "Full-text search dengan konfigurasi indonesian. \"menjual\" dan \"penjualan\" dianggap satu kata dasar" },
+		{ when: "Kode, nomor pesanan, email", use: "Cocok persis dengan index biasa. Bukan pencarian mirip" },
+		{ when: "Banyak filter, sinonim, dan saran saat mengetik", use: "Meilisearch, Typesense, atau Elasticsearch. Datanya disalin lewat job, jadi bisa terlambat" },
+		{ when: "Mencari menurut arti, bukan kata", use: "pgvector. Tambahkan hanya kalau pencarian kata terbukti kurang" },
+		{ when: "Laravel", use: "Scout dengan driver database, atau query di bawah lewat DB::select" },
+		{ when: "Next.js, NestJS, atau Go", use: "Query di bawah lewat Drizzle sql, $queryRaw, atau pgx" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Pembeli mengetik kopi robsta"
+	nodes={["Pembeli", "Aplikasi", "PostgreSQL"]}
+	steps={[
+		{ from: "Pembeli", to: "Aplikasi", text: "Berhenti mengetik 300 milidetik, baru dikirim." },
+		{ from: "Aplikasi", to: "PostgreSQL", text: "Cari yang mengandung kata itu, atau yang mirip." },
+		{ from: "PostgreSQL", to: "Aplikasi", text: "Kopi Robusta Gayo tetap ketemu, walau salah ketik." },
+		{ from: "Aplikasi", to: "Pembeli", text: "Yang paling cocok di atas. Kata kuncinya ada di URL." },
+		{ from: "Aplikasi", to: "PostgreSQL", failed: true, text: "LIKE '%kopi%' tanpa index: semua baris dibaca di setiap ketikan." },
+	]}
+/>
+
+<Deliverable
+	file="migrations/004_product_search.sql"
+	text={`-- CONCURRENTLY tidak bisa di dalam transaksi. Matikan transaksi untuk migrasi ini.
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE INDEX CONCURRENTLY products_name_search ON products USING gin (name gin_trgm_ops);
+
+-- GET /products?q=kopi robsta
+-- $1 kata kunci
+-- $2 kata kunci yang \\, %, dan _ di dalamnya sudah diberi \\ di depan
+-- $3 batas, $4 mulai dari
+SELECT p.id, p.name, p.price, p.stock
+FROM products p
+JOIN stores s ON s.id = p.store_id AND s.status = 'active'
+WHERE p.deleted_at IS NULL
+  AND (p.name ILIKE '%' || $2 || '%' OR $1 <% p.name)
+ORDER BY p.name ILIKE '%' || $2 || '%' DESC, word_similarity($1, p.name) DESC, p.id
+LIMIT $3 OFFSET $4;
+-- $1 <% p.name: ada bagian nama yang mirip kata kunci, dengan batas bawaan 0,6.
+-- OFFSET cukup di sini, asal hasilnya dibatasi, misalnya 200 teratas.`}
+/>
+
+<DoDont
+	dos={[
+		"Minimal 3 huruf sebelum mencari. Di bawah itu, index pg_trgm tidak terpakai",
+		"Batalkan request lama saat kata kunci berubah",
+		"Catat kata kunci yang tidak ada hasilnya. Itu daftar barang yang dicari orang",
+		"Tawarkan jalan lain saat kosong: hapus filter atau lihat kategori",
+	]}
+	donts={[
+		"Memasang Elasticsearch sebelum PostgreSQL terbukti kurang",
+		"Mengambil semua data lalu mencari di browser",
+		"Memasukkan kata kunci langsung ke teks SQL",
+		"Lupa menyaring data yang dihapus atau tidak boleh dilihat",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan pencarian untuk [tabel dan kolomnya] di [Laravel / Next.js / NestJS / Go] dengan PostgreSQL: [tempel skema tabel dan perkiraan jumlah baris]
+
+Aturan:
+- Pilih antara cocok persis, pg_trgm, dan full-text search indonesian. Jelaskan alasannya dalam dua kalimat.
+- Index dibuat lewat migrasi dengan CONCURRENTLY. Buktikan terpakai dengan EXPLAIN ANALYZE pada data sebanyak perkiraan.
+- Kata kunci lewat parameter. Karakter %, _, dan \\ dari pengguna diperlakukan sebagai huruf biasa.
+- Hasil disaring sesuai izin dan status, sama seperti daftar biasa.
+- Hasil dibatasi, diurutkan dari yang paling cocok, dengan id sebagai penentu terakhir.
+- Di layar: minimal 3 huruf, tunggu 300 milidetik, batalkan request lama, simpan kata kunci di URL, dan siapkan keadaan kosong.
+- Buat tes: salah ketik satu huruf, huruf besar, kata kunci "100%", dan produk yang sudah dihapus.`}
+/>
+
+<Sources
+	items={[
+		{ title: "PostgreSQL: pg_trgm", url: "https://www.postgresql.org/docs/current/pgtrgm.html" },
+		{ title: "PostgreSQL: Full text search", url: "https://www.postgresql.org/docs/current/textsearch-intro.html" },
+		{ title: "Laravel: Scout", url: "https://laravel.com/docs/scout" },
+	]}
+/>
