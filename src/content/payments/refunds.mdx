@@ -1,0 +1,84 @@
+<QuickPick
+	items={[
+		{ when: "Kapan terjadi", use: "Pesanan batal sesudah dibayar, bayar dua kali, atau uang masuk setelah pesanan batal" },
+		{ when: "QRIS, e-wallet, dan kartu", use: "Lewat API gateway, dari job. Bukan dari tombol yang langsung memanggil gateway" },
+		{ when: "Virtual account atau lewat batas hari", use: "Minta rekening pembeli, admin mentransfer, lalu tandai refunded dengan bukti" },
+		{ when: "Gateway tidak menjawab", use: "Tetap refund_pending. Coba lagi dengan refund_key yang sama, supaya tidak kembali dua kali" },
+		{ when: "Saldo di gateway tidak cukup", use: "Coba lagi besok, dan beri tahu admin. Uangnya mungkin sudah dicairkan ke rekeningmu" },
+		{ when: "Refund sebagian", use: "Belum ada di MVP. Kalau nanti perlu, buat tabel refunds, karena satu pembayaran bisa punya beberapa" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Penjual membatalkan pesanan lunas"
+	nodes={["Penjual", "Aplikasi", "Worker", "Gateway"]}
+	steps={[
+		{ from: "Penjual", to: "Aplikasi", text: "Tekan Batalkan dan isi alasannya." },
+		{ from: "Aplikasi", text: "Satu transaksi: pesanan cancelled, stok kembali, payments refund_pending, dan job masuk outbox." },
+		{ from: "Worker", to: "Gateway", text: "Minta refund dengan refund_key dari payments.id." },
+		{ from: "Gateway", to: "Worker", text: "Tidak menjawab. Diulang dengan refund_key yang sama." },
+		{ from: "Gateway", to: "Aplikasi", text: "Berhasil: payments jadi refunded, dan pembeli dikabari." },
+		{ from: "Aplikasi", to: "Gateway", failed: true, text: "Dipanggil langsung dari tombol, dan ditekan dua kali: uang kembali dua kali." },
+	]}
+/>
+
+<Deliverable
+	file="cancel-paid-order.sql"
+	text={`-- $1 id pesanan. Dipakai tombol penjual dan job cancel-unshipped-orders.
+BEGIN;
+
+UPDATE orders SET status = 'cancelled' WHERE id = $1 AND status = 'paid' RETURNING id;
+-- Tidak ada baris? ROLLBACK, balas 409: sudah dikirim atau sudah batal.
+
+UPDATE products p SET stock = p.stock + i.qty
+FROM order_items i
+WHERE i.order_id = $1 AND p.id = i.product_id;
+
+WITH refund AS (
+  UPDATE payments SET status = 'refund_pending'
+  WHERE order_id = $1 AND status = 'paid'
+  RETURNING id
+)
+INSERT INTO outbox (job, payload)
+SELECT 'refund-payment', jsonb_build_object('payment_id', id) FROM refund;
+
+COMMIT;
+
+-- Worker, setelah gateway bilang berhasil:
+-- UPDATE payments SET status = 'refunded' WHERE id = $1 AND status = 'refund_pending';`}
+/>
+
+<DoDont
+	dos={[
+		"Beri tahu pembeli dua kali: saat diproses dan saat berhasil",
+		"Tulis perkiraan waktunya, dan sebutkan itu tergantung bank",
+		"Alert kalau refund_pending lebih dari satu hari",
+		"Simpan alasan dan siapa yang membatalkan",
+	]}
+	donts={[
+		"Menandai refunded sebelum gateway mengonfirmasi",
+		"Mengembalikan uang ke rekening yang bukan milik pembayar tanpa pemeriksaan",
+		"Mengubah status dengan tangan di database",
+		"Menghapus baris pembayaran setelah dikembalikan",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan refund di [Laravel / Next.js / NestJS / Go] dengan [Midtrans / Xendit / Stripe]: [tempel docs/rules.md dan docs/payments.md]
+
+Aturan:
+- Pembatalan, stok, status refund_pending, dan job refund disimpan dalam satu transaksi.
+- Job memanggil gateway dengan kunci tetap dari ID pembayaran, jadi aman diulang.
+- Status refunded hanya setelah gateway mengonfirmasi. Tidak ada jawaban berarti belum diketahui: tanya statusnya, jangan membuat refund baru.
+- Metode yang tidak bisa refund lewat API masuk daftar kerja admin, dengan rekening pembeli dan bukti transfer. Yang meminta dan yang menyetujui dicatat.
+- Error yang tidak akan sembuh (lewat batas hari, metode tidak didukung) berhenti diulang dan memberi tahu admin.
+- Buat tes: ditekan dua kali, gateway timeout lalu berhasil, dan penjual mengirim bersamaan dengan pembatalan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Midtrans: Refund", url: "https://docs.midtrans.com/reference/refund-transaction" },
+		{ title: "Midtrans: Direct Refund", url: "https://docs.midtrans.com/reference/direct-refund-transaction" },
+		{ title: "Stripe: Refunds", url: "https://docs.stripe.com/refunds" },
+	]}
+/>

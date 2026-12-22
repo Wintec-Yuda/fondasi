@@ -44,7 +44,8 @@ Setiap perpindahan dicatat di order_events.
 
 ## Status uang
 payments.status: pending -> paid | failed, lalu paid -> refund_pending -> refunded
-payouts.status:  requested -> paid
+failed masih bisa jadi paid kalau uangnya ternyata masuk. Uang yang diterima tidak pernah diabaikan.
+payouts.status:  requested -> paid | rejected
 Satu pesanan boleh punya beberapa percobaan bayar.
 
 ## Kalau bentrok
@@ -57,6 +58,8 @@ Satu pesanan boleh punya beberapa percobaan bayar.
 | Webhook yang sama dikirim ulang              | Diabaikan, balas 200                                                   |
 | Toko dinonaktifkan saat ada pesanan berjalan | Produk disembunyikan, pesanan berjalan diselesaikan, pencairan ditahan |
 | Dua pencairan diajukan bersamaan             | Saldo dikunci dulu, yang melebihi saldo 422                            |
+| Refund gagal di gateway                      | Tetap refund_pending, dicoba lagi, admin diberi tahu setelah 1 hari    |
+| Transfer pencairan gagal, rekening salah     | Ditolak dengan alasan, saldo kembali utuh                              |
 
 ## Angka (contoh, owner yang memutuskan)
 - Batas bayar 24 jam, batas kirim 3 hari, selesai otomatis 7 hari setelah dikirim

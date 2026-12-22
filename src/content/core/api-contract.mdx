@@ -79,6 +79,7 @@ Penjual = pemilik dan staf toko itu. Rincian izin dan balasan 403/404 ada di doc
 | POST   | /admin/stores/{id}/suspend      | admin            | 204                                                       |
 | GET    | /admin/payouts                  | admin            | filter status                                             |
 | POST   | /admin/payouts/{id}/pay         | admin            | 204, 409 jika sudah ditandai                              |
+| POST   | /admin/payouts/{id}/reject      | admin            | alasan, 204, 409 jika sudah diproses                      |
 | POST   | /webhooks/payment               | gateway          | cek tanda tangan, dobel dibalas 200                       |`}
 />
 

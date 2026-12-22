@@ -45,6 +45,8 @@
 | Penjual mengirim saat sistem membatalkan     | hanya satu yang menang, yang kedua 409                |
 | Toko dinonaktifkan saat ada pesanan berjalan | pesanan baru 422, pesanan berjalan tetap bisa dikirim |
 | Dua pencairan diajukan bersamaan             | saldo tidak pernah minus, yang kedua 422              |
+| Refund gagal di gateway                      | tetap refund_pending, tidak dianggap selesai          |
+| Transfer pencairan gagal, rekening salah     | rejected, saldo kembali tepat sekali                  |
 | Job dijalankan dua kali                      | hasilnya sama dengan sekali                           |
 | Tes izin                                     | semua baris docs/access-tests.md                      |
 

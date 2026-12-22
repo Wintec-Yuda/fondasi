@@ -1,0 +1,123 @@
+<QuickPick
+	items={[
+		{ when: "Cara menyimpan saldo", use: "Catatan masuk dan keluar. Saldo adalah jumlahnya, bukan satu angka yang ditimpa" },
+		{ when: "Kapan uang masuk saldo", use: "Saat pesanan completed, bukan saat dibayar. Sebelum itu masih bisa batal" },
+		{ when: "Salah catat", use: "Tambah catatan pembalik. Baris lama tidak diubah atau dihapus" },
+		{ when: "Dua pencairan bersamaan", use: "Kunci baris tokonya dulu, baru hitung saldo" },
+		{ when: "Rekening salah", use: "Tolak pencairan dengan alasan, dan saldonya kembali lewat payout_return" },
+		{ when: "Transfer otomatis lewat API", use: "Tidak ada jawaban berarti belum diketahui. Yang sudah berhasil pun bisa dibatalkan bank, jadi dengarkan webhook-nya" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Pesanan 100.000, ongkir 10.000"
+	nodes={["Pesanan", "Catatan saldo", "Pemilik"]}
+	steps={[
+		{ from: "Pesanan", to: "Catatan saldo", text: "Selesai: +110.000 order_income, lalu -5.000 commission." },
+		{ from: "Catatan saldo", to: "Pemilik", text: "Saldo 105.000." },
+		{ from: "Pemilik", to: "Catatan saldo", text: "Cairkan 100.000. Toko dikunci, saldo cukup, dicatat -100.000." },
+		{ from: "Pemilik", to: "Catatan saldo", text: "Di tab lain, cairkan 100.000 lagi: saldo tinggal 5.000, ditolak 422." },
+		{ from: "Catatan saldo", failed: true, text: "Satu kolom balance yang dibaca lalu ditimpa: dua-duanya lolos, dan tokonya menerima 200.000." },
+	]}
+/>
+
+<Deliverable
+	file="migrations/003_balance.sql"
+	text={`CREATE TABLE payouts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  store_id uuid NOT NULL REFERENCES stores ON DELETE RESTRICT,
+  idempotency_key text NOT NULL,
+  amount bigint NOT NULL CHECK (amount > 0),
+  bank_account text NOT NULL,
+  status text NOT NULL DEFAULT 'requested' CHECK (status IN ('requested', 'paid', 'rejected')),
+  UNIQUE (store_id, idempotency_key)
+);
+
+CREATE TABLE balance_entries (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  store_id uuid NOT NULL REFERENCES stores ON DELETE RESTRICT,
+  order_id uuid REFERENCES orders ON DELETE RESTRICT,
+  payout_id uuid REFERENCES payouts ON DELETE RESTRICT,
+  kind text NOT NULL,
+  amount bigint NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (order_id, kind),
+  UNIQUE (payout_id, kind),
+  CONSTRAINT kind_matches_source CHECK (
+    (kind = 'order_income' AND order_id IS NOT NULL AND payout_id IS NULL AND amount > 0) OR
+    (kind = 'commission' AND order_id IS NOT NULL AND payout_id IS NULL AND amount <= 0) OR
+    (kind = 'payout' AND payout_id IS NOT NULL AND order_id IS NULL AND amount < 0) OR
+    (kind = 'payout_return' AND payout_id IS NOT NULL AND order_id IS NULL AND amount > 0)
+  )
+);
+CREATE INDEX balance_entries_store ON balance_entries (store_id);`}
+/>
+
+<Deliverable
+	title="Contoh hasil: pencairan"
+	file="request-payout.sql"
+	text={`-- $1 toko, $2 idempotency key, $3 jumlah
+BEGIN;
+
+SELECT id FROM stores WHERE id = $1 AND status = 'active' FOR UPDATE;
+-- Tidak ada baris? ROLLBACK, balas 409: toko nonaktif.
+
+INSERT INTO payouts (store_id, idempotency_key, amount, bank_account)
+SELECT s.id, $2, $3::bigint, s.bank_account
+FROM stores s
+WHERE s.id = $1
+  AND (SELECT coalesce(sum(amount), 0) FROM balance_entries WHERE store_id = $1) >= $3::bigint
+ON CONFLICT (store_id, idempotency_key) DO NOTHING
+RETURNING id;
+-- Tidak ada baris? ROLLBACK. Key-nya sudah ada: kirim yang lama. Tidak ada: 422 saldo kurang.
+
+INSERT INTO balance_entries (store_id, payout_id, kind, amount)
+VALUES ($1, $4, 'payout', -$3::bigint);
+
+COMMIT;
+
+-- Admin menolak. $1 id pencairan. Alasannya dicatat di audit_events, di transaksi yang sama.
+WITH rejected AS (
+  UPDATE payouts SET status = 'rejected' WHERE id = $1 AND status = 'requested'
+  RETURNING id, store_id, amount
+)
+INSERT INTO balance_entries (store_id, payout_id, kind, amount)
+SELECT store_id, id, 'payout_return', amount FROM rejected;
+-- Tidak ada baris yang masuk? Balas 409: sudah diproses.`}
+/>
+
+<DoDont
+	dos={[
+		"Tampilkan riwayatnya ke pemilik, bukan hanya angkanya",
+		"Pesanan selesai dan catatan saldonya disimpan dalam satu transaksi",
+		"Rekening disalin ke pencairan, supaya tidak berubah di tengah jalan",
+		"Admin yang mentransfer dan yang memeriksa sebaiknya orang berbeda",
+	]}
+	donts={[
+		"Kolom balance yang ditambah dan dikurangi langsung",
+		"Mencairkan sebelum pesanan selesai",
+		"Mengurangi saldo baru setelah transfer berhasil",
+		"Mengubah catatan lama supaya cocok",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan saldo dan pencairan penjual di [Laravel / Next.js / NestJS / Go] dengan PostgreSQL: [tempel docs/rules.md dan docs/schema.dbml]
+
+Aturan:
+- Saldo dihitung dari balance_entries yang hanya bisa ditambah. Tidak ada kolom saldo yang ditimpa.
+- Pesanan selesai menulis order_income dan commission di transaksi yang sama. Komisi 5% dari subtotal, dibulatkan ke bawah.
+- Kunci unik (order_id, kind) dan (payout_id, kind) mencegah pencatatan dobel.
+- Pencairan: kunci baris toko, pastikan toko aktif, hitung saldo, simpan payouts dan catatan minus sekaligus. Saldo kurang 422, Idempotency-Key sama mengembalikan pencairan yang sudah ada.
+- Penolakan mengembalikan saldo dengan payout_return, tepat sekali, dan menyimpan alasannya.
+- Semua aksi admin dicatat di audit_events.
+- Buat tes dengan dua koneksi: dua pencairan bersamaan tidak pernah membuat saldo minus.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Stripe: Balance transactions", url: "https://docs.stripe.com/reports/balance-transaction-types" },
+		{ title: "Xendit: Payout status", url: "https://docs.xendit.co/docs/payout-status-lifecycle" },
+		{ title: "PostgreSQL: Explicit locking", url: "https://www.postgresql.org/docs/current/explicit-locking.html" },
+	]}
+/>

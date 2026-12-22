@@ -4,7 +4,7 @@
 		{ when: "Proses yang berat", use: "Simpan event, balas 2xx cepat, proses lewat queue" },
 		{ when: "Mengirim webhook sendiri", use: "Tanda tangan HMAC, timestamp, ID event, dan retry" },
 		{ when: "Go", use: "Body mentah dengan io.ReadAll, HMAC dengan crypto/hmac, bandingkan dengan hmac.Equal (atau SDK resmi seperti stripe-go)" },
-		{ when: "Midtrans", use: "signature_key di dalam body: SHA512 dari order_id, status_code, gross_amount, dan server key" },
+		{ when: "Midtrans", use: "signature_key di dalam body: SHA512 dari order_id, status_code, gross_amount, dan server key. Kalau gagal, dikirim ulang paling banyak 5 kali, sekitar 6 jam" },
 		{ when: "Xendit", use: "Bandingkan header x-callback-token dengan token di dashboard" },
 		{ when: "Laravel, NestJS, atau Next.js", use: "Butuh body mentah: getContent(), rawBody: true, atau await request.text()" },
 		{ when: "Webhook tidak pernah datang", use: "Job yang menanyakan status pembayaran pending ke penyedia, misalnya setiap 15 menit" },

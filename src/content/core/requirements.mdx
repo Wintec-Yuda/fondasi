@@ -61,19 +61,19 @@ S8  Sebagai penjual, saya ingin mengirim pesanan dengan nomor resi, atau membata
 S9  Sebagai pembeli, saya ingin mengonfirmasi barang diterima.
 S10 Sebagai pemilik, saya ingin melihat saldo dan mencairkannya ke rekening.
 S11 Sebagai admin, saya ingin menonaktifkan toko yang bermasalah.
-S12 Sebagai admin, saya ingin menandai pencairan yang sudah ditransfer.
+S12 Sebagai admin, saya ingin menandai pencairan yang sudah ditransfer, atau menolaknya dengan alasan.
 
 ## Role × aksi (penjual = pemilik dan staf)
-| Aksi                        | Pembeli  | Staf         | Pemilik      | Admin |
-| --------------------------- | -------- | ------------ | ------------ | ----- |
-| Pesan, bayar, konfirmasi    | miliknya | -            | -            | -     |
-| Batalkan sebelum dibayar    | miliknya | -            | -            | -     |
-| Batalkan sesudah dibayar    | -        | toko sendiri | toko sendiri | -     |
-| Kelola produk dan stok      | -        | toko sendiri | toko sendiri | -     |
-| Kirim pesanan               | -        | toko sendiri | toko sendiri | -     |
-| Kelola staf, cairkan saldo  | -        | -            | toko sendiri | -     |
-| Nonaktifkan toko            | -        | -            | -            | ya    |
-| Tandai pencairan ditransfer | -        | -            | -            | ya    |
+| Aksi                                     | Pembeli  | Staf         | Pemilik      | Admin |
+| ---------------------------------------- | -------- | ------------ | ------------ | ----- |
+| Pesan, bayar, konfirmasi                 | miliknya | -            | -            | -     |
+| Batalkan sebelum dibayar                 | miliknya | -            | -            | -     |
+| Batalkan sesudah dibayar                 | -        | toko sendiri | toko sendiri | -     |
+| Kelola produk dan stok                   | -        | toko sendiri | toko sendiri | -     |
+| Kirim pesanan                            | -        | toko sendiri | toko sendiri | -     |
+| Kelola staf, cairkan saldo               | -        | -            | toko sendiri | -     |
+| Nonaktifkan toko                         | -        | -            | -            | ya    |
+| Tandai pencairan ditransfer atau ditolak | -        | -            | -            | ya    |
 
 ## Alur uang (diputuskan owner, angkanya contoh)
 1. Pembeli membayar ke payment gateway, belum ke penjual.
@@ -84,13 +84,14 @@ S12 Sebagai admin, saya ingin menandai pencairan yang sudah ditransfer.
 ## Aturan bisnis
 Batas waktu, stok, dan perpindahan status ada di docs/rules.md.
 - Ongkir satu tarif per toko.
+- Metode bayar MVP hanya yang bisa dikembalikan otomatis: QRIS dan e-wallet (docs/payments.md).
 - Harga, nama produk, ongkir, dan alamat di pesanan tidak berubah walau aslinya diubah.
 
 ## Di luar MVP (backlog)
 - Chat, voucher, ulasan, ongkir otomatis, multi-toko dalam satu checkout, pencairan otomatis
 
 ## Pertanyaan terbuka
-- Biaya payment gateway ditanggung pembeli, penjual, atau marketplace?
+- Biaya payment gateway ditanggung penjual atau marketplace? Untuk QRIS, tidak boleh dibebankan ke pembeli.
 - Menahan uang pembeli bisa terikat aturan pembayaran. Apakah gateway punya fitur split payment atau escrow?`}
 />
 

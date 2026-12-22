@@ -32,6 +32,7 @@ CREATE TABLE stores (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL CHECK (char_length(name) BETWEEN 3 AND 60),
   shipping_fee bigint NOT NULL CHECK (shipping_fee >= 0),
+  bank_account text NOT NULL DEFAULT '', -- diisi saat membuka toko
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended')),
   created_at timestamptz NOT NULL DEFAULT now()
 );
@@ -71,6 +72,7 @@ CREATE TABLE payments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id uuid NOT NULL REFERENCES orders ON DELETE RESTRICT,
   gateway_ref text NOT NULL UNIQUE,
+  method text, -- terisi dari webhook
   amount bigint NOT NULL CHECK (amount > 0),
   status text NOT NULL CHECK (status IN ('pending', 'paid', 'failed', 'refund_pending', 'refunded'))
 );

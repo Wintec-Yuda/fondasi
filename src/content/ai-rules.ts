@@ -399,4 +399,35 @@ Terapkan aturan ini di setiap tugas dalam proyek ini.
 - Satu commit satu hal. Jangan commit atau push tanpa diminta.
 - Jangan force push, reset --hard, atau clean -f tanpa izin.
 `,
+	payments: `# Aturan pembayaran
+
+Sumber: Fondasi (https://fondasi.vercel.app/payments), merangkum dokumentasi Midtrans, Xendit, Stripe, dan Bank Indonesia.
+Terapkan aturan ini setiap kali menulis kode yang menerima, mengembalikan, mencatat, atau mencairkan uang.
+Jika proyek punya docs/payments.md dan docs/rules.md, metode, batas waktu, dan statusnya mengikuti dokumen itu.
+
+## Menerima
+- Nomor kartu dan CVV tidak pernah masuk ke server, log, atau database. Pakai halaman bayar milik gateway.
+- Jumlah tagihan dihitung dari database. Uang disimpan sebagai angka bulat.
+- Baris pembayaran dibuat sebelum memanggil gateway, dan ID-nya menjadi referensi.
+- Lunas hanya dari webhook yang terverifikasi atau API status gateway, tidak pernah dari browser.
+- Webhook dan job pengecek memakai satu fungsi: kunci pesanan, cocokkan jumlah, ubah status dengan syarat status asal.
+- Uang yang masuk untuk pesanan batal atau sudah lunas dikembalikan, tidak diabaikan.
+
+## Mengembalikan
+- Pembatalan, stok, refund_pending, dan job refund ada dalam satu transaksi.
+- Refund diulang dengan kunci yang sama. Tidak ada jawaban berarti belum diketahui.
+- refunded hanya setelah gateway mengonfirmasi.
+
+## Saldo dan pencairan
+- Saldo adalah jumlah catatan yang hanya bisa ditambah, dengan kunci unik per kejadian. Koreksi memakai catatan pembalik.
+- Pencairan mengunci baris toko, memeriksa saldo, dan mencatat minus dalam satu transaksi.
+
+## Memeriksa
+- Ada pencocokan harian dengan laporan gateway, per transaksi dan dua arah. Selisih menahan pencairan.
+- Jangan memperbaiki uang dengan mengubah tabel langsung.
+- Wajib ada tes: webhook dobel, jumlah berbeda, bayar setelah batal, refund dobel, dan dua pencairan bersamaan.
+
+## Batas
+- Jangan memakai key production atau melakukan transaksi asli tanpa izin pengguna.
+`,
 };

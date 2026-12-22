@@ -152,6 +152,19 @@ export const topics: Topic[] = [
 		],
 	},
 	{
+		slug: "payments",
+		title: "Pembayaran",
+		summary: "Menerima, mengembalikan, dan mencocokkan uang tanpa ada yang hilang atau tercatat dua kali.",
+		subtopics: [
+			{ slug: "payment-methods", title: "Pilih cara bayar", summary: "QRIS dan e-wallet dulu, karena uangnya bisa dikembalikan otomatis. Cocokkan batas refund dengan batas pesanan.", level: "required", ready: true },
+			{ slug: "payment-flow", title: "Alur bayar", summary: "Lunas hanya dari webhook atau API gateway, lewat satu fungsi yang mengunci pesanan dan mencocokkan jumlah.", level: "required", ready: true },
+			{ slug: "refunds", title: "Refund", summary: "Pembatalan dan job refund disimpan sekaligus, diulang dengan kunci yang sama, selesai setelah gateway mengonfirmasi.", level: "required", ready: true },
+			{ slug: "seller-balance", title: "Saldo & pencairan", summary: "Saldo adalah jumlah catatan masuk dan keluar. Pencairan mengunci toko dulu supaya tidak bisa minus.", level: "important", ready: true },
+			{ slug: "reconciliation", title: "Mencocokkan uang", summary: "Bandingkan database dengan laporan gateway setiap hari, dua arah, per transaksi.", level: "important", ready: true },
+			{ slug: "subscriptions", title: "Langganan", summary: "Akses ditentukan dari tanggal habis, satu tagihan per periode, dan ada masa tenggang.", level: "advanced", ready: true },
+		],
+	},
+	{
 		slug: "email-notifications",
 		title: "Email & Notifikasi",
 		summary: "Mengirim pesan ke pengguna supaya sampai, cepat, dan tidak masuk spam.",

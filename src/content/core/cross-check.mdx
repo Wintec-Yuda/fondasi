@@ -50,7 +50,7 @@
 | S9    | /orders/:id                       | POST /orders/{id}/confirm                                                                                                                                              | orders, balance_entries                         |
 | S10   | /seller/balance                   | GET /stores/{id}/balance, POST /stores/{id}/payouts                                                                                                                    | balance_entries, payouts                        |
 | S11   | /admin/stores                     | GET /admin/stores, POST /admin/stores/{id}/suspend                                                                                                                     | stores, audit_events                            |
-| S12   | /admin/payouts                    | GET /admin/payouts, POST /admin/payouts/{id}/pay                                                                                                                       | payouts, audit_events                           |
+| S12   | /admin/payouts                    | GET /admin/payouts, POST /admin/payouts/{id}/pay, POST /admin/payouts/{id}/reject                                                                                      | payouts, audit_events                           |
 
 ## Status yang dijalankan sistem
 | Perpindahan                   | Pemicu                 |

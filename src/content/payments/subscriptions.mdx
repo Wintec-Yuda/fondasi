@@ -1,0 +1,85 @@
+<QuickPick
+	items={[
+		{ when: "Pembeli di Indonesia", use: "Sering lebih cocok bayar di muka: 1, 3, atau 12 bulan lewat QRIS, dengan pengingat sebelum habis" },
+		{ when: "Tagih otomatis", use: "Butuh kartu atau e-wallet yang mendukung tokenisasi, dan persetujuan pengguna" },
+		{ when: "Pelanggan luar negeri", use: "Stripe Billing. Jangan membuat mesin tagihan sendiri" },
+		{ when: "Yang menentukan akses", use: "Tanggal paid_until, bukan status langganan" },
+		{ when: "Gagal bayar", use: "Tenggang beberapa hari dengan pengingat, baru dibatasi. Datanya jangan langsung dihapus" },
+		{ when: "Ganti paket", use: "Naik paket: berlaku sekarang. Turun paket: berlaku di periode berikutnya" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Langganan yang gagal diperpanjang"
+	nodes={["Job", "Pengguna", "Aplikasi"]}
+	steps={[
+		{ from: "Job", to: "Pengguna", text: "Tujuh hari sebelum habis: pengingat dan link bayar." },
+		{ from: "Job", to: "Aplikasi", text: "Hari ini habis dan belum dibayar: past_due, akses masih jalan 3 hari." },
+		{ from: "Pengguna", to: "Aplikasi", text: "Membayar di hari kedua. paid_until bertambah 30 hari dari tanggal habis yang lama." },
+		{ from: "Job", to: "Aplikasi", text: "Kalau tidak dibayar sampai tenggang lewat: canceled, dan aplikasi hanya bisa dibaca." },
+		{ from: "Aplikasi", failed: true, text: "Akses dicek dari status saja, dan job-nya mati seminggu: semua orang gratis." },
+	]}
+/>
+
+<Deliverable
+	file="docs/subscriptions.md"
+	text={`# Langganan (contoh: paket Pro 50.000 per bulan)
+
+## Status
+| Status   | Artinya                                 | Akses                      |
+| -------- | --------------------------------------- | -------------------------- |
+| active   | sudah dibayar                           | penuh sampai paid_until    |
+| past_due | lewat paid_until, dalam tenggang 3 hari | penuh, dengan peringatan   |
+| canceled | tidak dilanjutkan                       | hanya baca, data tetap ada |
+
+Akses Pro = sekarang < paid_until + 3 hari. Dihitung setiap request, jadi tetap benar walau job terlambat.
+
+## Aturan
+- Satu tagihan per periode: UNIQUE (subscription_id, period_start). Job yang jalan dua kali tidak menagih dua kali.
+- Harga disalin ke tagihan. Harga baru berlaku di periode berikutnya, dan diberitahukan sebelumnya.
+- Bayar lebih awal: periode baru dimulai dari paid_until lama, bukan dari hari ini.
+- Bayar setelah canceled: periode baru dimulai hari ini.
+- Berhenti langganan: sama mudahnya dengan mendaftar. Akses tetap sampai paid_until.
+
+## Pesan
+- H-7 dan H-1: akan habis, berapa, dan link bayar
+- Hari H: belum dibayar, akses sampai tanggal X
+- Setelah bayar: struk dan tanggal habis yang baru`}
+/>
+
+<DoDont
+	dos={[
+		"Tampilkan tanggal habis dan harga berikutnya di halaman akun",
+		"Kirim struk setiap kali membayar",
+		"Simpan riwayat semua tagihan",
+		"Uji akhir bulan: mulai 31 Januari, lalu periode berikutnya",
+	]}
+	donts={[
+		"Tombol berhenti yang disembunyikan",
+		"Menghapus data begitu gagal bayar",
+		"Menaikkan harga tanpa pemberitahuan",
+		"Menyimpan nomor kartu untuk ditagih sendiri",
+	]}
+/>
+
+<AiPrompt
+	text={`Rancang langganan untuk aplikasi saya: [jelaskan paket, harga, dan negara penggunanya]
+
+Aturan:
+- Bandingkan bayar di muka dengan pengingat dan tagih otomatis, sesuai metode bayar yang dipakai pengguna saya.
+- Akses ditentukan dari paid_until ditambah masa tenggang, dihitung di server setiap request.
+- Satu tagihan per periode dengan kunci unik. Harga disalin ke tagihan.
+- Tulis tabel status, akibatnya untuk akses, dan aturan bayar lebih awal, terlambat, naik paket, turun paket, dan berhenti.
+- Pengingat dan pergantian status dikerjakan job yang aman dijalankan dua kali.
+- Lunas hanya dari webhook atau API gateway, memakai alur pembayaran yang sama.
+- Buat tes dengan jam palsu untuk akhir bulan, tahun kabisat, tenggang, dan job yang terlambat.
+Keluarkan docs/subscriptions.md, lalu tabel dan kodenya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Stripe: How subscriptions work", url: "https://docs.stripe.com/billing/subscriptions/overview" },
+		{ title: "Stripe: Smart Retries", url: "https://docs.stripe.com/billing/revenue-recovery/smart-retries" },
+		{ title: "Midtrans: Recurring", url: "https://docs.midtrans.com/docs/snap-advanced-feature" },
+	]}
+/>

@@ -1,0 +1,86 @@
+<QuickPick
+	items={[
+		{ when: "Baru mulai di Indonesia", use: "Satu payment gateway (Midtrans, Xendit, dan sejenisnya) dengan halaman bayar milik mereka" },
+		{ when: "QRIS", use: "Pilihan pertama. Semua bank dan e-wallet bisa memindai, dan refund-nya bisa lewat API" },
+		{ when: "Virtual account", use: "Banyak dipakai untuk nominal besar, tapi umumnya tidak bisa dikembalikan otomatis. Kamu perlu meminta rekening pembeli" },
+		{ when: "Kartu", use: "Untuk pembeli luar negeri dan langganan. Nomor kartu tidak pernah lewat servermu" },
+		{ when: "Transfer manual dan kirim bukti", use: "Hanya untuk usaha kecil. Bukti transfer mudah dipalsukan, jadi cek mutasinya" },
+		{ when: "Marketplace atau titip uang", use: "Pakai fitur split atau sub-akun milik gateway. Menampung uang orang lain bisa butuh izin Bank Indonesia, jadi tanyakan dulu ke mereka" },
+		{ when: "Pengguna di luar negeri", use: "Stripe. Cek dulu negara badan usahamu didukung" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Pilih metode dari cara mengembalikannya"
+	nodes={["Pembeli", "Aplikasi", "Gateway"]}
+	steps={[
+		{ from: "Pembeli", to: "Gateway", text: "Membayar 150.000 dengan QRIS." },
+		{ from: "Aplikasi", text: "Dua hari kemudian penjual membatalkan. Uangnya harus kembali." },
+		{ from: "Aplikasi", to: "Gateway", text: "Refund lewat API. Masih di dalam batas 7 hari, jadi berhasil." },
+		{ from: "Aplikasi", to: "Pembeli", failed: true, text: "Kalau tadi dibayar dengan virtual account: \"Tolong kirim nomor rekeningmu.\" Admin mentransfer satu per satu." },
+	]}
+/>
+
+<Deliverable
+	file="docs/payments.md"
+	text={`# Marketplace: keputusan pembayaran
+
+## Metode
+| Metode          | MVP   | Batas refund lewat API            | Alasan                                  |
+| --------------- | ----- | --------------------------------- | --------------------------------------- |
+| QRIS            | ya    | 7 hari, atau 45 hari sesama GoPay | semua bank bisa, refund otomatis        |
+| E-wallet        | ya    | tergantung merek, mulai 7 hari    | refund otomatis                         |
+| Virtual account | nanti | tidak ada                         | butuh form rekening dan transfer manual |
+| Kartu           | nanti | tergantung bank                   | perlu urusan sengketa (chargeback)      |
+
+Batas kirim 3 hari lebih pendek dari batas refund 7 hari, jadi pembatalan otomatis selalu sempat dikembalikan.
+Kalau batas kirim diperpanjang, periksa lagi tabel ini. Angkanya contoh dari Midtrans.
+
+## Keputusan
+- Halaman bayar milik gateway. Aplikasi tidak pernah menerima nomor kartu.
+- Uang penjual ditahan di gateway lewat fitur split atau sub-akun, bukan di rekening kita.
+- Biaya gateway ditanggung marketplace, sudah termasuk di komisi 5%.
+- Batas bayar di gateway disamakan dengan batas pesanan: 24 jam.
+
+## Ditanyakan ke gateway sebelum mulai
+- [ ] Jenis usaha kita diterima? Dokumen apa yang diminta?
+- [ ] Bisa split payment untuk marketplace? Siapa yang memegang izinnya?
+- [ ] Biaya per metode, dan kapan uang masuk rekening?
+- [ ] Metode mana yang bisa refund lewat API, sampai berapa hari, dan apakah biayanya kembali?`}
+/>
+
+<DoDont
+	dos={[
+		"Pilih metode dari cara mengembalikan uangnya, bukan hanya dari biayanya",
+		"Daftar ke gateway di minggu pertama, karena verifikasinya bisa lama",
+		"Hitung biaya terhadap margin, terutama untuk barang murah",
+		"Baca tarif QRIS terbaru di situs Bank Indonesia",
+	]}
+	donts={[
+		"Menyimpan atau mencatat nomor kartu dan CVV",
+		"Menampung uang penjual di rekening pribadi",
+		"Menambahkan biaya QRIS ke tagihan pembeli",
+		"Memasang lima gateway sekaligus di awal",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya memilih cara pembayaran untuk aplikasi ini: [jelaskan yang dijual, harga rata-rata, siapa yang menerima uangnya, dan negaranya]
+
+Aturan:
+- Bandingkan metode dari: siapa yang bisa memakainya, biaya, kapan uang masuk, bisa refund otomatis atau tidak, dan sampai berapa hari.
+- Cocokkan batas refund dengan batas waktu pesanan di docs/rules.md. Sebutkan kalau tidak cukup.
+- Kalau uang diteruskan ke pihak lain, jelaskan pilihan split atau sub-akun dan pertanyaan izin yang harus saya ajukan ke gateway.
+- Halaman bayar memakai milik gateway. Tidak ada data kartu di server saya.
+- Ambil tarif dan batas dari halaman resmi, sertakan link dan tanggalnya. Yang tidak ditemukan tulis "tanyakan ke gateway".
+Keluarkan docs/payments.md.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Midtrans: Refund dan batas harinya", url: "https://docs.midtrans.com/reference/refund-transaction" },
+		{ title: "Xendit: XenPlatform", url: "https://docs.xendit.co/docs/xenplatform-overview" },
+		{ title: "Bank Indonesia: Biaya (MDR) QRIS", url: "https://www.bi.go.id/id/publikasi/ruang-media/cerita-bi/Pages/mdr-qris.aspx" },
+		{ title: "Bank Indonesia: Penyedia Jasa Pembayaran", url: "https://www.bi.go.id/id/publikasi/peraturan/Pages/PBI_230621.aspx" },
+	]}
+/>

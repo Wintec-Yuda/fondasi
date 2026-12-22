@@ -65,6 +65,7 @@ admin     users.is_admin
 | store.suspend    | POST /admin/stores/{id}/suspend        | admin                  | -                                                  |
 | payout.view_all  | GET /admin/payouts                     | admin                  | -                                                  |
 | payout.mark_paid | POST /admin/payouts/{id}/pay           | admin                  | requested                                          |
+| payout.reject    | POST /admin/payouts/{id}/reject        | admin                  | requested                                          |
 
 Webhook gateway bukan pengguna: yang dicek tanda tangannya. Job sistem dicatat dengan actor_id kosong.
 

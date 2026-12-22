@@ -208,6 +208,7 @@ Table payments {
   id uuid [pk]
   order_id uuid [not null, ref: > orders.id]
   gateway_ref text [unique, not null, note: 'mencegah webhook dobel']
+  method text [note: 'qris, ewallet, dan lainnya, terisi dari webhook']
   amount bigint [not null]
   status text [not null, note: 'pending, paid, failed, refund_pending, refunded']
 }
@@ -217,7 +218,7 @@ Table payouts {
   idempotency_key text [not null]
   amount bigint [not null]
   bank_account text [not null, note: 'snapshot']
-  status text [not null, note: 'requested, paid']
+  status text [not null, note: 'requested, paid, rejected']
   indexes { (store_id, idempotency_key) [unique] }
 }
 Table balance_entries {
@@ -225,9 +226,12 @@ Table balance_entries {
   store_id uuid [not null, ref: > stores.id]
   order_id uuid [ref: > orders.id]
   payout_id uuid [ref: > payouts.id]
-  kind text [not null, note: 'order_income, commission, payout']
+  kind text [not null, note: 'order_income, commission, payout, payout_return']
   amount bigint [not null, note: 'plus: pesanan selesai, minus: komisi dan pencairan']
-  indexes { (order_id, kind) [unique] }
+  indexes {
+    (order_id, kind) [unique]
+    (payout_id, kind) [unique]
+  }
 }
 
 // ===== Pengiriman =====

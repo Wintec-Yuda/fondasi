@@ -81,6 +81,12 @@ import frontendForms from "./frontend/forms.mdx";
 import frontendLoadingErrorStates from "./frontend/loading-error-states.mdx";
 import frontendRendering from "./frontend/rendering.mdx";
 import frontendState from "./frontend/state.mdx";
+import paymentsPaymentFlow from "./payments/payment-flow.mdx";
+import paymentsPaymentMethods from "./payments/payment-methods.mdx";
+import paymentsReconciliation from "./payments/reconciliation.mdx";
+import paymentsRefunds from "./payments/refunds.mdx";
+import paymentsSellerBalance from "./payments/seller-balance.mdx";
+import paymentsSubscriptions from "./payments/subscriptions.mdx";
 import performanceCacheInvalidation from "./performance/cache-invalidation.mdx";
 import performanceCdn from "./performance/cdn.mdx";
 import performanceMeasureFirst from "./performance/measure-first.mdx";
@@ -192,6 +198,12 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"frontend/loading-error-states": frontendLoadingErrorStates,
 	"frontend/rendering": frontendRendering,
 	"frontend/state": frontendState,
+	"payments/payment-flow": paymentsPaymentFlow,
+	"payments/payment-methods": paymentsPaymentMethods,
+	"payments/reconciliation": paymentsReconciliation,
+	"payments/refunds": paymentsRefunds,
+	"payments/seller-balance": paymentsSellerBalance,
+	"payments/subscriptions": paymentsSubscriptions,
 	"performance/cache-invalidation": performanceCacheInvalidation,
 	"performance/cdn": performanceCdn,
 	"performance/measure-first": performanceMeasureFirst,

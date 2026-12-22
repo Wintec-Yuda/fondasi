@@ -1,0 +1,92 @@
+<QuickPick
+	items={[
+		{ when: "Setiap hari", use: "Cocokkan database dengan laporan transaksi gateway, untuk hari kemarin" },
+		{ when: "Setiap uang masuk rekening", use: "Cocokkan dengan laporan pencairan gateway: total dikurangi biaya" },
+		{ when: "Ada di gateway, tidak ada di database", use: "Paling mendesak. Pembeli sudah membayar tapi pesanannya belum lunas" },
+		{ when: "Ada di database, tidak ada di gateway", use: "Barang mungkin terkirim tanpa dibayar. Tahan dan periksa" },
+		{ when: "Selisih kecil", use: "Biasanya biaya gateway atau tanggal yang berbeda. Catat, jangan dibiarkan" },
+		{ when: "Belum banyak transaksi", use: "Manual sekali seminggu cukup, asal benar-benar dilakukan" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Selisih 150.000 di hari Selasa"
+	nodes={["Gateway", "Job", "Database", "Admin"]}
+	steps={[
+		{ from: "Job", to: "Gateway", text: "Ambil semua transaksi berhasil hari Senin: 41, total 6.150.000." },
+		{ from: "Job", to: "Database", text: "Ambil semua pembayaran paid dan refund: 40, total 6.000.000." },
+		{ from: "Job", to: "Admin", text: "Alert: pembayaran p-881 ada di gateway, di database masih pending." },
+		{ from: "Admin", to: "Job", text: "Jalankan pengecek pembayaran untuk p-881. Pesanannya jadi lunas." },
+		{ from: "Admin", to: "Database", failed: true, text: "Mengubah status dengan tangan supaya angkanya cocok: penyebabnya tidak pernah ketahuan." },
+	]}
+/>
+
+<Deliverable
+	file="check-balance.sql"
+	text={`-- Setiap query seharusnya tidak menghasilkan baris. Ada isinya: kirim alert, tahan pencairan.
+
+-- 1. Pesanan berjalan tanpa pembayaran, atau pembayaran tanpa pesanan berjalan
+SELECT o.id, o.status, p.status AS payment
+FROM orders o
+LEFT JOIN payments p ON p.order_id = o.id AND p.status = 'paid'
+WHERE (o.status IN ('paid', 'shipped', 'completed')) <> (p.id IS NOT NULL);
+
+-- 2. Jumlah yang dibayar berbeda dengan total pesanan
+SELECT o.id, o.subtotal + o.shipping_fee AS total, p.amount
+FROM orders o
+JOIN payments p ON p.order_id = o.id AND p.status = 'paid'
+WHERE p.amount <> o.subtotal + o.shipping_fee;
+
+-- 3. Pesanan selesai yang catatan saldonya kurang atau salah
+SELECT o.id, o.subtotal, o.shipping_fee, coalesce(sum(b.amount), 0) AS recorded
+FROM orders o
+LEFT JOIN balance_entries b ON b.order_id = o.id
+GROUP BY o.id
+HAVING coalesce(sum(b.amount), 0) <>
+  CASE WHEN o.status = 'completed' THEN o.subtotal - o.subtotal * 5 / 100 + o.shipping_fee ELSE 0 END;
+
+-- 4. Pencairan yang catatannya tidak cocok
+SELECT p.id, p.status, p.amount, coalesce(sum(b.amount), 0) AS recorded
+FROM payouts p
+LEFT JOIN balance_entries b ON b.payout_id = p.id
+GROUP BY p.id
+HAVING coalesce(sum(b.amount), 0) <> CASE WHEN p.status = 'rejected' THEN 0 ELSE -p.amount END;
+
+-- 5. Saldo toko minus
+SELECT store_id, sum(amount) AS balance FROM balance_entries GROUP BY store_id HAVING sum(amount) < 0;`}
+/>
+
+<DoDont
+	dos={[
+		"Mulai dari transaksi pertama, bukan setelah ada selisih",
+		"Cocokkan per transaksi, bukan hanya totalnya",
+		"Samakan zona waktu laporan gateway dan database",
+		"Setiap selisih punya catatan penyebab",
+	]}
+	donts={[
+		"Hanya membandingkan total harian, karena dua kesalahan bisa saling menutupi",
+		"Memperbaiki selisih dengan mengubah data langsung",
+		"Lupa menghitung biaya gateway dan refund",
+		"Membiarkan pencairan jalan saat ada selisih",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan pencocokan uang harian untuk aplikasi saya: [tempel docs/rules.md, docs/schema.dbml, dan contoh laporan gateway]
+
+Aturan:
+- Bagian dalam: query yang seharusnya kosong, untuk pesanan dan pembayaran, jumlah, catatan saldo, pencairan, dan saldo minus.
+- Bagian luar: ambil transaksi kemarin dari API atau laporan gateway, cocokkan per ID dan jumlah, dua arah.
+- Hitung uang yang seharusnya masuk rekening: pembayaran dikurangi refund dan biaya gateway.
+- Setiap selisih mengirim alert berisi ID dan kemungkinan penyebabnya. Pencairan ditahan sampai jelas.
+- Job hanya melaporkan. Perbaikan lewat fungsi yang sama dengan alur normal, tidak mengubah tabel langsung.
+- Buat tes yang memasukkan satu kesalahan untuk setiap query, dan pastikan ketahuan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Midtrans: GET Status API", url: "https://docs.midtrans.com/reference/transaction-status" },
+		{ title: "Stripe: Payout reconciliation", url: "https://docs.stripe.com/reports/payout-reconciliation" },
+		{ title: "Google SRE: Data integrity", url: "https://sre.google/sre-book/data-integrity/" },
+	]}
+/>

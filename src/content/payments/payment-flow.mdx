@@ -1,0 +1,92 @@
+<QuickPick
+	items={[
+		{ when: "Yang menentukan lunas", use: "Webhook atau hasil tanya ke API gateway. Bukan halaman \"terima kasih\", dan bukan browser" },
+		{ when: "Setelah kembali dari halaman bayar", use: "Tampilkan \"Sedang dicek\", lalu tanya status ke servermu sendiri setiap beberapa detik" },
+		{ when: "Pembeli menutup halaman bayar", use: "Buka lagi pembayaran yang sama selama belum kedaluwarsa. Jangan membuat tagihan baru" },
+		{ when: "Ditolak, lalu mencoba kartu lain", use: "Tetap pending. Baru failed kalau kedaluwarsa atau dibatalkan" },
+		{ when: "Jumlahnya tidak sama", use: "Jangan ubah status. Kirim alert" },
+		{ when: "Laravel, NestJS, Next.js, atau Go", use: "SQL di bawah sama saja. Jalankan dalam satu transaksi di service pembayaran" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Dari tombol Bayar sampai lunas"
+	nodes={["Pembeli", "Aplikasi", "Gateway"]}
+	steps={[
+		{ from: "Pembeli", to: "Aplikasi", text: "Tekan Bayar. Baris payments dibuat dulu dengan status pending." },
+		{ from: "Aplikasi", to: "Gateway", text: "Minta halaman bayar. ID-nya dari payments, jumlahnya dari database." },
+		{ from: "Pembeli", to: "Gateway", text: "Memindai QRIS dan membayar." },
+		{ from: "Gateway", to: "Aplikasi", text: "Webhook: lunas. Cek tanda tangan dan jumlahnya, lalu pesanan jadi paid." },
+		{ from: "Gateway", to: "Aplikasi", text: "Webhook tidak pernah sampai? Job check-pending-payments yang menanyakannya." },
+		{ from: "Pembeli", to: "Aplikasi", failed: true, text: "Mengubah alamat jadi /success?status=paid. Kalau dipercaya, barang terkirim gratis." },
+	]}
+/>
+
+<Deliverable
+	file="apply-payment.sql"
+	text={`-- Dipanggil webhook dan check-pending-payments. $1 gateway_ref, $2 jumlah dari gateway
+BEGIN;
+
+-- 1. Kunci pesanannya, supaya tidak bentrok dengan pembatalan otomatis.
+SELECT o.id FROM orders o
+JOIN payments p ON p.order_id = o.id
+WHERE p.gateway_ref = $1
+FOR UPDATE OF o;
+-- Tidak ada baris? ROLLBACK dan kirim alert: pembayaran yang tidak kita kenal.
+
+-- 2. Uangnya diterima. Untuk pesanan yang sudah batal atau sudah lunas, langsung dikembalikan.
+UPDATE payments p
+SET status = CASE WHEN o.status = 'awaiting_payment' THEN 'paid' ELSE 'refund_pending' END
+FROM orders o
+WHERE o.id = p.order_id
+  AND p.gateway_ref = $1
+  AND p.amount = $2
+  AND p.status IN ('pending', 'failed')
+RETURNING p.id, p.order_id, p.status;
+-- Tidak ada baris? Webhook dobel: selesai, balas 200. Jumlahnya beda: ROLLBACK dan kirim alert.
+
+-- 3a. Hasilnya paid
+UPDATE orders SET status = 'paid' WHERE id = $3 AND status = 'awaiting_payment';
+-- lalu catat order_events dan masukkan email order-paid ke outbox
+
+-- 3b. Hasilnya refund_pending
+INSERT INTO outbox (job, payload) VALUES ('refund-payment', jsonb_build_object('payment_id', $4::text));
+
+COMMIT;`}
+/>
+
+<DoDont
+	dos={[
+		"Buat baris payments sebelum memanggil gateway",
+		"Samakan batas bayar di gateway dengan batas pesanan",
+		"Tanya ulang status ke API gateway sebelum menganggap lunas",
+		"Uji: bayar tepat saat pesanan dibatalkan otomatis",
+	]}
+	donts={[
+		"Menandai lunas dari browser atau dari alamat halaman",
+		"Mengambil jumlah tagihan dari request",
+		"Memanggil gateway di dalam transaksi database",
+		"Mengabaikan uang yang masuk karena pesanannya sudah batal",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan alur pembayaran di [Laravel / Next.js / NestJS / Go] dengan [Midtrans / Xendit / Stripe]: [tempel docs/rules.md dan docs/payments.md]
+
+Aturan:
+- Baris payments dibuat dengan status pending sebelum memanggil gateway. ID-nya dipakai sebagai referensi dan idempotency key.
+- Jumlah diambil dari pesanan di database. Batas bayar sama dengan batas pesanan.
+- Lunas hanya dari webhook yang tanda tangannya benar, atau dari API status gateway. Halaman kembali hanya menampilkan "sedang dicek".
+- Satu fungsi yang dipakai webhook dan job pengecek: kunci pesanan, cocokkan jumlah, ubah status dengan syarat status asalnya.
+- Uang yang masuk untuk pesanan batal atau sudah lunas langsung masuk antrean refund.
+- Petakan setiap status gateway ke payments.status dalam satu tabel. Status yang tidak dikenal tidak mengubah apa pun dan mengirim alert.
+- Buat tes: webhook dobel, jumlah berbeda, urutan terbalik, pembayaran setelah batal, dan dua pembayaran untuk satu pesanan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Midtrans: HTTP Notification", url: "https://docs.midtrans.com/docs/https-notification-webhooks" },
+		{ title: "Midtrans: Status transaksi", url: "https://docs.midtrans.com/reference/transaction-status" },
+		{ title: "Midtrans: Snap, mencoba bayar lagi", url: "https://docs.midtrans.com/docs/snap-advanced-feature" },
+	]}
+/>
