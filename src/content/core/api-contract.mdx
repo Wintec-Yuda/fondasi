@@ -39,6 +39,7 @@ Penjual = pemilik dan staf toko itu.
 | Method | Path                       | Role             | Keterangan                                |
 | ------ | -------------------------- | ---------------- | ----------------------------------------- |
 | POST   | /auth/register             | publik           | 202, respons sama walau email sudah ada   |
+| POST   | /auth/activate             | publik           | 204, 422 link kedaluwarsa                 |
 | POST   | /auth/login                | publik           | 200, 401 email/password salah             |
 | POST   | /auth/logout               | user             | 204                                       |
 | POST   | /auth/forgot-password      | publik           | 202, respons sama walau email tidak ada   |

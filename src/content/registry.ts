@@ -7,6 +7,9 @@ import apiStatusCodes from "./api/status-codes.mdx";
 import apiVersioning from "./api/versioning.mdx";
 import apiWebhooks from "./api/webhooks.mdx";
 import auth2faPasskey from "./auth/2fa-passkey.mdx";
+import authAccountManagement from "./auth/account-management.mdx";
+import authDesign from "./auth/auth-design.mdx";
+import authChooseMethod from "./auth/choose-method.mdx";
 import authEmailVerification from "./auth/email-verification.mdx";
 import authLogin from "./auth/login.mdx";
 import authLogout from "./auth/logout.mdx";
@@ -90,6 +93,9 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"api/versioning": apiVersioning,
 	"api/webhooks": apiWebhooks,
 	"auth/2fa-passkey": auth2faPasskey,
+	"auth/account-management": authAccountManagement,
+	"auth/auth-design": authDesign,
+	"auth/choose-method": authChooseMethod,
 	"auth/email-verification": authEmailVerification,
 	"auth/login": authLogin,
 	"auth/logout": authLogout,

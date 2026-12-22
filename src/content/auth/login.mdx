@@ -1,7 +1,8 @@
 <QuickPick
 	items={[
 		{ when: "Laravel", use: "Fortify atau starter kit resmi: Auth::attempt, lalu $request->session()->regenerate()" },
-		{ when: "Next.js", use: "Better Auth atau Auth.js" },
+		{ when: "Next.js", use: "Better Auth. Auth.js masih dirawat, tapi pengelolanya menyarankan Better Auth untuk proyek baru" },
+		{ when: "NestJS", use: "Passport (passport-local) dengan express-session di Redis, lalu req.session.regenerate saat login berhasil" },
 		{ when: "Go", use: "Session dengan alexedwards/scs (RenewToken saat login), password dengan argon2id atau bcrypt" },
 	]}
 />
@@ -12,7 +13,9 @@
 		{ from: "Browser", to: "Server", text: "Kirim email dan password lewat POST dan HTTPS." },
 		{ from: "Server", to: "Database", text: "Cari pengguna, lalu cocokkan password dengan hash-nya." },
 		{ from: "Server", to: "Browser", failed: true, text: "Gagal? Balas selalu \"Email atau password salah\"." },
-		{ from: "Server", to: "Browser", text: "Cocok? Buat sesi baru, kirim ID-nya lewat cookie HttpOnly." },
+		{ from: "Server", text: "Cocok? Cek status akun: pending ditawari kirim ulang aktivasi, suspended ditolak." },
+		{ from: "Server", to: "Browser", text: "2FA aktif? Minta kode dulu. Sesi penuh baru dibuat setelah kodenya benar." },
+		{ from: "Server", to: "Browser", text: "Buat sesi baru, kirim ID-nya lewat cookie HttpOnly." },
 		{ from: "Browser", to: "Server", text: "Request berikutnya membawa cookie itu secara otomatis." },
 	]}
 />
@@ -20,10 +23,11 @@
 <DoDont
 	dos={[
 		"Hash password dengan argon2id atau bcrypt",
-		"Pesan gagal selalu sama, apa pun penyebabnya",
-		"Batasi percobaan login per IP dan per akun",
+		"Email atau password salah: pesannya selalu sama",
+		"Batasi percobaan: 5 per menit per IP dan email",
 		"Cookie sesi: HttpOnly, Secure, SameSite=Lax",
 		"Buat ID sesi baru setiap login berhasil",
+		"Status akun (pending, suspended) baru disebut setelah password benar",
 		"Pakai fitur auth bawaan framework",
 	]}
 	donts={[
@@ -41,9 +45,11 @@
 - Password diverifikasi dengan argon2id (atau bcrypt jika argon2 tidak tersedia).
 - Pesan gagal selalu "Email atau password salah", baik email tidak terdaftar maupun password salah.
 - Jika email tidak ditemukan, tetap jalankan verifikasi hash terhadap hash palsu.
-- Rate limit percobaan login per IP dan per email, dengan respons 429.
+- Rate limit percobaan login per IP dan per email, misalnya 5 per menit, dengan respons 429 dan jeda yang makin lama.
+- Setelah password benar, cek status akun: pending ditawari kirim ulang aktivasi, suspended ditolak. Jangan sebut status itu kalau password salah.
+- Jika 2FA aktif, minta kode dulu sebelum memberi sesi penuh.
 - Sesi disimpan di server, ID-nya dikirim lewat cookie HttpOnly, Secure, SameSite=Lax. Jangan pakai localStorage.
-- Buat ID sesi baru setelah login berhasil.
+- Buat ID sesi baru setelah login berhasil. Umur sesi 30 hari untuk pengguna biasa, 24 jam atau 1 jam tidak aktif untuk admin.
 - Validasi input di server. Respons hanya berisi data publik pengguna, tanpa hash password.
 - Jangan menulis password atau token ke log.
 Jelaskan di mana setiap aturan diterapkan dalam kode.`}

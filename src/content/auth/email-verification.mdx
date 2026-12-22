@@ -1,7 +1,8 @@
 <QuickPick
 	items={[
-		{ when: "Laravel", use: "Interface MustVerifyEmail dan middleware verified" },
-		{ when: "Next.js", use: "Fitur verifikasi email bawaan Better Auth" },
+		{ when: "Laravel", use: "Interface MustVerifyEmail dan middleware verified. Linknya hanya bisa dipakai setelah login, jadi pastikan akun yang belum aktif tidak bisa membuka fitur lain" },
+		{ when: "Next.js", use: "Better Auth dengan requireEmailVerification: true" },
+		{ when: "NestJS", use: "Token dari crypto.randomBytes(32), simpan hash SHA-256-nya, email lewat BullMQ" },
 		{ when: "Go", use: "Token dari crypto/rand (simpan hash-nya) atau link bertanda tangan HMAC, dicek dengan hmac.Equal" },
 	]}
 />
@@ -9,49 +10,52 @@
 <AnimatedFlow
 	nodes={["Browser", "Server", "Email"]}
 	steps={[
-		{ from: "Server", to: "Email", text: "Setelah register: buat token acak, simpan hash-nya dengan batas waktu, kirim link lewat queue." },
-		{ from: "Email", to: "Browser", text: "Pengguna membuka link verifikasi di HTTPS." },
-		{ from: "Browser", to: "Server", text: "Token dikirim ke server." },
+		{ from: "Server", to: "Email", text: "Setelah register: buat token acak, simpan hash-nya, berlaku 24 jam, kirim link lewat queue." },
+		{ from: "Email", to: "Browser", text: "Link membuka halaman aktivasi. Belum ada yang berubah, karena pemindai email sering ikut membuka link." },
+		{ from: "Browser", to: "Server", text: "Pengguna mengetik password yang dibuat saat daftar, lalu menekan Aktifkan (POST)." },
 		{ from: "Server", to: "Browser", failed: true, text: "Token salah atau kedaluwarsa? Tolak, lalu tawarkan kirim ulang link." },
-		{ from: "Server", text: "Token cocok: tandai email terverifikasi dan hapus token." },
-		{ from: "Server", to: "Browser", text: "Fitur yang tadinya dikunci sekarang terbuka." },
+		{ from: "Server", text: "Token dan password cocok: status jadi active, token hangus." },
+		{ from: "Server", to: "Browser", text: "Buat sesi dan masuk. Email dan password sama-sama sudah terbukti miliknya." },
 	]}
 />
 
 <DoDont
 	dos={[
-		"Token acak, disimpan sebagai hash, sekali pakai, dan ada batas waktu",
-		"Atau pakai signed URL bawaan framework",
+		"Token acak, disimpan sebagai hash, sekali pakai, berlaku 24 jam",
+		"Halaman aktivasi meminta password, supaya orang lain tidak bisa mendaftarkan emailmu",
 		"Kirim email lewat queue",
-		"Tombol kirim ulang dengan rate limit",
-		"Kunci fitur penting sampai email terverifikasi",
-		"Ganti email: minta password, konfirmasi ke alamat lama dan baru",
+		"Tombol kirim ulang: 1 per menit, 5 per hari",
+		"Akun yang belum aktif tidak mendapat sesi",
+		"Login benar tapi belum aktif: jelaskan, lalu tawarkan kirim ulang",
 		"URL link dari domain yang ditulis tetap, bukan dari header Host",
 	]}
 	donts={[
 		"Token berupa ID pengguna atau email yang di-encode",
-		"Link verifikasi berlaku selamanya",
+		"Mengaktifkan akun hanya karena link-nya dibuka (GET)",
 		"Menganggap email valid hanya karena formatnya benar",
-		"Langsung mengganti email tanpa konfirmasi",
+		"Akun yang tidak pernah diaktifkan disimpan selamanya",
 		"Pesan kirim ulang \"email tidak ditemukan\"",
 	]}
 />
 
 <AiPrompt
 	text={`Buatkan fitur verifikasi email untuk aplikasi web [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
-- Setelah register, akun berstatus belum terverifikasi.
-- Link verifikasi berisi token acak kriptografis yang disimpan sebagai hash, sekali pakai, dan berlaku singkat. Signed URL bawaan framework juga boleh.
+- Setelah register, akun berstatus pending dan tidak mendapat sesi.
+- Link verifikasi berisi token acak kriptografis yang disimpan sebagai hash, sekali pakai, dan berlaku 24 jam.
+- Membuka link (GET) tidak mengubah apa pun. Halamannya meminta password yang dibuat saat daftar, lalu mengaktifkan akun lewat POST. Jika library tidak mendukungnya, minimal pakai tombol konfirmasi dan tulis "Bukan kamu? Abaikan email ini" di emailnya.
+- Setelah token dan password cocok: status jadi active, token hangus, lalu buat sesi.
 - URL link memakai domain dari konfigurasi, bukan dari header Host.
 - Email dikirim lewat queue, bukan di dalam request.
-- Sediakan tombol kirim ulang dengan rate limit. Balasannya selalu sama, tanpa memberi tahu apakah email terdaftar.
-- Fitur penting (misalnya transaksi atau mengundang orang) dikunci sampai email terverifikasi.
-- Untuk ganti email: minta password saat ini, simpan alamat baru sebagai perubahan tertunda, kirim konfirmasi ke alamat lama dan alamat baru, dan baru ganti setelah dikonfirmasi.
+- Sediakan tombol kirim ulang, paling banyak 1 per menit dan 5 per hari. Balasannya selalu sama, tanpa memberi tahu apakah email terdaftar.
+- Login dengan password benar tapi akun masih pending: jelaskan bahwa akun belum aktif dan tawarkan kirim ulang. Password salah tetap dibalas pesan umum.
+- Akun pending dihapus otomatis setelah 7 hari.
 Jelaskan di mana setiap aturan diterapkan dalam kode.`}
 />
 
 <Sources
 	items={[
-		{ title: "OWASP Authentication (ganti email)", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" },
+		{ title: "OWASP Authentication", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" },
+		{ title: "Penelitian: Pre-hijacked accounts", url: "https://arxiv.org/abs/2205.10174" },
 		{ title: "OWASP Forgot Password (aturan token)", url: "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html" },
 	]}
 />

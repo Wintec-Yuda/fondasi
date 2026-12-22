@@ -1,0 +1,185 @@
+<QuickPick
+	items={[
+		{ when: "Tabel auth", use: "Kalau memakai library, tabelnya dibuatkan. Contoh di bawah untuk memeriksa apakah semuanya ada" },
+		{ when: "Satu orang, banyak cara masuk", use: "Satu baris di users, cara masuknya di tabel lain: identities, passkeys" },
+		{ when: "Token dan ID sesi di database", use: "Simpan hash-nya, bukan nilai aslinya. Kalau database bocor, isinya tidak bisa dipakai" },
+		{ when: "Status akun", use: "pending, active, suspended, deleted. Dicek saat login dan di setiap request" },
+		{ when: "Belum aktivasi", use: "Tidak mendapat sesi. Masuk baru bisa setelah email terbukti miliknya" },
+		{ when: "Batas waktu", use: "Tulis angkanya. Kata 'singkat' membuat AI menebak sendiri" },
+		{ when: "Aksi sensitif", use: "Minta verifikasi ulang: password, passkey, atau kode ke email yang sekarang" },
+		{ when: "Library dengan pengaturan bawaan", use: "Periksa satu per satu. Better Auth: requireEmailVerification, disableImplicitLinking, dan revokeSessionsOnPasswordReset perlu diisi true" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Satu akun, beberapa cara masuk"
+	nodes={["Cara masuk", "Akun", "2FA", "Sesi"]}
+	steps={[
+		{ from: "Cara masuk", to: "Akun", text: "Password, Google, atau passkey menunjuk ke satu baris users yang sama." },
+		{ from: "Akun", text: "Cek status: hanya akun active yang boleh lanjut." },
+		{ from: "Akun", to: "2FA", text: "2FA aktif? Password dan Google tetap diminta kode. Passkey tidak, karena sudah dua faktor." },
+		{ from: "2FA", to: "Sesi", text: "Buat sesi baru dengan batas waktu yang jelas." },
+		{ from: "Akun", failed: true, text: "Akun diblokir: tolak masuk, dan semua sesi yang masih hidup dicabut saat itu juga." },
+	]}
+/>
+
+<Deliverable
+	title="Contoh hasil: tabel"
+	file="docs/auth.dbml"
+	text={`Table users {
+  id uuid [pk]
+  email text [unique, not null, note: 'huruf kecil, sudah di-trim']
+  password_hash text [note: 'kosong jika hanya memakai Google atau passkey']
+  status text [not null, note: 'pending, active, suspended, deleted']
+  is_admin boolean [not null, default: false]
+  deleted_at timestamptz [note: 'data dihapus 7 hari kemudian']
+  created_at timestamptz [not null]
+}
+Table identities {
+  issuer text [not null, note: 'iss, misalnya https://accounts.google.com']
+  subject text [not null, note: 'sub']
+  user_id uuid [not null, ref: > users.id]
+  indexes { (issuer, subject) [pk] }
+}
+Table sessions {
+  id_hash text [pk]
+  user_id uuid [not null, ref: > users.id]
+  mfa_passed boolean [not null, note: 'false: hanya boleh membuka halaman kode 2FA']
+  reauthenticated_at timestamptz [note: 'verifikasi ulang, berlaku 10 menit']
+  device text [note: 'untuk daftar perangkat']
+  last_used_at timestamptz [not null]
+  expires_at timestamptz [not null]
+}
+Table auth_tokens {
+  token_hash text [pk]
+  user_id uuid [not null, ref: > users.id]
+  purpose text [not null, note: 'activate, reset_password, change_email, reauthenticate']
+  new_email text [note: 'khusus change_email']
+  attempts int [not null, default: 0, note: 'kode 6 digit hangus setelah 5 kali salah']
+  expires_at timestamptz [not null]
+  used_at timestamptz
+}
+Table totp_secrets {
+  user_id uuid [pk, ref: - users.id]
+  secret_encrypted text [not null]
+  confirmed_at timestamptz [note: 'kosong: 2FA belum aktif']
+  last_used_step bigint [note: 'mencegah kode dipakai dua kali']
+  disable_at timestamptz [note: 'dimatikan lewat admin, masa tunggu 3 hari']
+}
+Table recovery_codes {
+  code_hash text [pk]
+  user_id uuid [not null, ref: > users.id]
+  used_at timestamptz
+}
+Table passkeys {
+  credential_id text [pk]
+  user_id uuid [not null, ref: > users.id]
+  public_key text [not null]
+  name text [not null, note: 'misalnya: iPhone Ani']
+}
+Table auth_events {
+  id uuid [pk]
+  user_id uuid [not null, ref: > users.id]
+  event text [not null, note: 'login, ganti password, 2FA dimatikan, ...']
+  created_at timestamptz [not null]
+}`}
+/>
+
+<Deliverable
+	title="Contoh hasil: status, waktu, dan bentrokan"
+	file="docs/auth-rules.md"
+	text={`# Marketplace: aturan auth
+
+## Status akun
+| Dari      | Ke        | Oleh                                              |
+| --------- | --------- | ------------------------------------------------- |
+| (baru)    | pending   | daftar dengan email dan password                  |
+| (baru)    | active    | masuk dengan Google, emailnya sudah terverifikasi |
+| pending   | active    | aktivasi, atau reset password lewat email         |
+| pending   | (dihapus) | sistem, 7 hari tidak diaktifkan                   |
+| active    | suspended | admin, semua sesi dicabut                         |
+| suspended | active    | admin                                             |
+| active    | deleted   | pemilik akun, semua sesi dicabut                  |
+| deleted   | (dihapus) | sistem, 7 hari kemudian                           |
+| deleted   | active    | pemilik akun masuk lagi sebelum 7 hari            |
+
+## Setelah cara masuknya benar
+| Cara masuk         | 2FA tidak aktif | 2FA aktif  |
+| ------------------ | --------------- | ---------- |
+| Email dan password | sesi            | minta kode |
+| Google             | sesi            | minta kode |
+| Passkey            | sesi            | sesi       |
+
+## Angka
+| Hal                                   | Nilai                                 | Dasar          |
+| ------------------------------------- | ------------------------------------- | -------------- |
+| Panjang password                      | minimal 15 karakter                   | NIST           |
+| Panjang maksimal                      | argon2id 128 karakter, bcrypt 72 byte | OWASP (bcrypt) |
+| Sesi pengguna biasa                   | 30 hari sejak login                   | NIST, level 1  |
+| Sesi admin dan pemilik toko           | 24 jam, atau 1 jam tidak aktif        | NIST, level 2  |
+| Token akses JWT                       | 15 menit                              | contoh         |
+| Refresh token JWT                     | 30 hari, diganti setiap dipakai       | contoh         |
+| Link aktivasi                         | 24 jam                                | contoh         |
+| Link reset password                   | 1 jam                                 | contoh         |
+| Link ganti email                      | 1 jam                                 | contoh         |
+| Kode lewat email                      | 10 menit, 5 kali salah lalu hangus    | contoh         |
+| Percobaan login                       | 5 per menit per IP dan email          | contoh         |
+| Kirim ulang email                     | 1 per menit, 5 per hari               | contoh         |
+| Percobaan kode 2FA                    | 5 per 15 menit                        | contoh         |
+| Masa tunggu mematikan 2FA lewat admin | 3 hari                                | contoh         |
+| Verifikasi ulang berlaku              | 10 menit                              | contoh         |
+
+## Kalau bentrok
+| Kejadian                                    | Yang berlaku                                                      |
+| ------------------------------------------- | ----------------------------------------------------------------- |
+| Google, emailnya milik akun active          | Jangan digabung. Minta masuk dengan cara lama, lalu tautkan       |
+| Google, emailnya milik akun pending         | Pendaftaran lama dihapus, akun dibuat dari Google                 |
+| Google, emailnya milik akun suspended       | Ditolak, tampilkan cara menghubungi admin                         |
+| Daftar dengan email yang sudah active       | Balasan sama, pemiliknya diberi tahu lewat email                  |
+| Daftar lagi dengan email yang masih pending | Pendaftaran terakhir yang berlaku, link lama mati                 |
+| Minta reset, akunnya hanya memakai Google   | Kirim link untuk membuat password, sebutkan ia biasa pakai Google |
+| Minta reset dua kali                        | Link terakhir yang berlaku                                        |
+| Reset password, 2FA aktif                   | 2FA tetap aktif, login berikutnya tetap minta kode                |
+| Ganti email ke alamat yang sudah dipakai    | Balasan sama, tidak ada yang berubah                              |
+| Akun diblokir saat sedang masuk             | Request berikutnya ditolak 401                                    |
+| Melepas cara masuk terakhir                   | Ditolak, harus ada satu yang tersisa                            |`}
+/>
+
+<DoDont
+	dos={[
+		"Semua batas waktu ditulis sebagai angka di satu tempat",
+		"Status akun dicek di setiap request, bukan cuma saat login",
+		"Token dan ID sesi disimpan sebagai hash",
+		"Setiap baris di tabel bentrok jadi satu test",
+		"Kejadian penting dicatat dan bisa dilihat pemilik akun",
+	]}
+	donts={[
+		"Kolom google_id, facebook_id, dan seterusnya di tabel users",
+		"Menggabungkan akun hanya karena emailnya sama",
+		"Memberi sesi ke akun yang belum diaktifkan",
+		"Memblokir akun tanpa mencabut sesinya",
+		"Percaya semua pengaturan bawaan library sudah aman",
+	]}
+/>
+
+<AiPrompt
+	text={`Rancang auth untuk aplikasi saya sebelum menulis kode. Bahan: [tempel docs/auth-decision.md dan docs/requirements.md]. Stack: [Laravel / Next.js / NestJS / Go].
+
+Keluarkan docs/auth.dbml dan docs/auth-rules.md berisi:
+- Tabel pengguna, identitas login sosial (kunci iss + sub), sesi, token sekali pakai, 2FA, kode pemulihan, dan passkey. Hanya untuk cara login yang saya pilih. Kalau library sudah membuat tabelnya, petakan ke tabel library itu.
+- Status akun beserta perpindahannya dan siapa yang mengubahnya. Akun yang belum aktif tidak mendapat sesi.
+- Tabel "setelah cara masuknya benar": kapan langsung mendapat sesi dan kapan diminta 2FA.
+- Semua angka: panjang password, umur sesi, umur token, dan rate limit. Tandai mana yang dari NIST atau OWASP dan mana yang keputusan saya.
+- Tabel bentrok, minimal: login Google dengan email yang sudah terdaftar, daftar dua kali, reset untuk akun tanpa password, reset saat 2FA aktif, akun diblokir saat sedang masuk, dan melepas cara masuk terakhir.
+- Daftar pengaturan bawaan library yang harus diubah supaya cocok dengan aturan ini.`}
+/>
+
+<Sources
+	items={[
+		{ title: "NIST SP 800-63B (umur sesi dan password)", url: "https://pages.nist.gov/800-63-4/sp800-63b.html" },
+		{ title: "OWASP Authentication (penautan akun)", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" },
+		{ title: "OWASP Session Management", url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" },
+		{ title: "Penelitian: Pre-hijacked accounts", url: "https://arxiv.org/abs/2205.10174" },
+		{ title: "Better Auth: Users & Accounts", url: "https://better-auth.com/docs/concepts/users-accounts" },
+	]}
+/>

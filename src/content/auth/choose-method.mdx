@@ -1,0 +1,89 @@
+<QuickPick
+	items={[
+		{ when: "Pengguna umum, sebagian besar punya akun Google", use: "Login Google saja sudah cukup untuk mulai. Tidak ada password yang perlu disimpan, di-reset, atau bocor" },
+		{ when: "Tidak semua punya Google, tapi punya email", use: "Kode 6 digit lewat email. Tanpa password, tapi emailnya harus cepat sampai" },
+		{ when: "Pengguna minta email dan password", use: "Boleh, asal siap mengerjakan semuanya: aktivasi, reset, password bocor, dan rate limit" },
+		{ when: "Ingin paling aman dan cepat", use: "Passkey sebagai tambahan, bukan satu-satunya, supaya ada jalan kalau perangkatnya hilang" },
+		{ when: "Pengguna hanya punya nomor HP", use: "Kode lewat SMS atau WhatsApp. Ada biaya per pesan dan rawan SIM swap, jadi bukan untuk admin atau uang" },
+		{ when: "Aplikasi untuk perusahaan", use: "Google Workspace atau Microsoft dulu, SSO (SAML/OIDC) saat ada yang meminta" },
+		{ when: "Admin dan orang dalam", use: "Cara apa pun, tapi wajib 2FA atau passkey" },
+		{ when: "Aplikasi iOS dengan login Google", use: "App Store juga meminta pilihan login lain yang menjaga privasi, misalnya Sign in with Apple" },
+		{ when: "Library di app sendiri", use: "Better Auth (Next.js), Fortify (Laravel), Passport (NestJS), scs + go-oidc (Go). Data pengguna ada di databasemu" },
+		{ when: "Layanan jadi", use: "Supabase Auth, Firebase Auth, atau Clerk. Cocok untuk tim kecil dan app mobile. Hak akses datanya tetap tugasmu, misalnya lewat RLS" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Memilih cara login"
+	nodes={["Pengguna", "Cara", "Cadangan", "Alat"]}
+	steps={[
+		{ from: "Pengguna", text: "Siapa yang masuk dan apa yang sudah mereka punya: akun Google, email, atau hanya nomor HP?" },
+		{ from: "Pengguna", to: "Cara", text: "Pilih satu cara utama. Setiap cara tambahan berarti satu alur lagi yang harus dijaga." },
+		{ from: "Cara", to: "Cadangan", text: "Tentukan jalan masuk kalau cara utamanya hilang: email, passkey kedua, atau kode pemulihan." },
+		{ from: "Cadangan", to: "Alat", text: "Baru pilih library atau layanan yang mendukung keduanya." },
+		{ from: "Cara", failed: true, text: "Lima tombol login sejak awal: pengguna lupa dulu daftar pakai yang mana, lalu membuat akun kedua." },
+	]}
+/>
+
+<Deliverable
+	file="docs/auth-decision.md"
+	text={`# Marketplace: cara login
+
+Pengguna: pembeli dan penjual umum, kebanyakan dari ponsel. Tidak semua mau memakai Google.
+
+Cara utama     email dan password
+Tambahan       Google
+Cadangan       reset password lewat email
+2FA            wajib untuk admin dan pemilik toko (ada uang), pilihan untuk yang lain
+Alat           library auth di app sendiri, data pengguna di database kita
+Sesi           cookie HttpOnly, sesi disimpan di server
+
+## Alasan
+- Bukan Google saja, karena sebagian pembeli tidak mau memakainya.
+- Bukan SMS, karena ada biaya per pesan dan rawan diambil alih.
+- Bukan layanan jadi, karena pesanan dan pengguna sering di-JOIN dalam satu database.
+
+## Belum sekarang
+- Passkey, login nomor HP
+
+## Belum pasti
+- Apakah pembeli boleh memesan tanpa akun?`}
+/>
+
+<DoDont
+	dos={[
+		"Mulai dari satu cara utama, tambah kalau ada yang butuh",
+		"Tentukan cadangannya sebelum coding",
+		"Pakai library atau layanan yang sudah teruji",
+		"Tampilkan cara login yang terakhir dipakai di perangkat itu",
+		"Admin wajib 2FA atau passkey",
+	]}
+	donts={[
+		"Menulis sendiri hashing, sesi, atau alur OAuth dari nol",
+		"Menambah banyak tombol login supaya terlihat lengkap",
+		"SMS sebagai satu-satunya pengaman untuk uang",
+		"Mengira layanan auth juga mengurus hak akses data",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya memilih cara login untuk aplikasi berikut: [jelaskan aplikasi, siapa penggunanya, dan stack-nya]
+
+Tanyakan dulu yang belum saya sebutkan:
+- Apa yang sudah dimiliki pengguna: akun Google, email, atau hanya nomor HP?
+- Web saja, atau ada aplikasi Android dan iOS?
+- Ada uang atau data sensitif? Siapa saja yang jadi admin?
+- Data pengguna harus di database sendiri, atau boleh di layanan pihak ketiga?
+
+Lalu keluarkan docs/auth-decision.md berisi satu cara utama, tambahannya (kalau memang perlu), cadangan kalau cara utamanya hilang, siapa yang wajib 2FA, library atau layanan yang dipakai, jenis sesi, dan alasan setiap pilihan.
+Jangan menyarankan lebih dari dua cara login tanpa alasan. Yang belum pasti ditulis sebagai pertanyaan terbuka.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP Authentication", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" },
+		{ title: "OWASP Passkey Security", url: "https://cheatsheetseries.owasp.org/cheatsheets/Passkey_Security_Cheat_Sheet.html" },
+		{ title: "App Store Review Guidelines (4.8)", url: "https://developer.apple.com/app-store/review/guidelines/" },
+		{ title: "Supabase Auth", url: "https://supabase.com/docs/guides/auth" },
+	]}
+/>

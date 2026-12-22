@@ -1,7 +1,8 @@
 <QuickPick
 	items={[
-		{ when: "Laravel", use: "Fortify atau starter kit resmi, validasi di action CreateNewUser" },
-		{ when: "Next.js", use: "Better Auth dengan email dan password, input dicek dengan Zod" },
+		{ when: "Laravel", use: "Fortify atau starter kit resmi, validasi di action CreateNewUser. Bawaannya login otomatis dan menulis email sudah dipakai, jadi sesuaikan" },
+		{ when: "Next.js", use: "Better Auth dengan requireEmailVerification: true. Tanpa itu, email yang sudah terdaftar dibalas 422" },
+		{ when: "NestJS", use: "class-validator di DTO (whitelist: true membuang field liar), hash dengan paket argon2" },
 		{ when: "Go", use: "go-playground/validator untuk input, golang.org/x/crypto/argon2 untuk hash, UNIQUE di kolom email" },
 	]}
 />
@@ -12,26 +13,28 @@
 		{ from: "Browser", to: "Server", text: "Kirim nama, email, dan password lewat POST dan HTTPS." },
 		{ from: "Server", text: "Validasi di server: normalkan email, password minimal 15 karakter, dan cek ke daftar password bocor." },
 		{ from: "Server", to: "Browser", failed: true, text: "Input tidak valid? Tampilkan error per field, misalnya \"Password terlalu pendek\"." },
-		{ from: "Server", to: "Database", text: "Email baru: simpan pengguna dengan hash password, status belum terverifikasi." },
-		{ from: "Server", text: "Email sudah terdaftar: jangan buat akun, kirim email pemberitahuan ke pemiliknya." },
-		{ from: "Server", to: "Browser", text: "Balasan selalu sama: \"Cek email untuk mengaktifkan akun.\"" },
+		{ from: "Server", text: "Hitung hash password dulu, baru cek emailnya, supaya waktu responsnya sama untuk semua email." },
+		{ from: "Server", to: "Database", text: "Email baru: simpan dengan status pending. Email pending: ganti pendaftaran lama, link lama mati." },
+		{ from: "Server", text: "Email sudah aktif: jangan buat akun, kirim email pemberitahuan ke pemiliknya." },
+		{ from: "Server", to: "Browser", text: "Balasan selalu sama: \"Cek email untuk mengaktifkan akun.\" Belum ada sesi yang dibuat." },
 	]}
 />
 
 <DoDont
 	dos={[
-		"Password minimal 15 karakter, atau 8 jika pakai 2FA",
-		"Panjang maksimal minimal 64, semua karakter boleh",
+		"Password minimal 15 karakter, berlaku untuk semua akun",
+		"Semua karakter boleh, maksimal 128 karakter untuk argon2id",
 		"Tolak password yang ada di daftar password bocor",
-		"Hash password dengan argon2id atau bcrypt",
-		"Balasan sama untuk email baru maupun yang sudah terdaftar",
+		"Kalau terpaksa bcrypt: tolak yang lebih dari 72 byte, dengan pesan jelas",
+		"Balasan dan waktu respons sama, email baru maupun sudah terdaftar",
 		"Unique index untuk email di database",
 		"Batasi pendaftaran per IP, tambah CAPTCHA jika diserang bot",
 	]}
 	donts={[
 		"Pesan \"email sudah digunakan\"",
+		"Login otomatis setelah daftar, karena membocorkan email mana yang baru",
 		"Aturan wajib huruf besar, angka, dan simbol",
-		"Memotong password diam-diam",
+		"Memotong password diam-diam. 20 emoji saja sudah 80 byte",
 		"Menerima field seperti role atau is_admin dari form",
 		"Validasi cuma di browser",
 	]}
@@ -40,12 +43,14 @@
 <AiPrompt
 	text={`Buatkan fitur register untuk aplikasi web [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Validasi input di server. Email di-trim dan diubah ke huruf kecil, dan kolom email punya unique index.
-- Password minimal 15 karakter (8 jika akun memakai 2FA), maksimal minimal 64 karakter, semua karakter boleh. Tanpa aturan wajib huruf besar, angka, atau simbol. Jangan memotong password.
+- Password minimal 15 karakter untuk semua akun, semua karakter boleh. Maksimal 128 karakter dengan argon2id. Jika memakai bcrypt, hitung panjangnya dalam byte dan tolak yang lebih dari 72 byte. Tanpa aturan wajib huruf besar, angka, atau simbol. Jangan memotong password.
 - Tolak password yang ada di daftar password bocor (misalnya lewat Pwned Passwords API dengan k-anonymity).
-- Hash password dengan argon2id (atau bcrypt jika argon2 tidak tersedia).
+- Hash password dengan argon2id (atau bcrypt jika argon2 tidak tersedia). Hitung hash sebelum mengecek apakah email sudah ada, supaya waktu responsnya sama.
 - Hanya ambil field yang diizinkan dari request. Jangan pernah menerima role atau is_admin dari form.
 - Balasan selalu "Cek email untuk mengaktifkan akun", baik email baru maupun sudah terdaftar. Jika sudah terdaftar, kirim email pemberitahuan ke pemiliknya, bukan membuat akun baru.
-- Akun baru berstatus belum terverifikasi. Email dikirim lewat queue.
+- Akun baru berstatus pending dan tidak mendapat sesi. Jangan login otomatis setelah daftar.
+- Jika email masih pending, pendaftaran terakhir menggantikan yang lama dan link lama tidak berlaku. Akun pending dihapus setelah 7 hari.
+- Email dikirim lewat queue.
 - Rate limit pendaftaran per IP.
 Jelaskan di mana setiap aturan diterapkan dalam kode.`}
 />

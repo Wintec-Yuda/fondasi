@@ -44,16 +44,19 @@ export const topics: Topic[] = [
 	{
 		slug: "auth",
 		title: "Autentikasi (Auth)",
-		summary: "Memastikan pengguna adalah orang yang ia akui: daftar, masuk, keluar, dan memulihkan akun.",
+		summary: "Memastikan pengguna adalah orang yang ia akui: memilih cara login, daftar, masuk, keluar, dan memulihkan akun.",
 		subtopics: [
+			{ slug: "choose-method", title: "Pilih cara login", summary: "Password, Google, kode lewat email, atau passkey. Pilih satu cara utama dan cadangannya, baru library atau layanannya.", level: "required", ready: true },
+			{ slug: "auth-design", title: "Rancangan auth", summary: "Tabel, status akun, semua batas waktu dalam angka, dan apa yang berlaku kalau dua cara masuk bertabrakan.", level: "required", ready: true },
 			{ slug: "register", title: "Register", summary: "Validasi input, tolak password lemah, simpan hash-nya, lalu minta verifikasi email tanpa membocorkan email yang sudah terdaftar.", level: "required", ready: true },
-			{ slug: "email-verification", title: "Verifikasi email", summary: "Link berisi token sekali pakai dikirim ke email untuk membuktikan alamatnya milik pengguna, sebelum akun dipakai penuh.", level: "important", ready: true },
+			{ slug: "email-verification", title: "Verifikasi email", summary: "Link berisi token sekali pakai dikirim ke email untuk membuktikan alamatnya milik pengguna. Sebelum itu, akunnya belum bisa dipakai masuk.", level: "required", ready: true },
 			{ slug: "login", title: "Login", summary: "Server mencocokkan email dan password, lalu memberi sesi lewat cookie supaya pengguna tetap dikenali.", level: "required", ready: true },
 			{ slug: "session-vs-jwt", title: "Session vs JWT", summary: "Session: server yang mengingat pengguna. JWT: pengguna membawa bukti yang ditandatangani server.", level: "required", ready: true },
 			{ slug: "logout", title: "Logout", summary: "Menghapus sesi di server, bukan cuma cookie di browser. Termasuk keluar dari semua perangkat.", level: "required", ready: true },
 			{ slug: "password-reset", title: "Lupa & reset password", summary: "Link berisi token acak sekali pakai dikirim ke email, lalu password baru disimpan dan semua sesi dicabut.", level: "required", ready: true },
 			{ slug: "oauth", title: "Login sosial (OAuth)", summary: "Google atau GitHub yang memeriksa password, lalu servermu menerima identitas pengguna dan membuat sesi sendiri.", level: "important", ready: true },
 			{ slug: "2fa-passkey", title: "2FA & passkey", summary: "Kode dari aplikasi authenticator sebagai lapisan kedua, atau passkey yang menggantikan password dan tahan phishing.", level: "advanced", ready: true },
+			{ slug: "account-management", title: "Kelola akun", summary: "Ganti password dan email, daftar perangkat, tautkan Google, dan hapus akun. Semuanya lewat verifikasi ulang.", level: "important", ready: true },
 		],
 	},
 	{

@@ -1,7 +1,8 @@
 <QuickPick
 	items={[
 		{ when: "Laravel", use: "Auth::logout(), lalu session()->invalidate() dan session()->regenerateToken()" },
-		{ when: "Next.js", use: "signOut dari Better Auth atau Auth.js" },
+		{ when: "Next.js", use: "signOut dari Better Auth, revokeSessions untuk semua perangkat" },
+		{ when: "NestJS", use: "req.session.destroy, lalu res.clearCookie dengan opsi yang sama seperti saat dibuat" },
 		{ when: "Go", use: "alexedwards/scs: Destroy(ctx), lalu hapus cookie sesi" },
 	]}
 />
@@ -21,8 +22,8 @@
 		"Logout lewat POST dan dilindungi CSRF",
 		"Hapus sesi di server, baru hapus cookie",
 		"Sediakan \"keluar dari semua perangkat\"",
-		"Cabut semua sesi lain setelah ganti atau reset password",
-		"Sesi punya batas waktu idle dan batas maksimal",
+		"Ganti password: cabut sesi lain. Reset password atau akun diblokir: cabut semua sesi",
+		"Umur sesi: 30 hari, atau 24 jam dan 1 jam tidak aktif untuk admin",
 		"Halaman berisi data pribadi: Cache-Control: no-store",
 		"JWT: cabut refresh token di server",
 	]}
@@ -39,8 +40,8 @@
 - Logout lewat POST dan dilindungi CSRF, bukan GET.
 - Hapus sesi di server, lalu hapus cookie sesi di browser.
 - Sediakan opsi "keluar dari semua perangkat" yang menghapus semua sesi milik pengguna.
-- Setelah ganti atau reset password, cabut semua sesi lain.
-- Sesi punya batas waktu idle dan batas waktu maksimal.
+- Setelah ganti password, cabut semua sesi lain. Setelah reset password atau akun diblokir, cabut semua sesi.
+- Umur sesi 30 hari untuk pengguna biasa, 24 jam atau 1 jam tidak aktif untuk admin.
 - Halaman yang berisi data pribadi dikirim dengan Cache-Control: no-store.
 - Jika memakai refresh token, cabut di server saat logout.
 Jelaskan di mana setiap aturan diterapkan dalam kode.`}

@@ -3,6 +3,8 @@
 		{ when: "Aplikasi web milik sendiri", use: "Session + cookie HttpOnly" },
 		{ when: "Aplikasi mobile", use: "Token akses pendek + refresh token, simpan di Keychain / Keystore" },
 		{ when: "Antar layanan, OAuth, OpenID Connect", use: "JWT berumur pendek, tanda tangan asimetris (RS256 / ES256)" },
+		{ when: "Umur sesi", use: "Pengguna biasa 30 hari, admin 24 jam atau 1 jam tidak aktif (NIST). JWT: akses 15 menit, refresh 30 hari" },
+		{ when: "NestJS", use: "Session: express-session dengan connect-redis. JWT: @nestjs/jwt dengan algorithms yang dikunci" },
 		{ when: "Go", use: "Session: alexedwards/scs. JWT: golang-jwt/jwt/v5 dengan algoritma yang dikunci saat verifikasi" },
 	]}
 />
@@ -15,7 +17,7 @@
 		{ from: "Server", to: "Browser", text: "Kirim ID sesi lewat cookie HttpOnly." },
 		{ from: "Browser", to: "Server", text: "Request berikutnya membawa cookie itu." },
 		{ from: "Server", to: "Redis / DB", text: "Cari sesinya. Ada dan belum kedaluwarsa? Pengguna dikenali." },
-		{ from: "Server", to: "Redis / DB", failed: true, text: "Logout: hapus sesi. Cookie lama langsung tidak berlaku." },
+		{ from: "Server", to: "Redis / DB", text: "Logout: hapus sesi. Cookie lama langsung tidak berlaku." },
 	]}
 />
 
@@ -23,7 +25,7 @@
 	title="JWT: pengguna membawa bukti"
 	nodes={["Klien", "Server auth", "API"]}
 	steps={[
-		{ from: "Server auth", to: "Klien", text: "Login berhasil: kirim token akses (berlaku beberapa menit) dan refresh token." },
+		{ from: "Server auth", to: "Klien", text: "Login berhasil: kirim token akses (berlaku 15 menit) dan refresh token." },
 		{ from: "Klien", to: "API", text: "Kirim token akses di setiap request." },
 		{ from: "API", text: "Verifikasi tanda tangan, exp, iss, dan aud, tanpa mencari ke database." },
 		{ from: "API", to: "Klien", failed: true, text: "Token kedaluwarsa? Ditolak dengan 401." },
@@ -36,8 +38,9 @@
 		"JWT: selalu verify, jangan cuma decode",
 		"Kunci daftar algoritma yang diterima",
 		"Cek exp, iss, dan aud",
-		"Token akses berlaku beberapa menit saja",
-		"Refresh token disimpan di server, dirotasi, bisa dicabut",
+		"Token akses berlaku 15 menit",
+		"Refresh token disimpan hash-nya di server, dirotasi, bisa dicabut",
+		"Refresh token lama dipakai lagi: cabut semua token turunannya",
 		"Payload cuma berisi ID pengguna",
 	]}
 	donts={[
@@ -55,11 +58,12 @@ Rekomendasikan session atau token (JWT) untuk menjaga status login, beserta alas
 
 Jika memakai session:
 - Simpan sesi di server (database atau Redis), kirim ID lewat cookie HttpOnly, Secure, SameSite=Lax.
-- Logout dan ganti password harus menghapus sesi di server.
+- Umur sesi 30 hari untuk pengguna biasa, 24 jam atau 1 jam tidak aktif untuk admin.
+- Logout, ganti password, dan pemblokiran akun harus menghapus sesi di server.
 
 Jika memakai JWT:
 - Selalu verify tanda tangan, kunci algoritma yang diterima, dan cek exp, iss, serta aud.
-- Token akses berlaku beberapa menit saja. Refresh token disimpan di server, dirotasi setiap dipakai, dan bisa dicabut.
+- Token akses berlaku 15 menit. Refresh token berlaku 30 hari, disimpan hash-nya di server, dirotasi setiap dipakai, dan bisa dicabut. Jika refresh token lama dipakai lagi, cabut semua token turunannya.
 - Payload hanya berisi ID pengguna. Secret diambil dari environment variable.
 - Jangan simpan token di localStorage.
 Tunjukkan di mana setiap aturan diterapkan dalam kode.`}
@@ -70,6 +74,7 @@ Tunjukkan di mana setiap aturan diterapkan dalam kode.`}
 		{ title: "RFC 7519 (JWT)", url: "https://www.rfc-editor.org/rfc/rfc7519" },
 		{ title: "RFC 8725 (JWT BCP)", url: "https://www.rfc-editor.org/rfc/rfc8725" },
 		{ title: "RFC 9700 (OAuth BCP)", url: "https://www.rfc-editor.org/rfc/rfc9700" },
+		{ title: "NIST SP 800-63B (umur sesi)", url: "https://pages.nist.gov/800-63-4/sp800-63b.html" },
 		{ title: "OWASP JWT", url: "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html" },
 		{ title: "OWASP Session Management", url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" },
 	]}

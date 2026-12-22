@@ -1,7 +1,9 @@
 <QuickPick
 	items={[
 		{ when: "Laravel", use: "Laravel Socialite" },
-		{ when: "Next.js", use: "Better Auth atau Auth.js" },
+		{ when: "Email Google sudah punya akun", use: "Jangan digabung. Tampilkan: email ini sudah punya akun, masuk dengan cara lama, lalu tautkan di Kelola akun" },
+		{ when: "Email Google milik akun yang belum aktif", use: "Hapus pendaftaran lama itu, buat akun baru dari Google" },
+		{ when: "Next.js", use: "Better Auth dengan disableImplicitLinking: true, karena bawaannya menggabungkan akun otomatis" },
 		{ when: "NestJS / Express", use: "Passport dengan strategi OpenID Connect" },
 		{ when: "Go", use: "golang.org/x/oauth2 dengan coreos/go-oidc. PKCE lewat oauth2.GenerateVerifier dan S256ChallengeOption" },
 	]}
@@ -17,7 +19,8 @@
 		{ from: "Server", to: "Browser", failed: true, text: "state tidak cocok dengan sesi? Tolak." },
 		{ from: "Server", to: "Google", text: "Tukar code + PKCE verifier dengan token. Client secret dipakai di server saja." },
 		{ from: "Server", text: "Validasi ID token (tanda tangan, iss, aud, exp, nonce), lalu cari akun berdasarkan iss + sub." },
-		{ from: "Server", to: "Browser", text: "Buat sesi biasa dengan cookie HttpOnly, sama seperti login." },
+		{ from: "Server", text: "Tidak ada? Cek emailnya. Belum terdaftar dan email_verified: buat akun. Sudah terdaftar: minta masuk dengan cara lama." },
+		{ from: "Server", to: "Browser", text: "Akun punya 2FA? Tetap minta kode. Setelah itu buat sesi biasa dengan cookie HttpOnly." },
 	]}
 />
 
@@ -30,11 +33,13 @@
 		"Validasi ID token: tanda tangan, iss, aud, exp",
 		"Kenali akun dari iss + sub, bukan email",
 		"Tautkan akun sosial hanya saat pengguna sudah login",
+		"Akun baru hanya dibuat jika email_verified bernilai true",
 		"Minta scope seperlunya",
 	]}
 	donts={[
 		"Implicit flow (token muncul di URL)",
 		"Menggabungkan akun otomatis karena emailnya sama",
+		"Error database karena email sudah dipakai, tanpa penjelasan ke pengguna",
 		"Client secret di frontend atau di repo",
 		"Memakai access token Google sebagai sesi aplikasi",
 		"Redirect ke URL dari parameter tanpa dicek",
@@ -43,13 +48,15 @@
 
 <AiPrompt
 	text={`Buatkan login dengan Google untuk aplikasi web [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
-- Pakai library yang sudah teruji (Laravel Socialite, Better Auth / Auth.js, atau Passport), bukan alur OAuth buatan sendiri.
+- Pakai library yang sudah teruji (Laravel Socialite, Better Auth, atau Passport). Periksa pengaturan bawaannya, karena sebagian menggabungkan akun otomatis. Jangan menulis alur OAuth sendiri.
 - Gunakan Authorization Code flow dengan PKCE. Jangan pakai implicit flow.
 - Buat dan cek parameter state, dan nonce untuk OpenID Connect.
 - redirect_uri didaftarkan persis di Google Console, tanpa wildcard.
 - Client secret hanya di server, dari environment variable.
 - Validasi ID token: tanda tangan, iss, aud, exp, dan nonce.
 - Identitas akun disimpan sebagai pasangan iss + sub. Jangan menggabungkan akun hanya karena emailnya sama.
+- Kalau iss + sub belum dikenal: buat akun hanya jika email belum terdaftar dan email_verified true. Jika emailnya milik akun aktif, tampilkan pesan untuk masuk dengan cara lama lalu menautkan. Jika milik akun yang belum aktif, hapus pendaftaran lama itu.
+- Jika akun mengaktifkan 2FA, tetap minta kode setelah login Google.
 - Menautkan akun Google ke akun yang sudah ada hanya boleh saat pengguna sudah login.
 - Setelah berhasil, buat sesi aplikasi biasa dengan cookie HttpOnly, Secure, SameSite=Lax.
 - Minta scope seperlunya (openid, email, profile).
@@ -60,6 +67,7 @@ Jelaskan di mana setiap aturan diterapkan dalam kode.`}
 	items={[
 		{ title: "OWASP OAuth 2.0", url: "https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html" },
 		{ title: "OWASP Authentication (penautan akun)", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" },
+		{ title: "Better Auth: Users & Accounts", url: "https://better-auth.com/docs/concepts/users-accounts" },
 		{ title: "RFC 9700 (OAuth BCP)", url: "https://www.rfc-editor.org/rfc/rfc9700" },
 		{ title: "RFC 7636 (PKCE)", url: "https://www.rfc-editor.org/rfc/rfc7636" },
 		{ title: "OpenID Connect Core", url: "https://openid.net/specs/openid-connect-core-1_0.html" },

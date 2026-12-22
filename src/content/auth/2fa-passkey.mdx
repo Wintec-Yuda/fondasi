@@ -3,6 +3,13 @@
 		{ when: "Paling aman, tahan phishing", use: "Passkey (WebAuthn)" },
 		{ when: "Umum dan mudah dipasang", use: "Aplikasi authenticator (TOTP), plus kode pemulihan" },
 		{ when: "Hindari untuk data pribadi atau uang", use: "Kode lewat SMS (rawan SIM swap)" },
+		{ when: "Siapa yang wajib", use: "Admin dan orang yang memegang uang. Untuk yang lain, sediakan sebagai pilihan" },
+		{ when: "Login Google, 2FA aktif di aplikasi", use: "Tetap minta kode" },
+		{ when: "Login passkey, 2FA aktif", use: "Tidak perlu kode, asal user verification dicek. Passkey sudah dua faktor: perangkat dan sidik jari atau PIN" },
+		{ when: "HP hilang", use: "Kode pemulihan, atau passkey di perangkat lain. Kalau semuanya hilang: bantuan admin dengan masa tunggu 3 hari" },
+		{ when: "Next.js", use: "Better Auth: plugin twoFactor dan passkey" },
+		{ when: "Laravel", use: "Fortify: fitur two-factor authentication" },
+		{ when: "NestJS", use: "TOTP: otplib. Passkey: @simplewebauthn/server" },
 		{ when: "Go", use: "TOTP: pquerna/otp. Passkey: go-webauthn/webauthn" },
 	]}
 />
@@ -17,6 +24,19 @@
 		{ from: "Server", to: "Database", text: "Dekripsi secret TOTP, cocokkan kode untuk waktu sekarang (paling jauh satu langkah sebelumnya)." },
 		{ from: "Server", to: "Browser", failed: true, text: "Kode salah atau sudah pernah dipakai? Tolak dan hitung percobaannya." },
 		{ from: "Server", to: "Browser", text: "Kode benar: buat ID sesi baru, sekarang login penuh." },
+	]}
+/>
+
+<AnimatedFlow
+	title="HP hilang, kode pemulihan juga hilang"
+	nodes={["Pengguna", "Admin", "Akun", "Email"]}
+	steps={[
+		{ from: "Pengguna", to: "Admin", text: "Meminta 2FA dimatikan, lewat halaman bantuan." },
+		{ from: "Admin", text: "Mencocokkan identitas dari hal yang tidak ada di emailnya, misalnya pesanan terakhir." },
+		{ from: "Admin", to: "Email", text: "Kirim pemberitahuan ke semua kontak akun: 2FA akan dimatikan dalam 3 hari, dengan tombol batalkan." },
+		{ from: "Akun", text: "Tidak dibatalkan sampai 3 hari: 2FA dimatikan, semua sesi dicabut." },
+		{ from: "Pengguna", to: "Akun", text: "Masuk dengan password, lalu langsung memasang 2FA baru." },
+		{ from: "Admin", failed: true, text: "Dimatikan saat itu juga karena pemohonnya terdengar meyakinkan: ini cara yang sering dipakai untuk merebut akun." },
 	]}
 />
 
@@ -38,8 +58,9 @@
 		"Pakai library: SimpleWebAuthn atau bawaan framework",
 		"Secret TOTP disimpan terenkripsi, jangan dikirim lagi ke klien",
 		"Kode TOTP yang sudah dipakai tidak boleh dipakai lagi",
-		"Batasi percobaan kode 2FA",
-		"Beri kode pemulihan sekali pakai, disimpan sebagai hash",
+		"Batasi percobaan: 5 kali per 15 menit",
+		"Beri 10 kode pemulihan sekali pakai, disimpan sebagai hash",
+		"Ajak mendaftarkan passkey di lebih dari satu perangkat",
 		"Aktifkan 2FA setelah pengguna berhasil memasukkan satu kode",
 		"Ganti atau matikan 2FA: minta verifikasi ulang, kirim email pemberitahuan",
 		"Passkey: cek challenge, origin, dan flag user verification",
@@ -50,6 +71,7 @@
 		"Jendela waktu TOTP yang dilebarkan untuk semua pengguna",
 		"Menulis kode OTP ke log",
 		"Mematikan 2FA cukup dengan sesi yang sedang aktif",
+		"Reset password yang ikut mematikan 2FA",
 	]}
 />
 
@@ -58,9 +80,12 @@
 - Pakai library yang sudah teruji untuk TOTP dan WebAuthn (misalnya SimpleWebAuthn, atau fitur bawaan framework).
 - 2FA aplikasi authenticator (TOTP): secret disimpan terenkripsi dan tidak pernah dikirim lagi ke klien setelah pendaftaran. Terima kode untuk langkah waktu sekarang dan paling jauh satu langkah sebelumnya. Tolak kode yang sudah pernah dipakai.
 - Setelah password benar, sesi berstatus belum lengkap dan tidak boleh mengakses apa pun sampai kode 2FA benar. Setelah itu buat ID sesi baru.
-- Batasi percobaan kode 2FA. Jangan menulis kode ke log.
-- 2FA baru aktif setelah pengguna berhasil memasukkan satu kode. Berikan kode pemulihan sekali pakai yang disimpan sebagai hash.
+- Batasi percobaan kode 2FA, misalnya 5 kali per 15 menit. Jangan menulis kode ke log.
+- 2FA baru aktif setelah pengguna berhasil memasukkan satu kode. Berikan 10 kode pemulihan sekali pakai yang disimpan sebagai hash.
 - Mengganti atau mematikan 2FA butuh verifikasi ulang dengan faktor yang sudah ada, dan kirim email pemberitahuan.
+- Login Google tetap diminta kode 2FA. Login passkey dengan user verification tidak perlu kode lagi.
+- Reset password tidak mematikan 2FA.
+- Kalau semua faktor hilang: admin memeriksa identitas, semua kontak akun diberi tahu, dan 2FA baru dimatikan setelah 3 hari jika tidak dibatalkan. Catat siapa admin yang memprosesnya.
 - Passkey: challenge acak sekali pakai, wajibkan user verification, dan verifikasi tanda tangan, challenge, origin, serta rpId di server. Simpan ID kredensial dan kunci publiknya.
 - Jangan pakai SMS sebagai faktor kedua.
 Jelaskan di mana setiap aturan diterapkan dalam kode.`}
@@ -70,6 +95,7 @@ Jelaskan di mana setiap aturan diterapkan dalam kode.`}
 	items={[
 		{ title: "OWASP Multifactor Authentication", url: "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html" },
 		{ title: "OWASP Passkey Security", url: "https://cheatsheetseries.owasp.org/cheatsheets/Passkey_Security_Cheat_Sheet.html" },
+		{ title: "NIST SP 800-63B", url: "https://pages.nist.gov/800-63-4/sp800-63b.html" },
 		{ title: "RFC 6238 (TOTP)", url: "https://www.rfc-editor.org/rfc/rfc6238" },
 		{ title: "W3C WebAuthn", url: "https://www.w3.org/TR/webauthn-3/" },
 		{ title: "passkeys.dev", url: "https://passkeys.dev/docs/intro/what-are-passkeys/" },
