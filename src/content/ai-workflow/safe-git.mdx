@@ -1,0 +1,80 @@
+<QuickPick
+	items={[
+		{ when: "Sebelum meminta AI mengubah sesuatu", use: "Commit dulu. Itu titik kembalimu" },
+		{ when: "Kapan commit", use: "Setiap satu hal jalan, bukan di akhir hari" },
+		{ when: "Coba-coba yang belum tentu dipakai", use: "Branch baru: git switch -c coba-checkout" },
+		{ when: "Dua sesi AI bersamaan", use: "git worktree, supaya masing-masing punya folder sendiri" },
+		{ when: "Sudah di-push dan ternyata salah", use: "git revert. Jangan reset lalu force push" },
+		{ when: "Tombol undo di alat AI", use: "Berguna, tapi tidak mencatat semua perubahan. Git tetap yang utama" },
+	]}
+/>
+
+<AnimatedFlow
+	title="AI merusak yang tadinya jalan"
+	nodes={["Kamu", "AI", "Git"]}
+	steps={[
+		{ from: "Kamu", to: "Git", text: "Checkout sudah jalan. Commit." },
+		{ from: "Kamu", to: "AI", text: "\"Rapikan kodenya.\"" },
+		{ from: "AI", to: "Git", text: "12 file berubah, dan checkout error." },
+		{ from: "Kamu", to: "Git", text: "git restore . dan kode lama kembali. File baru buatan AI tidak ikut terhapus, periksa dengan git status." },
+		{ from: "Kamu", failed: true, text: "Tanpa commit tadi: dua jam menyuruh AI mengingat-ingat kode yang sudah hilang." },
+	]}
+/>
+
+<Deliverable
+	file="git-undo.md"
+	text={`# Membatalkan di Git
+
+| Keadaan                                     | Perintah                                       | Aman?                            |
+| ------------------------------------------- | ---------------------------------------------- | -------------------------------- |
+| Lihat apa yang berubah                      | git status, lalu git diff                      | ya                               |
+| Simpan sementara, termasuk file baru        | git stash -u, kembalikan: git stash pop        | ya                               |
+| Batal git add                               | git restore --staged nama-file                 | ya                               |
+| Pesan commit terakhir salah, belum di-push  | git commit --amend                             | ya                               |
+| Buka lagi commit terakhir, belum di-push    | git reset --soft HEAD~1                        | ya                               |
+| Batalkan commit yang sudah di-push          | git revert ID-commit                           | ya                               |
+| Kembalikan satu file ke versi lama          | git restore --source ID-commit nama-file       | hati-hati: menimpa file          |
+| Buang perubahan file lama yang belum di-add | git restore .                                  | hati-hati: tidak bisa dibatalkan |
+| Lihat file baru yang akan dihapus           | git clean -nd                                  | ya                               |
+| Hapus file baru itu                         | git clean -fd                                  | hati-hati: tidak bisa dibatalkan |
+| Commit hilang setelah reset                 | git reflog, lalu git switch -c pulih ID-commit | ya                               |
+| Cari commit yang membuat rusak              | git bisect start, bad, good                    | ya                               |
+
+Yang pernah di-commit hampir selalu bisa diselamatkan. Yang belum pernah, tidak.
+Secret terlanjur di-commit: ganti secret-nya dulu, membatalkan commit tidak cukup.`}
+/>
+
+<DoDont
+	dos={[
+		"Satu commit satu hal, dengan pesan yang menjelaskan alasannya",
+		"Lihat git diff sebelum setiap commit",
+		"Push di akhir sesi, sebagai cadangan di luar laptop",
+		"Lindungi main di GitHub, walau kamu bekerja sendiri",
+	]}
+	donts={[
+		"git add . tanpa melihat isinya",
+		"Membiarkan AI force push atau reset --hard tanpa bertanya",
+		"Satu commit \"update\" berisi seminggu pekerjaan",
+		"Commit file .env, hasil build, atau data pelanggan",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya merapikan pekerjaan yang belum di-commit di proyek ini.
+
+Aturan:
+- Tampilkan ringkasan perubahannya per hal, bukan per file.
+- Tandai yang tidak seharusnya ikut: secret, .env, hasil build, data asli, log percobaan.
+- Usulkan pembagian commit, satu hal per commit, dengan pesan yang menjelaskan alasannya. Tunggu persetujuan saya.
+- Sebelum setiap commit, pastikan lint dan tes lolos.
+- Jangan push, jangan reset --hard, jangan clean -f, dan jangan mengubah commit yang sudah di-push tanpa izin saya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Git: revert", url: "https://git-scm.com/docs/git-revert" },
+		{ title: "Git: restore", url: "https://git-scm.com/docs/git-restore" },
+		{ title: "Git: reflog", url: "https://git-scm.com/docs/git-reflog" },
+		{ title: "Claude Code: Checkpointing", url: "https://code.claude.com/docs/en/checkpointing" },
+	]}
+/>

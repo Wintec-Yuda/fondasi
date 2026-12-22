@@ -1,0 +1,79 @@
+<QuickPick
+	items={[
+		{ when: "Langkah pertama", use: "Bisa diulang. Tulis langkah persis yang selalu memunculkan bug-nya" },
+		{ when: "Yang diberikan ke AI", use: "Pesan error utuh, langkahnya, yang diharapkan, yang terjadi, dan kapan terakhir jalan" },
+		{ when: "Tadinya jalan, sekarang tidak", use: "Cari perubahannya: git log, atau git bisect kalau commit-nya banyak" },
+		{ when: "Hanya terjadi di production", use: "Mulai dari log dan requestId, lalu bandingkan env, versi, dan datanya" },
+		{ when: "Kadang muncul kadang tidak", use: "Curigai waktu, urutan, cache, dan dua request bersamaan" },
+		{ when: "Dua kali diperbaiki masih salah", use: "Berhenti. Mulai sesi baru, dengan catatan apa yang sudah terbukti bukan penyebabnya" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Total pesanan kadang salah"
+	nodes={["Kamu", "AI", "Kode"]}
+	steps={[
+		{ from: "Kamu", to: "AI", text: "\"Totalnya salah, perbaiki.\"" },
+		{ from: "AI", to: "Kode", failed: true, text: "Menebak: menambah pembulatan di tiga tempat. Masih salah, dan sekarang ada dua masalah." },
+		{ from: "Kamu", to: "AI", text: "Diulang: \"Pesan 3 kopi lalu ubah jadi 2: total tetap 150.000, harusnya 100.000.\"" },
+		{ from: "AI", to: "Kode", text: "Menulis tes yang gagal dengan angka itu, lalu melacak dari mana 150.000 berasal." },
+		{ from: "AI", to: "Kode", text: "Ketemu: total dibaca dari cache. Diperbaiki di satu tempat, dan tesnya lolos." },
+	]}
+/>
+
+<Deliverable
+	file="bug-report.md"
+	text={`# Total pesanan tidak berubah saat jumlah diubah
+
+Langkah: masuk sebagai pembeli, tambah 3 Kopi (50.000), ubah jadi 2, buka checkout
+Diharapkan: 100.000
+Yang terjadi: 150.000. Setelah halaman dimuat ulang, jadi benar
+Seberapa sering: selalu
+Terakhir jalan: Senin, sebelum commit a1b2c3d
+Di mana: laptop dan staging, Chrome dan Safari
+Error: tidak ada di browser. Di server, requestId 01JH8Z6V7Q
+
+## Sudah dicek
+| Dugaan                    | Hasil                                    |
+| ------------------------- | ---------------------------------------- |
+| Hitungan di server salah  | bukan, respons POST /cart berisi 100.000 |
+| Data di database salah    | bukan, qty sudah 2                       |
+| Halaman memakai data lama | mungkin, GET /cart tidak dipanggil lagi  |`}
+/>
+
+<DoDont
+	dos={[
+		"Minta tes yang gagal dulu, baru perbaikannya",
+		"Minta penyebabnya dijelaskan sebelum mengubah kode",
+		"Ubah satu hal setiap kali, dan kembalikan yang tidak berhasil",
+		"Cari tempat lain dengan kesalahan yang sama",
+	]}
+	donts={[
+		"Menerima perbaikan tanpa tahu penyebabnya",
+		"Menutup gejala: try/catch, setTimeout, atau nilai cadangan",
+		"Membiarkan sisa percobaan yang gagal di kode",
+		"Mencoba-coba langsung di production",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya mencari penyebab bug ini: [tempel bug-report.md atau langkah, yang diharapkan, yang terjadi, dan error utuhnya]
+
+Aturan:
+- Munculkan dulu bug-nya di sini. Kalau tidak bisa, katakan apa yang kurang. Jangan menebak.
+- Tulis dugaan penyebab, urut dari yang paling mungkin, beserta cara membuktikan masing-masing.
+- Buktikan satu per satu dengan log, query, atau tes. Jangan mengubah perilaku kode selama mencari.
+- Setelah ketemu, jelaskan penyebabnya dan tunjukkan buktinya.
+- Tulis tes yang gagal karena bug itu, baru perbaiki di sumbernya. Jangan menutup gejalanya.
+- Cari pola yang sama di tempat lain, lalu laporkan.
+- Hapus semua log dan kode percobaan.
+- Kalau dua perbaikan gagal, berhenti dan rangkum yang sudah terbukti bukan penyebabnya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Claude Code: Best practices", url: "https://code.claude.com/docs/en/best-practices" },
+		{ title: "Google SRE: Effective troubleshooting", url: "https://sre.google/sre-book/effective-troubleshooting/" },
+		{ title: "Git: bisect", url: "https://git-scm.com/docs/git-bisect" },
+	]}
+/>

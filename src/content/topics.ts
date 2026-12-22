@@ -42,6 +42,19 @@ export const topics: Topic[] = [
 		],
 	},
 	{
+		slug: "ai-workflow",
+		title: "Kerja bareng AI",
+		summary: "Cara meminta, membatasi, dan memeriksa AI, supaya cepat tanpa kehilangan kendali atas kodemu.",
+		subtopics: [
+			{ slug: "project-rules", title: "File aturan proyek", summary: "AGENTS.md berisi perintah, keputusan, dan jebakan yang tidak kelihatan dari kode. Pendek dan bisa dicek.", level: "required", ready: true },
+			{ slug: "ai-access", title: "Batas akses AI", summary: "Tentukan yang boleh, yang harus bertanya, dan yang tidak bisa disentuh sama sekali, seperti secret dan production.", level: "required", ready: true },
+			{ slug: "task-breakdown", title: "Memecah tugas", summary: "Satu tugas kecil dengan acuan, \"selesai kalau\", dan batasnya. Hasilnya bisa dibaca dan dicoba sekali duduk.", level: "required", ready: true },
+			{ slug: "review-output", title: "Memeriksa hasil AI", summary: "Lihat daftar file, baca bagian uang dan izin, coba jalur gagal, dan minta bukti, bukan janji.", level: "required", ready: true },
+			{ slug: "safe-git", title: "Git yang aman", summary: "Commit sebelum AI mengubah sesuatu, dan tahu cara membatalkan di setiap keadaan.", level: "required", ready: true },
+			{ slug: "debugging", title: "Mencari bug", summary: "Munculkan dulu, buktikan penyebabnya, tulis tes yang gagal, baru perbaiki.", level: "important", ready: true },
+		],
+	},
+	{
 		slug: "auth",
 		title: "Autentikasi (Auth)",
 		summary: "Memastikan pengguna adalah orang yang ia akui: memilih cara login, daftar, masuk, keluar, dan memulihkan akun.",

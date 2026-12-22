@@ -1,0 +1,90 @@
+<QuickPick
+	items={[
+		{ when: "Satu file untuk semua alat AI", use: "AGENTS.md di folder utama proyek. Dibaca Cursor, Codex, Copilot, dan lainnya" },
+		{ when: "Claude Code", use: "Membaca AGENTS.md kalau tidak ada CLAUDE.md. Kalau ada CLAUDE.md, tulis @AGENTS.md di baris pertamanya" },
+		{ when: "Yang ditulis", use: "Hal yang tidak kelihatan dari kode: perintah tes, keputusan, jebakan, dan yang sudah dua kali kamu koreksi" },
+		{ when: "Yang tidak perlu ditulis", use: "Struktur folder dan daftar library. AI bisa membacanya sendiri" },
+		{ when: "Panjangnya", use: "Di bawah 200 baris. Makin panjang, makin banyak yang terlewat" },
+		{ when: "Aturan per topik dari Fondasi", use: "Jangan ditempel semua. Simpan di .claude/rules/ dengan paths, atau cukup sebut lokasinya di AGENTS.md" },
+		{ when: "Aturan yang tidak boleh dilanggar sama sekali", use: "Bukan di sini. Pakai izin, hook, atau CI, karena AI bisa saja lupa" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Koreksi yang sama, ketiga kalinya"
+	nodes={["Kamu", "AI", "AGENTS.md"]}
+	steps={[
+		{ from: "Kamu", to: "AI", text: "\"Uang jangan pakai float.\" Diperbaiki." },
+		{ from: "AI", failed: true, text: "Sesi baru besoknya: tidak ingat apa-apa, float lagi." },
+		{ from: "Kamu", to: "AGENTS.md", text: "Tulis satu baris: uang disimpan sebagai bigint rupiah." },
+		{ from: "AGENTS.md", to: "AI", text: "Terbaca otomatis di setiap sesi. Koreksinya tidak perlu diulang." },
+	]}
+/>
+
+<Deliverable
+	file="AGENTS.md"
+	text={`# Marketplace
+
+## Perintah
+- Jalankan: npm run dev
+- Cek sebelum bilang selesai: npm run lint && npx tsc --noEmit && npm test
+- Satu file tes: npx vitest run path/ke/file.test.ts
+
+## Dokumen yang berlaku
+Kalau kode dan dokumen berbeda, tanya dulu. Jangan memilih sendiri.
+- Status dan aturan uang: docs/rules.md
+- Izin: docs/permissions.md
+- Endpoint dan error: docs/api.md, docs/errors.md
+- Tabel: docs/schema.dbml
+
+## Keputusan
+- Uang disimpan sebagai bigint rupiah. Komisi dibulatkan ke bawah.
+- Harga dan total selalu dihitung di server.
+- Izin dicek lewat can() di service, bukan di controller atau halaman.
+- Nama di kode memakai bahasa Inggris, teks untuk pengguna bahasa Indonesia.
+
+## Jebakan
+- src/legacy/ masih dipakai, tapi jangan ditiru.
+- Tes integration butuh DATABASE_URL, lihat .env.example.
+
+## Cara kerja
+- Kerjakan yang diminta saja. Temuan lain dilaporkan, bukan langsung diubah.
+- Jangan menambah paket tanpa bertanya.
+- Jangan mengubah tes supaya hijau.
+- Migrasi yang sudah di-commit tidak diedit. Buat yang baru.`}
+/>
+
+<DoDont
+	dos={[
+		"Mulai dari 10 baris, tambah saat AI mengulang kesalahan",
+		"Tulis perintah persis, bukan \"jalankan tes\"",
+		"Hapus baris yang sudah tidak berlaku",
+		"Commit filenya, supaya berlaku di laptop lain",
+	]}
+	donts={[
+		"Menempel semua aturan sampai ratusan baris",
+		"Aturan kabur: \"tulis kode yang bersih\"",
+		"Menulis HURUF BESAR supaya dipatuhi. Pendekkan filenya saja",
+		"Menaruh secret atau data pelanggan di file ini",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan AGENTS.md untuk proyek ini.
+
+Aturan:
+- Baca dulu package.json atau composer.json, konfigurasi CI, dan folder docs/.
+- Tulis hanya yang tidak bisa disimpulkan dari kode: perintah persis untuk menjalankan dan memeriksa, dokumen yang berlaku, keputusan, dan jebakan.
+- Jalankan setiap perintah yang kamu tulis. Yang gagal jangan dimasukkan, laporkan ke saya.
+- Paling banyak 60 baris, setiap baris satu aturan yang bisa dicek benar atau salahnya.
+- Jangan mengarang keputusan. Yang kamu temukan berbeda-beda di kode, tanyakan ke saya mana yang berlaku.
+- Kalau sudah ada CLAUDE.md, jadikan isinya @AGENTS.md ditambah hal khusus Claude Code.`}
+/>
+
+<Sources
+	items={[
+		{ title: "AGENTS.md", url: "https://agents.md/" },
+		{ title: "Claude Code: Memory", url: "https://code.claude.com/docs/en/memory" },
+		{ title: "Claude Code: Best practices", url: "https://code.claude.com/docs/en/best-practices" },
+	]}
+/>

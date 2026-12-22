@@ -44,7 +44,7 @@ async function TopicContent({ params }: { params: PageProps<"/[topic]">["params"
 				<div className="mt-8 flex flex-col gap-3 rounded-xl border border-line bg-accent-soft p-4 sm:flex-row sm:items-center sm:justify-between">
 					<div>
 						<p className="font-semibold">Aturan AI untuk topik ini</p>
-						<p className="mt-1 text-sm text-muted">Tempel ke CLAUDE.md, AGENTS.md, .cursorrules, atau instruksi Copilot di proyekmu.</p>
+						<p className="mt-1 text-sm text-muted">Claude Code: simpan di .claude/rules/. Alat lain: simpan di docs/, lalu sebutkan di AGENTS.md. Ambil yang dibutuhkan saja.</p>
 					</div>
 					<a
 						href={`/ai-rules/${topic.slug}.md`}

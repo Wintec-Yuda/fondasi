@@ -1,0 +1,84 @@
+<QuickPick
+	items={[
+		{ when: "Wajib kamu baca baris per baris", use: "Uang, izin, login, migrasi, hapus data, dan panggilan ke layanan luar" },
+		{ when: "Cukup dilihat hasilnya", use: "Tampilan, teks, dan script sekali pakai. Buka, lalu coba" },
+		{ when: "Perubahannya terlalu banyak untuk dibaca", use: "Tolak, dan minta dipecah. Jangan di-commit karena lelah" },
+		{ when: "AI bilang sudah selesai", use: "Minta buktinya: perintah yang dijalankan dan keluarannya" },
+		{ when: "Kamu tidak paham kodenya", use: "Minta dijelaskan dengan contoh data. Kalau tetap tidak paham, minta versi yang lebih sederhana" },
+		{ when: "Pendapat kedua", use: "Sesi baru yang hanya melihat perubahan dan dokumennya, bukan obrolannya" },
+	]}
+/>
+
+<AnimatedFlow
+	title="AI bilang semua tes lolos"
+	nodes={["AI", "Kamu", "Kode"]}
+	steps={[
+		{ from: "AI", to: "Kamu", text: "\"Fitur refund selesai, semua tes lolos.\"" },
+		{ from: "Kamu", to: "Kode", text: "Lihat daftar file dulu: kenapa ada file tes yang berubah?" },
+		{ from: "Kode", to: "Kamu", failed: true, text: "Harapannya diganti dari 409 jadi 200. Tesnya hijau karena tesnya yang diubah." },
+		{ from: "Kamu", to: "AI", text: "\"Kembalikan tesnya. Aturan di docs/rules.md yang benar, kodenya yang diperbaiki.\"" },
+		{ from: "Kamu", to: "Kode", text: "Coba sendiri satu kasus gagal: refund pesanan yang sudah batal." },
+	]}
+/>
+
+<Deliverable
+	file="docs/review.md"
+	text={`# Sebelum commit
+
+## Lihat daftar filenya dulu
+- [ ] Hanya file yang memang perlu berubah
+- [ ] Tidak ada tes yang dihapus, dilewati, atau diganti harapannya
+- [ ] Tidak ada paket baru tanpa alasan. Kalau ada, cek nama dan pembuatnya
+
+## Baca bagian yang berisiko
+- [ ] Setiap endpoint baru mengecek login dan izin di server
+- [ ] Data diambil dengan syarat pemiliknya, bukan ID saja
+- [ ] Harga, total, dan role tidak diambil dari request
+- [ ] Perubahan status memakai syarat status asalnya
+- [ ] Error tidak ditelan: tidak ada catch kosong atau nilai cadangan diam-diam
+- [ ] Migrasi tidak menghapus atau mengganti nama kolom yang masih dipakai
+
+## Coba sendiri
+- [ ] Jalur berhasil, di layar ponsel
+- [ ] Satu jalur gagal: isian salah, atau orang lain yang membuka
+- [ ] Tombol ditekan dua kali
+
+## Terakhir
+- [ ] Lint, typecheck, dan tes dijalankan, dan keluarannya dilihat
+- [ ] Tidak ada secret, data asli, atau console.log yang tertinggal`}
+/>
+
+<DoDont
+	dos={[
+		"Mulai dari daftar file, bukan dari baris pertama",
+		"Curigai yang terlalu mulus: catch kosong, data contoh, TODO",
+		"Setiap kesalahan yang berulang jadi satu baris di AGENTS.md atau satu tes",
+		"Biarkan mesin memeriksa yang bisa diperiksa mesin: lint, tipe, dan tes di CI",
+	]}
+	donts={[
+		"Commit karena \"kelihatannya jalan\"",
+		"Hanya mencoba jalur yang berhasil",
+		"Meminta sesi yang sama menilai pekerjaannya sendiri sebagai satu-satunya pemeriksaan",
+		"Menerima kode yang tidak bisa kamu jelaskan untuk urusan uang dan izin",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa perubahan yang belum di-commit di proyek ini. Kamu tidak menulis kode ini, dan tugasmu mencari yang salah.
+
+Aturan:
+- Bandingkan dengan docs/rules.md, docs/permissions.md, dan file tugasnya. Sebutkan yang diminta tapi belum ada, dan yang ada tapi tidak diminta.
+- Cari lebih dulu: endpoint tanpa cek izin, data orang lain yang bisa terbuka, uang yang dihitung dari request, perubahan status tanpa syarat, error yang ditelan, dan tes yang dilemahkan.
+- Setiap temuan berisi file dan baris, langkah persis untuk memunculkannya, dan akibatnya.
+- Buktikan dengan menjalankan sesuatu kalau bisa. Yang belum terbukti beri tanda "dugaan".
+- Jangan melaporkan soal gaya penulisan. Jangan mengubah kode.
+- Kalau tidak ada masalah, katakan begitu. Jangan mengarang temuan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Google: What to look for in a code review", url: "https://google.github.io/eng-practices/review/reviewer/looking-for.html" },
+		{ title: "Claude Code: Best practices", url: "https://code.claude.com/docs/en/best-practices" },
+		{ title: "OWASP Secure Code Review", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html" },
+	]}
+/>

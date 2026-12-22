@@ -1,4 +1,10 @@
 import type { MDXContent } from "mdx/types";
+import aiWorkflowAiAccess from "./ai-workflow/ai-access.mdx";
+import aiWorkflowDebugging from "./ai-workflow/debugging.mdx";
+import aiWorkflowProjectRules from "./ai-workflow/project-rules.mdx";
+import aiWorkflowReviewOutput from "./ai-workflow/review-output.mdx";
+import aiWorkflowSafeGit from "./ai-workflow/safe-git.mdx";
+import aiWorkflowTaskBreakdown from "./ai-workflow/task-breakdown.mdx";
 import apiCallingApis from "./api/calling-apis.mdx";
 import apiErrorFormat from "./api/error-format.mdx";
 import apiIdempotency from "./api/idempotency.mdx";
@@ -104,6 +110,12 @@ import testingWhatToTest from "./testing/what-to-test.mdx";
 // Setiap kunci di sini harus punya `ready: true` di topics.ts (dicek saat render).
 // Import statis, bukan dinamis: validasi prefetch Next.js gagal memuat komponen client dari MDX yang di-import dinamis.
 export const contentRegistry: Record<string, MDXContent> = {
+	"ai-workflow/ai-access": aiWorkflowAiAccess,
+	"ai-workflow/debugging": aiWorkflowDebugging,
+	"ai-workflow/project-rules": aiWorkflowProjectRules,
+	"ai-workflow/review-output": aiWorkflowReviewOutput,
+	"ai-workflow/safe-git": aiWorkflowSafeGit,
+	"ai-workflow/task-breakdown": aiWorkflowTaskBreakdown,
 	"api/calling-apis": apiCallingApis,
 	"api/error-format": apiErrorFormat,
 	"api/idempotency": apiIdempotency,

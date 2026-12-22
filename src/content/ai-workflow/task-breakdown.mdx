@@ -1,0 +1,79 @@
+<QuickPick
+	items={[
+		{ when: "Ukuran yang pas", use: "Hasilnya bisa kamu baca dan coba dalam sekali duduk, lalu jadi satu commit" },
+		{ when: "Urutan yang aman", use: "Satu alur utuh dulu (tabel, API, layar) yang sederhana, baru dilengkapi. Bukan semua tabel, lalu semua API" },
+		{ when: "Belum tahu persis maunya apa", use: "Minta AI mewawancarai kamu, lalu menulis hasilnya ke dokumen" },
+		{ when: "Menyentuh banyak file", use: "Minta rencananya dulu, setujui, baru dikerjakan" },
+		{ when: "Ganti pekerjaan", use: "Mulai sesi baru. Sisa obrolan lama ikut memengaruhi jawaban" },
+		{ when: "Perbaikan satu baris", use: "Langsung minta saja, tidak perlu semua ini" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Minta fitur pengiriman"
+	nodes={["Kamu", "AI", "Hasil"]}
+	steps={[
+		{ from: "Kamu", to: "AI", text: "\"Buatkan fitur pengiriman.\"" },
+		{ from: "AI", to: "Hasil", failed: true, text: "40 file berubah: ada kurir, peta, dan ongkir otomatis yang tidak diminta. Tidak ada yang sanggup membacanya." },
+		{ from: "Kamu", to: "AI", text: "Diulang: \"Penjual mengisi resi untuk pesanan paid. Aturannya di docs/rules.md. Ongkir otomatis belum.\"" },
+		{ from: "AI", to: "Hasil", text: "5 file dan 4 tes. Terbaca dalam 10 menit, dicoba, lalu di-commit." },
+	]}
+/>
+
+<Deliverable
+	file="tasks/ship-order.md"
+	text={`# Penjual mengirim pesanan
+
+## Hasil yang diharapkan
+Anggota toko mengisi kurir dan resi, lalu pesanan berubah dari paid ke shipped.
+
+## Acuan
+docs/rules.md (status), docs/permissions.md (order.ship), docs/api.md (POST /orders/{id}/ship)
+Tiru pola yang sudah ada di: src/modules/order/cancel-order.ts
+
+## Selesai kalau
+- [ ] Resi kosong: 422, error muncul di bawah field
+- [ ] Pembeli mencoba mengirim: 403. Pemilik toko lain: 404
+- [ ] Pesanan sudah dibatalkan: 409, halaman memuat ulang statusnya
+- [ ] Dua kali ditekan: hanya satu catatan di order_events
+- [ ] Email order-shipped masuk antrean
+- [ ] Lint, typecheck, dan semua tes lolos
+
+## Jangan
+- Menambah paket atau mengubah tabel
+- Mengerjakan ongkir otomatis dan pelacakan kurir`}
+/>
+
+<DoDont
+	dos={[
+		"Tulis \"selesai kalau\" yang bisa dicek, bukan \"buat sebagus mungkin\"",
+		"Tunjuk satu file yang polanya boleh ditiru",
+		"Tulis juga yang tidak boleh dikerjakan",
+		"Tempel error, screenshot, atau contoh data apa adanya",
+	]}
+	donts={[
+		"Meminta satu aplikasi utuh dalam satu pesan",
+		"Menambah permintaan baru saat yang lama belum selesai",
+		"Menyetujui rencana yang belum dibaca",
+		"Dua sesi AI mengubah file yang sama bersamaan",
+	]}
+/>
+
+<AiPrompt
+	text={`Saya ingin mengerjakan: [jelaskan fiturnya]
+
+Jangan menulis kode dulu.
+- Baca docs/ dan kode yang terkait, lalu tanyakan hal yang belum jelas, paling banyak lima pertanyaan yang jawabannya mengubah hasil.
+- Setelah saya jawab, pecah jadi tugas kecil. Setiap tugas menghasilkan sesuatu yang bisa dicoba, dan cukup untuk satu commit.
+- Dahulukan yang paling berisiko atau paling belum pasti.
+- Untuk setiap tugas tulis: hasil yang diharapkan, acuan, file yang kira-kira berubah, "selesai kalau" yang bisa dicek, dan yang tidak dikerjakan.
+- Simpan di folder tasks/, satu file per tugas. Kerjakan yang pertama setelah saya setuju.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Claude Code: Best practices", url: "https://code.claude.com/docs/en/best-practices" },
+		{ title: "Google: Small CLs", url: "https://google.github.io/eng-practices/review/developer/small-cls.html" },
+		{ title: "Walking Skeleton", url: "https://wiki.c2.com/?WalkingSkeleton" },
+	]}
+/>
