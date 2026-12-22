@@ -5,6 +5,10 @@
 		{ when: "Komponen rumit di Vue", use: "Reka UI atau Headless UI versi Vue" },
 		{ when: "Lint", use: "eslint-plugin-jsx-a11y (React), eslint-plugin-vuejs-accessibility (Vue)" },
 		{ when: "Cek otomatis", use: "Lighthouse atau axe, lalu cek manual dengan keyboard" },
+		{ when: "Ukuran tombol", use: "Minimal 24×24 piksel (WCAG 2.2). Untuk ponsel, 44×44 lebih nyaman" },
+		{ when: "Pesan yang muncul tiba-tiba", use: "role=\"status\" untuk berhasil, role=\"alert\" untuk gagal, supaya ikut dibacakan" },
+		{ when: "Pindah halaman di SPA", use: "Judul halaman berubah, dan fokus pindah ke judul isinya" },
+		{ when: "Bahasa halaman", use: "<html lang=\"id\">, supaya dibacakan dengan pelafalan Indonesia" },
 	]}
 />
 
@@ -26,6 +30,7 @@
 		"Alt untuk gambar yang bermakna",
 		"Ikon tanpa teks diberi aria-label",
 		"Hormati prefers-reduced-motion",
+		"Tetap bisa dipakai saat teks diperbesar 200%",
 	]}
 	donts={[
 		"div atau span sebagai tombol",

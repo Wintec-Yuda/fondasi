@@ -4,6 +4,8 @@
 		{ when: "Server sendiri", use: "Caddy (HTTPS otomatis), atau Nginx dengan Let's Encrypt (certbot)" },
 		{ when: "Ingin CDN dan proteksi", use: "Cloudflare dengan mode SSL Full (strict)" },
 		{ when: "Server Go sendiri", use: "Caddy di depan aplikasi, atau golang.org/x/crypto/acme/autocert" },
+		{ when: "Pindah server", use: "Turunkan TTL DNS jadi 300 detik sehari sebelumnya" },
+		{ when: "Laravel atau NestJS di belakang proxy", use: "Atur trusted proxies, supaya https dan IP pengguna terbaca benar" },
 	]}
 />
 
@@ -21,9 +23,10 @@
 	dos={[
 		"HTTPS di semua halaman, HTTP dialihkan ke HTTPS",
 		"Perpanjangan sertifikat otomatis",
-		"HSTS setelah semua subdomain siap HTTPS",
+		"HSTS setelah semua subdomain siap HTTPS. Mulai dari max-age=300, naikkan bertahap sampai 63072000",
 		"Pilih satu versi kanonik: www atau tanpa www",
 		"Cek hasil dengan SSL Labs",
+		"Perpanjangan domain otomatis, dengan akun registrar memakai 2FA",
 	]}
 	donts={[
 		"Mixed content: gambar atau script lewat http://",
@@ -37,7 +40,7 @@
 	text={`Bantu saya menghubungkan domain [domain] ke aplikasi saya di [Vercel / server sendiri dengan Nginx atau Caddy / Cloudflare] dengan aturan berikut:
 - Berikan record DNS yang dibutuhkan (A, AAAA, atau CNAME) untuk domain utama dan www, lalu pilih satu versi kanonik.
 - HTTPS dengan sertifikat yang diperpanjang otomatis, dan semua HTTP dialihkan permanen ke HTTPS.
-- Tambahkan HSTS setelah HTTPS stabil.
+- Tambahkan HSTS setelah HTTPS stabil: max-age=300 dulu, lalu seminggu, sebulan, dan akhirnya 63072000 dengan includeSubDomains.
 - Cari dan perbaiki mixed content.
 - Pastikan cookie memakai atribut Secure.
 Jelaskan cara mengecek hasilnya.`}
@@ -48,5 +51,6 @@ Jelaskan cara mengecek hasilnya.`}
 		{ title: "Let's Encrypt Docs", url: "https://letsencrypt.org/docs/" },
 		{ title: "Vercel Domains", url: "https://vercel.com/docs/domains" },
 		{ title: "SSL Labs Test", url: "https://www.ssllabs.com/ssltest/" },
+		{ title: "HSTS Preload: tahapan max-age", url: "https://hstspreload.org/" },
 	]}
 />

@@ -293,4 +293,79 @@ Jika proyek punya docs/performance.md, target dan daftar cache-nya mengikuti dok
 - Redis untuk queue dipisah dari cache dan memakai noeviction.
 - Aplikasi tetap jalan saat cache mati.
 `,
+	frontend: `# Aturan frontend
+
+Sumber: Fondasi (https://fondasi.vercel.app/frontend), merangkum dokumentasi React dan Next.js, web.dev, serta WCAG 2.2.
+Terapkan aturan ini setiap kali membuat atau mengubah halaman dan komponen.
+Jika proyek punya docs/screens.md dan docs/errors.md, keadaan layar dan tindakan per error mengikuti dokumen itu.
+
+## Data
+- Ambil data di server jika framework-nya mendukung. Client component hanya untuk bagian interaktif.
+- Kirim ke client hanya field yang ditampilkan. Secret dan keputusan izin tidak pernah ada di browser.
+- Semua request dari browser lewat satu fungsi, dengan satu bentuk error. Tindakan ditentukan dari status dan code.
+- 401 ke halaman masuk lalu kembali. 403 dijelaskan. 409 memuat ulang. 422 per field. 429 menunggu. 5xx bisa dicoba lagi.
+- Setelah mutasi, muat ulang data yang terpengaruh.
+
+## State
+- Filter, pencarian, dan halaman ada di URL. Data server tidak disalin ke store global.
+- Nilai yang bisa dihitung tidak disimpan. Tidak ada useEffect untuk menyamakan dua state.
+- Token login tidak disimpan di localStorage.
+
+## Tampilan
+- Setiap daftar dan detail punya keadaan memuat, kosong, gagal, dan berhasil. Hasil filter kosong dibedakan dari belum ada data.
+- Form: label terlihat, error di dekat field, isian tidak hilang saat gagal, tombol mati saat mengirim, paste diizinkan.
+- Nominal memakai inputmode numeric, bukan type number.
+- Gambar punya ukuran tetap supaya layout tidak bergeser.
+
+## Aksesibilitas
+- Elemen HTML asli untuk tombol, link, dan input. Semua bisa dipakai dengan keyboard dan fokusnya terlihat.
+- Kontras teks minimal 4,5:1. Informasi tidak hanya dibedakan lewat warna.
+- Dialog, menu, dan combobox memakai library yang aksesibel.
+- Animasi menghormati prefers-reduced-motion.
+`,
+	deployment: `# Aturan deployment dan operasional
+
+Sumber: Fondasi (https://fondasi.vercel.app/deployment), merangkum Google SRE, Twelve-Factor, GitHub, dan Docker.
+Terapkan aturan ini saat menulis konfigurasi deploy, CI, Docker, log, atau monitoring.
+Jika proyek punya docs/runbook.md dan docs/alerts.md, perubahan yang memengaruhinya ditulis di sana juga.
+
+## Lingkungan
+- Database, key, dan bucket terpisah per environment. Kode dan commit-nya sama.
+- Env divalidasi saat start. Yang berawalan NEXT_PUBLIC_ atau VITE_ terbaca semua orang dan ditanam saat build.
+- Data pribadi production tidak disalin ke tempat lain tanpa disamarkan.
+
+## Rilis
+- Semua perubahan lewat CI: lint, typecheck, migrasi dari kosong, tes, build.
+- Migrasi jalan sebelum versi baru aktif dan tetap cocok dengan versi lama, jadi kode bisa dikembalikan kapan saja.
+- Action pihak ketiga dikunci ke commit SHA. Token CI seminimal mungkin.
+- Image: multi-stage, non-root, versi dikunci, tag commit SHA, tanpa secret.
+- Aplikasi menangani SIGTERM: selesaikan yang berjalan, baru berhenti.
+
+## Log dan monitoring
+- Log JSON dengan level dan requestId. Tanpa password, token, cookie, query string, atau data kartu. Email dan nomor HP disamarkan.
+- /health hanya untuk proses, /ready ikut mengecek database. Keduanya tanpa detail sistem.
+- Setiap alert punya tindakan. Job berjadwal memberi kabar saat berhasil.
+
+## Saat ada masalah
+- Kembalikan versi dulu, cari penyebab belakangan. Jangan mengubah kode atau data langsung di production.
+- HTTPS di semua halaman. HSTS dinaikkan bertahap.
+`,
+	testing: `# Aturan testing
+
+Sumber: Fondasi (https://fondasi.vercel.app/testing), merangkum Martin Fowler, Playwright, dan Vitest.
+Terapkan aturan ini setiap kali menulis fitur, memperbaiki bug, atau menulis tes.
+Jika proyek punya docs/test-plan.md, tes baru dicatat di sana dan harapannya diambil dari dokumen aturan.
+
+- Harapan tes berasal dari aturan bisnis, bukan dari hasil kode yang sudah ada. Kalau berbeda, laporkan.
+- Jangan mengubah harapan, melewati, atau menghapus tes supaya hijau. Jelaskan dulu dan minta persetujuan.
+- Perbaikan bug dimulai dari tes yang gagal.
+- Wajib dites: uang, stok, perpindahan status, izin yang ditolak, webhook, dan job.
+- Unit untuk hitungan, tanpa jaringan. Sertakan nilai batas dan angka yang tidak habis dibagi.
+- Integration memakai mesin database yang sama dengan production, dibuat dari file migrasi, dan dibersihkan setiap tes.
+- Kejadian bersamaan diuji dengan dua koneksi terpisah.
+- Setelah aksi ditolak, pastikan datanya memang tidak berubah.
+- E2E hanya untuk beberapa alur utama, dengan getByRole atau getByLabel dan tanpa sleep.
+- Waktu dan nilai acak dikendalikan. Layanan luar diganti tiruan yang mencatat panggilannya.
+- Tidak ada data atau database production di tes.
+`,
 };

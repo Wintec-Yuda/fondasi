@@ -5,6 +5,9 @@
 		{ when: "Laravel", use: "Image PHP-FPM dengan Nginx, atau FrankenPHP" },
 		{ when: "Go", use: "Multi-stage: build dengan image golang dan CGO_ENABLED=0, jalankan di distroless atau scratch" },
 		{ when: "SPA React atau Vue (Vite)", use: "Build jadi file statis, sajikan dengan Nginx atau Caddy, atau langsung dari CDN" },
+		{ when: "NestJS", use: "Multi-stage, npm ci --omit=dev di tahap akhir, jalankan node dist/main.js" },
+		{ when: "Tag image", use: "Commit SHA. Kembali ke versi sebelumnya tinggal menyebut tag-nya" },
+		{ when: "Aplikasi menerima SIGTERM", use: "Selesaikan request dan job yang berjalan, baru berhenti. Jalankan node langsung, bukan lewat npm start" },
 	]}
 />
 
@@ -23,7 +26,7 @@
 		"Multi-stage build supaya image kecil",
 		".dockerignore untuk .env, .git, dan node_modules",
 		"Jalan sebagai user non-root",
-		"Versi base image dikunci, misalnya node:22-alpine",
+		"Versi base image dikunci, misalnya node:26-alpine",
 		"Secret dari environment variable saat jalan",
 		"Healthcheck",
 	]}

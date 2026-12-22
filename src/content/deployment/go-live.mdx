@@ -1,0 +1,93 @@
+<QuickPick
+	items={[
+		{ when: "Kapan dipakai", use: "Sekali sebelum pengguna pertama masuk, lalu dibaca ulang sebelum perubahan besar" },
+		{ when: "Yang paling sering terlupa", use: "Backup yang belum pernah dicoba, alert yang tidak sampai ke siapa pun, dan key yang masih mode test" },
+		{ when: "Supabase paket gratis", use: "Proyek yang sepi bisa dijeda setelah 7 hari, dan backup-nya tidak bisa diunduh. Pakai Pro, atau ekspor sendiri" },
+		{ when: "Paket gratis lainnya", use: "Baca batasnya dulu: jumlah request, jadwal cron, dan boleh tidaknya untuk usaha" },
+		{ when: "Rilis pertama", use: "Undang beberapa orang dulu, lihat log dan alert seminggu, baru umumkan" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Hari peluncuran"
+	nodes={["Kamu", "Staging", "Production"]}
+	steps={[
+		{ from: "Kamu", to: "Staging", text: "Jalankan semua alur sekali: daftar, pesan, bayar, kirim, refund." },
+		{ from: "Kamu", to: "Production", text: "Cek env, domain email, webhook, cron, dan backup satu per satu." },
+		{ from: "Kamu", to: "Production", text: "Beli satu produk asli dengan uang asli, lalu refund." },
+		{ from: "Production", to: "Kamu", text: "Matikan satu hal dengan sengaja: apakah alert-nya sampai ke HP-mu?" },
+		{ from: "Production", failed: true, text: "Baru sadar webhook masih ke alamat staging setelah ada 30 pesanan yang tidak pernah lunas." },
+	]}
+/>
+
+<Deliverable
+	file="docs/go-live.md"
+	text={`# Marketplace: sebelum dibuka
+
+## Uang
+- [ ] Key pembayaran production, dan alamat webhook mengarah ke domain production
+- [ ] Satu pembelian asli dan satu refund asli berhasil sampai selesai
+- [ ] Job check-pending-payments dan check-balance sudah pernah jalan (docs/jobs.md)
+
+## Akun dan izin
+- [ ] Tes izin lolos semua (docs/access-tests.md)
+- [ ] Akun admin memakai 2FA, dan akun percobaan sudah dihapus
+- [ ] Redirect Google login memakai domain production
+
+## Data
+- [ ] Backup jalan otomatis, dan pemulihannya sudah pernah dicoba (docs/restore.md)
+- [ ] Migrasi berjalan dari database kosong tanpa error
+- [ ] Tidak ada data contoh di production
+
+## Keamanan
+- [ ] Setiap baris docs/security.md sudah ditutup atau diterima dengan sadar
+- [ ] Semua secret berbeda dari staging, tidak ada di repo
+- [ ] Batas request aktif (docs/limits.md)
+
+## Email
+- [ ] SPF, DKIM, dan DMARC pass di Gmail
+- [ ] Semua pesan di docs/messages.md pernah terkirim ke akun sendiri
+
+## Operasional
+- [ ] Alert di docs/alerts.md sampai ke HP, sudah dicoba dengan sengaja
+- [ ] Cara kembali ke versi sebelumnya sudah pernah dicoba (docs/runbook.md)
+- [ ] HTTPS, pengalihan www, dan perpanjangan domain otomatis
+
+## Halaman wajib
+- [ ] Kebijakan privasi, syarat layanan, dan cara menghubungi
+- [ ] Halaman 404 dan halaman error yang ramah`}
+/>
+
+<DoDont
+	dos={[
+		"Centang hanya yang sudah dilihat sendiri, bukan yang seharusnya jalan",
+		"Beli dan refund satu produk asli",
+		"Catat siapa yang dihubungi untuk domain, hosting, dan pembayaran",
+		"Pasang batas biaya di layanan yang tagihannya bisa melonjak",
+	]}
+	donts={[
+		"Meluncurkan di Jumat sore",
+		"Menyalin semua env staging ke production",
+		"Menunda backup sampai ada datanya",
+		"Mengumumkan ke semua orang di jam pertama",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa apakah aplikasi [Laravel / Next.js / NestJS / Go] saya siap dibuka untuk umum: [tempel docs/go-live.md atau jelaskan aplikasinya]
+
+Aturan:
+- Periksa kode dan konfigurasinya, lalu tandai setiap baris: sudah terbukti, belum, atau tidak bisa dilihat dari kode.
+- Untuk yang tidak bisa dilihat dari kode, tulis langkah singkat supaya saya bisa mengeceknya sendiri.
+- Jangan menandai selesai tanpa bukti (nama file, hasil perintah, atau tangkapan layar dari saya).
+- Urutkan yang belum selesai: yang bisa menghilangkan uang atau data lebih dulu.
+- Jangan pernah meminta saya menempelkan nilai secret.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Google SRE: Launch checklist", url: "https://sre.google/sre-book/launch-checklist/" },
+		{ title: "Supabase: Production checklist", url: "https://supabase.com/docs/guides/deployment/going-into-prod" },
+		{ title: "Supabase: Database backups", url: "https://supabase.com/docs/guides/platform/backups" },
+	]}
+/>

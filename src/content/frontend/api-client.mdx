@@ -1,0 +1,118 @@
+<QuickPick
+	items={[
+		{ when: "Next.js, data untuk halaman", use: "Ambil di Server Component, langsung lewat service. Tidak perlu memanggil API sendiri" },
+		{ when: "React atau Vue, data berubah-ubah", use: "TanStack Query, dengan satu fungsi api() di bawahnya" },
+		{ when: "Nuxt", use: "useFetch untuk halaman, $fetch untuk aksi, dengan satu plugin untuk menangani error" },
+		{ when: "401 saat sedang dipakai", use: "Sesi habis: ke halaman masuk, simpan alamat dan isian, lalu kembali" },
+		{ when: "403", use: "Jangan suruh login ulang. Jelaskan, dan muat ulang izinnya" },
+		{ when: "409", use: "Datanya sudah berubah. Muat ulang, lalu tampilkan status terbaru" },
+		{ when: "422", use: "Tampilkan errors di field masing-masing" },
+		{ when: "429 atau 5xx", use: "Tunggu sesuai Retry-After. Tampilkan Coba lagi, dan requestId untuk laporan" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Tombol Kirim pesanan ditekan"
+	nodes={["Komponen", "api()", "Server"]}
+	steps={[
+		{ from: "Komponen", to: "api()", text: "Kirim POST /orders/42/ship berisi nomor resi." },
+		{ from: "api()", to: "Server", text: "Tambah header dan batas waktu 15 detik." },
+		{ from: "Server", to: "api()", failed: true, text: "409, code invalid_status: pesanan baru saja dibatalkan sistem." },
+		{ from: "api()", to: "Komponen", text: "Diubah jadi ApiError yang bentuknya selalu sama." },
+		{ from: "Komponen", text: "Tampilkan \"Pesanan ini sudah dibatalkan\", lalu muat ulang datanya." },
+		{ from: "Komponen", failed: true, text: "Setiap tombol menangani error sendiri-sendiri: ada yang diam saja saat gagal." },
+	]}
+/>
+
+<Deliverable
+	file="src/shared/api-client.ts"
+	text={`export class ApiError extends Error {
+  constructor(
+    readonly status: number, // 0 berarti tidak ada jawaban dari server
+    readonly code: string,
+    message: string,
+    readonly errors: Record<string, string[]> = {},
+    readonly requestId?: string,
+    readonly retryAfter?: number, // detik
+  ) {
+    super(message);
+  }
+}
+
+type Options = { method?: string; body?: unknown; idempotencyKey?: string; signal?: AbortSignal };
+
+// Satu-satunya tempat yang memanggil fetch. Bentuk error mengikuti docs/errors.md.
+export async function api<T>(path: string, options: Options = {}): Promise<T> {
+  const headers = new Headers({ Accept: "application/json" });
+  if (options.body !== undefined) headers.set("Content-Type", "application/json");
+  if (options.idempotencyKey) headers.set("Idempotency-Key", options.idempotencyKey);
+  const timeout = AbortSignal.timeout(15_000);
+
+  let response: Response;
+  let text: string;
+  try {
+    response = await fetch("/api" + path, {
+      method: options.method ?? "GET",
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      signal: options.signal ? AbortSignal.any([options.signal, timeout]) : timeout,
+    });
+    text = await response.text();
+  } catch (error) {
+    if (options.signal?.aborted) throw error; // dibatalkan sendiri, bukan kegagalan
+    throw new ApiError(0, "no_response", "Koneksi bermasalah. Periksa internetmu, lalu coba lagi.");
+  }
+
+  let body;
+  try {
+    body = text ? JSON.parse(text) : undefined;
+    if (response.ok) return body as T;
+  } catch {
+    // Bukan JSON, misalnya halaman error 502 dari proxy. Tetap jadi ApiError di bawah.
+  }
+  throw new ApiError(
+    response.status,
+    body?.code ?? "unknown",
+    body?.detail ?? "Ada masalah di server. Coba lagi sebentar.",
+    body?.errors,
+    body?.requestId,
+    Number(response.headers.get("Retry-After")) || undefined,
+  );
+}`}
+/>
+
+<DoDont
+	dos={[
+		"Satu fungsi untuk semua request, satu bentuk error",
+		"Tipe data diambil dari openapi.yaml, jangan diketik ulang",
+		"Matikan pengulangan otomatis untuk 4xx. TanStack Query mengulang tiga kali secara default",
+		"POST penting membawa Idempotency-Key yang sama saat dicoba lagi",
+	]}
+	donts={[
+		"fetch tersebar di banyak komponen",
+		"Membaca kalimat error untuk menentukan tindakan, bukan code",
+		"Menyembunyikan tombol sebagai satu-satunya pengaman izin",
+		"Menganggap tidak ada jawaban berarti tidak tersimpan",
+	]}
+/>
+
+<AiPrompt
+	text={`Rapikan cara frontend [React / Next.js / Vue / Nuxt] saya memanggil API: [tempel docs/errors.md atau contoh respons error]
+
+Aturan:
+- Semua request lewat satu fungsi, dengan batas waktu dan satu bentuk error (status, code, pesan, errors per field, requestId).
+- 401 mengarahkan ke halaman masuk lalu kembali ke alamat semula. 403 menampilkan penjelasan. 409 memuat ulang data. 422 mengisi error per field. 429 menunggu Retry-After. 5xx dan tidak ada jawaban menampilkan tombol Coba lagi.
+- Keputusan dibuat dari status dan code, bukan dari kalimatnya.
+- Pengulangan otomatis hanya untuk GET, dan hanya saat tidak ada jawaban atau 5xx.
+- POST yang membuat pesanan atau pembayaran memakai Idempotency-Key yang tetap sama saat diulang.
+- Setelah mutasi berhasil, muat ulang data yang terpengaruh.
+Tunjukkan fetch lama yang diganti.`}
+/>
+
+<Sources
+	items={[
+		{ title: "TanStack Query: Important defaults", url: "https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults" },
+		{ title: "MDN AbortSignal.any", url: "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/any_static" },
+		{ title: "RFC 9457 Problem Details", url: "https://www.rfc-editor.org/rfc/rfc9457" },
+	]}
+/>

@@ -5,6 +5,8 @@
 		{ when: "Filter, pencarian, tab, halaman", use: "Di URL: useSearchParams (React) atau route.query (Vue Router)" },
 		{ when: "Hanya dipakai satu komponen", use: "useState (React), ref (Vue)" },
 		{ when: "Dipakai banyak komponen yang berjauhan", use: "Context atau Zustand (React), Pinia (Vue)" },
+		{ when: "Keranjang sebelum login", use: "localStorage, hanya berisi ID dan jumlah. Harga dan stok dibaca ulang dari server" },
+		{ when: "Isian form yang panjang", use: "Simpan draf di sessionStorage, supaya tidak hilang saat sesi habis" },
 	]}
 />
 
@@ -24,6 +26,7 @@
 		"Filter dan halaman di URL supaya bisa dibagikan dan di-refresh",
 		"Data server dikelola library fetching (cache, loading, refetch)",
 		"Turunkan nilai dari state, jangan disimpan dua kali",
+		"Tab lain ikut berubah: muat ulang data saat jendela aktif lagi",
 	]}
 	donts={[
 		"Semua hal di store global",

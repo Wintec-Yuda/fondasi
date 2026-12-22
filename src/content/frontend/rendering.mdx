@@ -5,6 +5,9 @@
 		{ when: "Bagian yang sangat interaktif (editor, grafik, drag and drop)", use: "Client component, hanya di bagian itu" },
 		{ when: "React", use: "Vite saja = CSR. Butuh SSR atau SSG: Next.js atau React Router (framework mode)" },
 		{ when: "Vue", use: "Vite saja = CSR. Butuh SSR atau SSG: Nuxt, atur per halaman dengan routeRules" },
+		{ when: "Halaman produk yang ingin muncul di Google", use: "HTML dari server, dengan title, description, dan gambar Open Graph per produk" },
+		{ when: "Dashboard di balik login", use: "CSR juga cukup. Tidak ada mesin pencari yang perlu membacanya" },
+		{ when: "Kode yang hanya boleh ada di server", use: "import \"server-only\" di Next.js, supaya build gagal kalau terbawa ke browser" },
 	]}
 />
 
@@ -30,6 +33,7 @@
 		"Mengambil data di useEffect padahal bisa di server",
 		"Secret atau logika izin di client component",
 		"Library besar dikirim ke browser untuk hal kecil",
+		"Mengirim objek database utuh ke client component. Semua isinya terbaca di browser",
 	]}
 />
 

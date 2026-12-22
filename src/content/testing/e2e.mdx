@@ -3,6 +3,10 @@
 		{ when: "Pilihan utama", use: "Playwright" },
 		{ when: "Laravel dengan Blade atau Livewire", use: "Laravel Dusk, atau Playwright" },
 		{ when: "Yang dites", use: "Hanya alur paling penting: daftar, login, checkout" },
+		{ when: "Nuxt, NestJS, atau Go", use: "Playwright juga. Yang diuji halamannya, bukan framework-nya" },
+		{ when: "Email aktivasi", use: "Baca dari Mailpit lewat API-nya" },
+		{ when: "Halaman pembayaran milik gateway", use: "Jangan diklik di tes. Kirim webhook tiruan yang ditandatangani dengan secret tes" },
+		{ when: "Setelah deploy", use: "Satu tes baca-saja ke production: beranda dan katalog terbuka" },
 	]}
 />
 
@@ -22,6 +26,7 @@
 		"Selector berdasarkan peran dan teks: getByRole, getByLabel",
 		"Tunggu kondisi, bukan waktu",
 		"Data dan akun tes khusus, di environment tes",
+		"Masuk sekali lewat setup project, lalu pakai ulang storageState",
 		"Jalankan di CI dan simpan rekaman saat gagal",
 	]}
 	donts={[

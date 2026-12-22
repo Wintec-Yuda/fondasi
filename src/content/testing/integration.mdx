@@ -4,6 +4,10 @@
 		{ when: "Node.js", use: "Vitest atau Jest dengan database tes asli (Docker atau Testcontainers)" },
 		{ when: "Layanan luar (payment, email)", use: "Fake atau mock di batas aplikasi, misalnya Mail::fake()" },
 		{ when: "Go", use: "httptest untuk handler, testcontainers-go untuk database asli" },
+		{ when: "NestJS", use: "Test.createTestingModule dan supertest, dengan database asli" },
+		{ when: "Next.js", use: "Panggil service-nya langsung dengan database asli. Route Handler diuji sebagai fungsi biasa" },
+		{ when: "Dua request bersamaan", use: "Promise.all dengan dua koneksi, lalu cek satu berhasil dan satu ditolak" },
+		{ when: "SQLite sebagai pengganti", use: "Jangan. Penguncian, constraint, dan tipe datanya berbeda dengan PostgreSQL" },
 	]}
 />
 
@@ -39,6 +43,7 @@
 - Uji jalur berhasil, validasi gagal (422), belum login (401), tidak punya izin (403), dan data milik orang lain (404).
 - Pastikan perubahan di database sesuai harapan.
 - Layanan luar (email, payment, storage) dipalsukan, dan pastikan dipanggil dengan data yang benar.
+- Untuk stok, saldo, dan perubahan status: tes juga dua request bersamaan dengan koneksi terpisah.
 - Setiap tes berdiri sendiri dan tidak bergantung pada urutan.`}
 />
 

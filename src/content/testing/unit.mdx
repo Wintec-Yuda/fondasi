@@ -5,6 +5,9 @@
 		{ when: "Komponen React", use: "Vitest dengan Testing Library" },
 		{ when: "Komponen Vue", use: "Vitest dengan Vue Test Utils atau Testing Library Vue" },
 		{ when: "Go", use: "Paket testing bawaan dengan table-driven test, testify untuk assert" },
+		{ when: "NestJS", use: "Vitest atau Jest. Uji service tanpa menyalakan modulnya" },
+		{ when: "Bergantung pada waktu", use: "Jam palsu: vi.useFakeTimers dan vi.setSystemTime" },
+		{ when: "Hitungan uang", use: "Coba angka yang tidak habis dibagi. Di sanalah pembulatan salah" },
 	]}
 />
 
@@ -16,6 +19,36 @@
 		{ from: "Fungsi", to: "Tes", text: "Cek hasilnya: total sesuai harapan." },
 		{ from: "Tes", failed: true, text: "Kupon kedaluwarsa atau total minus? Tes kasus pinggir juga." },
 	]}
+/>
+
+<Deliverable
+	title="Contoh hasil"
+	file="src/modules/order/store-income.test.ts"
+	text={`import { describe, expect, it } from "vitest";
+import { storeIncome } from "./store-income";
+
+// docs/rules.md: komisi 5% dari subtotal, tanpa ongkir, dibulatkan ke bawah.
+describe("storeIncome", () => {
+  it.each([
+    { name: "angka bulat", subtotal: 100_000, shipping: 10_000, commission: 5_000, income: 105_000 },
+    { name: "tidak habis dibagi", subtotal: 99_999, shipping: 10_000, commission: 4_999, income: 105_000 },
+    { name: "terlalu kecil untuk komisi", subtotal: 19, shipping: 0, commission: 0, income: 19 },
+  ])("$name", ({ subtotal, shipping, commission, income }) => {
+    expect(storeIncome({ subtotal, shipping })).toEqual({ commission, income });
+  });
+
+  it("komisi dan bagian toko selalu berjumlah sama dengan yang dibayar pembeli", () => {
+    for (let subtotal = 0; subtotal < 5_000; subtotal++) {
+      const result = storeIncome({ subtotal, shipping: 700 });
+      expect(result.commission + result.income).toBe(subtotal + 700);
+    }
+  });
+
+  it("menolak angka yang tidak mungkin", () => {
+    expect(() => storeIncome({ subtotal: -1, shipping: 0 })).toThrow();
+    expect(() => storeIncome({ subtotal: 100.5, shipping: 0 })).toThrow();
+  });
+});`}
 />
 
 <DoDont

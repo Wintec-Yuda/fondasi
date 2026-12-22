@@ -1,0 +1,89 @@
+<QuickPick
+	items={[
+		{ when: "Urutannya", use: "Hentikan kerusakan, pulihkan layanan, kabari pengguna, baru cari penyebabnya" },
+		{ when: "Rusak setelah deploy", use: "Kembali ke versi sebelumnya dulu. Memperbaiki sambil panik biasanya menambah masalah" },
+		{ when: "Versi lama tidak cocok dengan database", use: "Inilah alasan migrasi dipecah: menambah dulu, menghapus belakangan" },
+		{ when: "Vercel", use: "Instant Rollback di dashboard. Env tetap memakai nilai saat build itu dibuat" },
+		{ when: "Docker di server sendiri", use: "Jalankan lagi image dengan tag commit sebelumnya" },
+		{ when: "Data terhapus atau rusak", use: "Tutup aplikasi dulu supaya tidak bertambah, lalu ikuti docs/restore.md" },
+		{ when: "Secret bocor", use: "Ganti dulu, baru cari dari mana bocornya" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Checkout gagal setelah deploy"
+	nodes={["Alert", "Kamu", "Production", "Pengguna"]}
+	steps={[
+		{ from: "Alert", to: "Kamu", text: "Error 5xx di atas 2% selama 5 menit." },
+		{ from: "Kamu", text: "Catat jam mulainya. Ada deploy 10 menit lalu." },
+		{ from: "Kamu", to: "Production", text: "Kembali ke versi sebelumnya. Jangan menebak penyebabnya dulu." },
+		{ from: "Kamu", to: "Pengguna", text: "\"Checkout sempat gagal pukul 14.05 sampai 14.20. Pesanan yang sudah dibayar aman.\"" },
+		{ from: "Kamu", text: "Besoknya: tulis apa yang terjadi, kenapa lolos dari tes, dan satu perbaikan." },
+		{ from: "Kamu", to: "Production", failed: true, text: "Mengubah kode langsung di server: masalah kedua muncul, dan perbaikannya hilang di deploy berikutnya." },
+	]}
+/>
+
+<Deliverable
+	file="docs/runbook.md"
+	text={`# Marketplace: saat ada masalah
+
+## Selalu mulai dari sini
+1. Catat jam mulai dan apa yang terlihat pengguna.
+2. Ada deploy, migrasi, atau perubahan env dalam satu jam terakhir? Kembalikan.
+3. Tidak ada? Cari gejalanya di tabel.
+
+| Gejala                      | Lihat pertama kali                | Hentikan kerusakannya                               |
+| --------------------------- | --------------------------------- | --------------------------------------------------- |
+| Semua halaman gagal         | status hosting, /ready            | kembali ke versi sebelumnya                         |
+| Banyak 500 di satu endpoint | log dengan requestId              | kembali ke versi sebelumnya, atau matikan fiturnya  |
+| Lambat semua                | koneksi database, query terlama   | hentikan query yang macet, matikan job berat        |
+| Pesanan tidak lunas         | log webhook, dashboard pembayaran | jalankan check-pending-payments                     |
+| Uang atau stok tidak cocok  | check-balance, order_events       | tahan pencairan, jangan mengubah data dengan tangan |
+| Data terhapus               | audit_events                      | mode perawatan, lalu docs/restore.md                |
+| Akun atau data dibobol      | log masuk, audit_events           | cabut semua sesi, ganti secret, simpan lognya       |
+| Email tidak sampai          | antrean job, dashboard email      | kirim ulang job yang gagal                          |
+
+## Mengabari pengguna
+Apa yang terganggu, sejak kapan, apa yang aman, dan kapan kabar berikutnya. Jangan menebak penyebab.
+Kalau data pribadi bocor, ada kewajiban memberi tahu secara tertulis (docs/security.md).
+
+## Sesudahnya, paling lambat dua hari
+- Garis waktu: mulai, ketahuan, pulih
+- Penyebabnya, tanpa menyalahkan orang
+- Kenapa tes dan alert tidak menangkapnya lebih dulu
+- Satu sampai tiga perbaikan, dengan nama penanggung jawab`}
+/>
+
+<DoDont
+	dos={[
+		"Latihan sekali: kembalikan versi di staging dan catat berapa lama",
+		"Simpan runbook di tempat yang tetap terbuka saat aplikasimu mati",
+		"Punya cara mematikan satu fitur tanpa deploy",
+		"Simpan log sebelum dibersihkan otomatis",
+	]}
+	donts={[
+		"Mencari penyebab saat layanan masih mati",
+		"Mengubah database production dengan tangan tanpa transaksi dan tanpa saksi",
+		"Diam sampai semuanya beres",
+		"Mencari siapa yang salah, bukan kenapa sistem mengizinkannya",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan panduan saat ada masalah untuk aplikasi [Laravel / Next.js / NestJS / Go] saya di [Vercel / Railway / server sendiri]: [tempel docs/jobs.md, docs/alerts.md, dan docs/restore.md]
+
+Aturan:
+- Tabel gejala, yang dilihat pertama, dan tindakan untuk menghentikan kerusakan. Tindakannya harus bisa dilakukan dalam 5 menit.
+- Tulis langkah persis untuk kembali ke versi sebelumnya, termasuk apa yang tidak ikut kembali (database, env, job).
+- Bedakan masalah uang, data, dan akses. Untuk uang dan data, jangan menyarankan mengubah baris dengan tangan.
+- Sertakan contoh pesan ke pengguna, dan format catatan sesudah kejadian tanpa menyalahkan orang.
+Keluarkan docs/runbook.md yang muat dibaca di HP.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Google SRE: Managing incidents", url: "https://sre.google/sre-book/managing-incidents/" },
+		{ title: "Google SRE: Postmortem culture", url: "https://sre.google/sre-book/postmortem-culture/" },
+		{ title: "Vercel: Instant Rollback", url: "https://vercel.com/docs/instant-rollback" },
+	]}
+/>

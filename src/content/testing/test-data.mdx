@@ -1,0 +1,58 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Factory dengan state: Order::factory()->paid()->create()" },
+		{ when: "Node.js", use: "Fungsi pembuat biasa: createOrder({ status: \"paid\" }), dengan nilai default yang masuk akal" },
+		{ when: "Go", use: "Fungsi helper di package testutil, dengan t.Cleanup" },
+		{ when: "Membersihkan database", use: "Transaksi yang di-rollback per tes, atau TRUNCATE sebelum tiap tes" },
+		{ when: "Menguji transaksi atau kejadian bersamaan", use: "TRUNCATE. Tes di dalam satu transaksi tidak bisa memperlihatkan bentrok" },
+		{ when: "Waktu", use: "Jam palsu: vi.setSystemTime, Carbon::setTestNow, atau fungsi now() yang bisa diganti" },
+		{ when: "Email, pembayaran, storage", use: "Tiruan yang mencatat panggilan, supaya bisa dicek isinya" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Satu tes, datanya sendiri"
+	nodes={["Tes", "Pembuat data", "Database tes"]}
+	steps={[
+		{ from: "Tes", to: "Database tes", text: "Kosongkan tabel." },
+		{ from: "Tes", to: "Pembuat data", text: "createOrder({ status: \"shipped\", shipped_at: 8 hari lalu })." },
+		{ from: "Pembuat data", to: "Database tes", text: "Isi sisanya sendiri: pembeli, toko, produk, dan alamat yang valid." },
+		{ from: "Tes", text: "Jalankan job complete-shipped-orders. Harapannya completed, dan ada satu catatan saldo." },
+		{ from: "Tes", failed: true, text: "Semua tes memakai satu file data yang sama: mengubah satu baris merusak 40 tes lain." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Setiap tes hanya menyebut nilai yang penting untuk tes itu",
+		"Database tes dibuat dari file migrasi yang sama dengan production",
+		"Nama dan email jelas palsu, dengan domain example.com",
+		"Tes paralel memakai database atau skema masing-masing",
+	]}
+	donts={[
+		"Menyalin data production untuk tes",
+		"SQLite untuk tes padahal production PostgreSQL",
+		"ID yang ditulis tetap di banyak tes",
+		"Tes yang gagal kalau dijalankan tengah malam atau di zona waktu lain",
+	]}
+/>
+
+<AiPrompt
+	text={`Siapkan data tes untuk aplikasi [Laravel / Next.js / NestJS / Go] saya: [tempel docs/schema.dbml]
+
+Aturan:
+- Satu fungsi pembuat untuk setiap tabel utama, dengan default yang valid. Relasi dibuat otomatis jika tidak diberikan.
+- Sediakan keadaan yang sering dipakai: pesanan menunggu bayar, lunas, dikirim, selesai, batal, toko nonaktif, dan staf.
+- Database tes memakai mesin yang sama dengan production dan dibuat dari file migrasi.
+- Database dibersihkan sebelum setiap tes. Tes tidak bergantung pada urutan.
+- Waktu bisa diatur dari tes. Email, pembayaran, dan storage diganti tiruan yang mencatat panggilannya.
+- Pasang pengaman: tes menolak jalan kalau nama database tidak berakhiran _test.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Vitest: Mocking dates", url: "https://vitest.dev/guide/mocking/dates" },
+		{ title: "Testcontainers", url: "https://testcontainers.com/" },
+		{ title: "RFC 2606: example.com", url: "https://www.rfc-editor.org/rfc/rfc2606" },
+	]}
+/>

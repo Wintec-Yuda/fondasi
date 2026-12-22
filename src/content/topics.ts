@@ -182,6 +182,7 @@ export const topics: Topic[] = [
 		summary: "Hal mendasar di sisi tampilan yang sering terlewat saat ngoding cepat.",
 		subtopics: [
 			{ slug: "rendering", title: "Rendering", summary: "Static untuk yang sama bagi semua orang, server untuk data per pengguna, client hanya untuk bagian interaktif.", level: "required", ready: true },
+			{ slug: "api-client", title: "Menghubungi API", summary: "Satu fungsi untuk semua request, dan satu cara menangani 401, 403, 409, 422, serta koneksi putus.", level: "required", ready: true },
 			{ slug: "state", title: "State", summary: "Data server lewat fetching, filter di URL, state lokal untuk tampilan, store global hanya jika perlu.", level: "important", ready: true },
 			{ slug: "forms", title: "Form & validasi", summary: "Label jelas, error di dekat field, tombol mati saat mengirim, dan validasi ulang di server.", level: "required", ready: true },
 			{ slug: "loading-error-states", title: "Loading & error state", summary: "Selalu siapkan empat keadaan: loading (skeleton), kosong, error dengan Coba lagi, dan berhasil.", level: "required", ready: true },
@@ -196,9 +197,11 @@ export const topics: Topic[] = [
 			{ slug: "environments", title: "Environment", summary: "Development, staging, dan production memakai kode yang sama, tapi database dan key yang terpisah.", level: "required", ready: true },
 			{ slug: "ci-cd", title: "CI/CD", summary: "Setiap pull request otomatis di-lint, dites, dan di-build. Main yang lolos langsung di-deploy.", level: "important", ready: true },
 			{ slug: "docker", title: "Docker", summary: "Multi-stage build, user non-root, versi image dikunci, dan secret tidak pernah masuk image.", level: "important", ready: true },
+			{ slug: "domain-https", title: "Domain & HTTPS", summary: "DNS ke hosting, HTTPS dengan sertifikat yang diperpanjang otomatis, HTTP dialihkan, lalu HSTS.", level: "required", ready: true },
+			{ slug: "go-live", title: "Sebelum dibuka", summary: "Satu daftar periksa sebelum pengguna pertama: uang, izin, backup, email, dan alert yang sudah dicoba.", level: "required", ready: true },
 			{ slug: "logging", title: "Logging", summary: "Log JSON dengan level dan requestId. Password, token, dan data kartu tidak pernah dicatat.", level: "required", ready: true },
 			{ slug: "monitoring", title: "Monitoring & alert", summary: "Error tracking, uptime check, dan alert yang perlu ditindaklanjuti, supaya tahu sebelum pengguna mengeluh.", level: "important", ready: true },
-			{ slug: "domain-https", title: "Domain & HTTPS", summary: "DNS ke hosting, HTTPS dengan sertifikat yang diperpanjang otomatis, HTTP dialihkan, lalu HSTS.", level: "required", ready: true },
+			{ slug: "incidents", title: "Saat ada masalah", summary: "Hentikan kerusakan dulu, kembali ke versi sebelumnya, kabari pengguna, baru cari penyebabnya.", level: "required", ready: true },
 		],
 	},
 	{
@@ -206,10 +209,12 @@ export const topics: Topic[] = [
 		title: "Testing",
 		summary: "Membuktikan kode bekerja, terutama kode yang ditulis AI.",
 		subtopics: [
+			{ slug: "what-to-test", title: "Apa yang wajib dites", summary: "Dahulukan yang paling berisiko: uang, izin akses, data penting, dan bug yang pernah terjadi.", level: "required", ready: true },
+			{ slug: "test-plan", title: "Rencana tes", summary: "Setiap aturan, bentrok, dan izin di dokumen punya tesnya: unit, integration, atau e2e.", level: "required", ready: true },
+			{ slug: "test-data", title: "Data tes", summary: "Fungsi pembuat data, database yang bersih setiap tes, jam palsu, dan layanan luar tiruan.", level: "important", ready: true },
 			{ slug: "unit", title: "Unit test", summary: "Uji logika murni seperti harga dan diskon secara terpisah: cepat, tanpa jaringan, termasuk kasus pinggir.", level: "important", ready: true },
 			{ slug: "integration", title: "Integration test", summary: "Uji endpoint lengkap dengan database tes asli, termasuk memastikan akses yang salah ditolak.", level: "important", ready: true },
 			{ slug: "e2e", title: "End-to-end test", summary: "Playwright untuk beberapa alur terpenting, dengan selector berdasarkan peran dan tanpa sleep.", level: "advanced", ready: true },
-			{ slug: "what-to-test", title: "Apa yang wajib dites", summary: "Dahulukan yang paling berisiko: uang, izin akses, data penting, dan bug yang pernah terjadi.", level: "required", ready: true },
 		],
 	},
 ];

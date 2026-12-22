@@ -1,0 +1,93 @@
+<QuickPick
+	items={[
+		{ when: "Dari mana isinya", use: "docs/rules.md, docs/access-tests.md, dan docs/jobs.md. Setiap barisnya jadi satu tes atau lebih" },
+		{ when: "Hitungan dan aturan murni", use: "Unit" },
+		{ when: "Status, izin, stok, uang", use: "Integration dengan PostgreSQL asli" },
+		{ when: "Dua hal terjadi bersamaan", use: "Integration, dengan dua koneksi yang benar-benar terpisah" },
+		{ when: "Alur yang menghasilkan uang", use: "E2E, tiga sampai lima saja" },
+		{ when: "Tidak dites otomatis", use: "Tulis juga, beserta cara mengeceknya dengan tangan" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Dari aturan ke tes"
+	nodes={["docs/rules.md", "Rencana tes", "CI"]}
+	steps={[
+		{ from: "docs/rules.md", to: "Rencana tes", text: "\"Dua pembeli memesan stok terakhir: yang kedua 422.\"" },
+		{ from: "Rencana tes", text: "Integration: stok 1, dua request bersamaan. Harapannya satu 201, satu 422, stok 0." },
+		{ from: "Rencana tes", to: "CI", text: "Jalan di setiap pull request." },
+		{ from: "CI", text: "Suatu hari AI merapikan kode checkout dan menghilangkan penguncian. Tesnya merah, bukan stokmu yang minus." },
+		{ from: "docs/rules.md", failed: true, text: "AI menulis tes dari kodenya sendiri: yang salah pun dianggap benar." },
+	]}
+/>
+
+<Deliverable
+	file="docs/test-plan.md"
+	text={`# Marketplace: rencana tes
+
+## Unit
+| Aturan          | Yang dicek                                                  |
+| --------------- | ----------------------------------------------------------- |
+| Uang masuk toko | subtotal 99.999, ongkir 10.000: komisi 4.999, masuk 105.000 |
+| Total pesanan   | beberapa barang, qty 1 dan 99, ongkir 0                     |
+| can()           | semua baris docs/permissions.md                             |
+| Skema request   | qty 0, produk dobel, harga dikirim dari browser             |
+
+## Integration
+| Aturan                                       | Harapan                                               |
+| -------------------------------------------- | ----------------------------------------------------- |
+| Dua pembeli memesan stok terakhir            | satu 201, satu 422, stok 0                            |
+| Idempotency-Key sama dikirim dua kali        | satu pesanan, stok berkurang sekali                   |
+| Pembayaran masuk setelah pesanan batal       | tetap cancelled, payments jadi refund_pending         |
+| Pembayaran masuk dua kali                    | satu paid, satu refund_pending                        |
+| Webhook yang sama dikirim ulang              | 200, tidak ada perubahan                              |
+| Webhook dengan jumlah berbeda                | status tidak berubah, ada alert                       |
+| Penjual mengirim saat sistem membatalkan     | hanya satu yang menang, yang kedua 409                |
+| Toko dinonaktifkan saat ada pesanan berjalan | pesanan baru 422, pesanan berjalan tetap bisa dikirim |
+| Dua pencairan diajukan bersamaan             | saldo tidak pernah minus, yang kedua 422              |
+| Job dijalankan dua kali                      | hasilnya sama dengan sekali                           |
+| Tes izin                                     | semua baris docs/access-tests.md                      |
+
+## E2E
+1. Daftar, aktivasi lewat email, masuk
+2. Cari produk, pesan, bayar (mode test), lihat statusnya lunas
+3. Penjual mengirim dengan resi, pembeli menerima, saldo toko bertambah
+
+## Dicek dengan tangan
+- Email di Gmail dan Outlook, sebelum rilis yang mengubah template
+- Pemulihan backup, tiap tiga bulan (docs/restore.md)`}
+/>
+
+<DoDont
+	dos={[
+		"Harapannya diambil dari dokumen, bukan dari kode yang sudah ada",
+		"Lihat tesnya gagal dulu, supaya yakin memang menguji sesuatu",
+		"Setiap bug menambah satu baris",
+		"Baca tes buatan AI: apakah ada pemeriksaan yang berarti?",
+	]}
+	donts={[
+		"Menyuruh AI membuat tes dari kode tanpa memberi aturannya",
+		"Mengubah harapan supaya tes hijau",
+		"Melewati (skip) tes yang gagal tanpa batas waktu",
+		"Mengejar jumlah tes",
+	]}
+/>
+
+<AiPrompt
+	text={`Susun rencana tes aplikasi saya dari dokumen berikut: [tempel docs/rules.md, docs/permissions.md, dan docs/jobs.md]
+
+Aturan:
+- Setiap perpindahan status, kejadian bentrok, dan aturan uang mendapat minimal satu tes.
+- Tentukan jenisnya: unit untuk hitungan, integration dengan database asli untuk status, izin, dan stok, e2e paling banyak lima alur.
+- Kejadian bersamaan dites dengan dua koneksi terpisah yang benar-benar berjalan bersamaan.
+- Tulis harapannya dari dokumen. Kalau kode dan dokumen berbeda, laporkan. Jangan menyesuaikan tesnya.
+- Sebutkan yang tidak dites otomatis dan cara mengeceknya.
+Keluarkan docs/test-plan.md, lalu tulis tes untuk aturan uang lebih dulu.`}
+/>
+
+<Sources
+	items={[
+		{ title: "The Practical Test Pyramid", url: "https://martinfowler.com/articles/practical-test-pyramid.html" },
+		{ title: "Google Testing Blog", url: "https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html" },
+	]}
+/>

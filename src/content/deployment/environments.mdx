@@ -5,6 +5,9 @@
 		{ when: "Konfigurasi", use: "Semua lewat environment variable, kode sama di semua environment" },
 		{ when: "Go", use: "Satu binary untuk semua environment, konfigurasi dari environment variable (caarlos0/env)" },
 		{ when: "React atau Vue dengan Vite", use: "Hanya variabel VITE_ yang terbaca di browser, nilainya ditanam saat build per environment" },
+		{ when: "NEXT_PUBLIC_ dan VITE_", use: "Nilainya ditanam saat build. Staging dan production harus di-build masing-masing" },
+		{ when: "Preview per pull request", use: "Arahkan ke database staging, bukan production. Email dan pembayaran tetap mode test" },
+		{ when: "NestJS", use: "@nestjs/config dengan skema validasi, supaya env yang kurang langsung ketahuan saat start" },
 	]}
 />
 
@@ -13,7 +16,7 @@
 	steps={[
 		{ from: "Development", text: "Lokal: database lokal, email ditangkap Mailpit, payment mode test." },
 		{ from: "Development", to: "Staging", text: "Kode yang sama, konfigurasi berbeda: database dan key staging." },
-		{ from: "Staging", to: "Production", text: "Lolos dicek: deploy build yang sama ke production." },
+		{ from: "Staging", to: "Production", text: "Lolos dicek: commit yang sama di-deploy ke production, dengan env production." },
 		{ from: "Staging", failed: true, text: "Staging memakai database production? Tes bisa merusak data asli." },
 	]}
 />

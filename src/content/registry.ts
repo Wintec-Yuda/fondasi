@@ -54,6 +54,8 @@ import deploymentCiCd from "./deployment/ci-cd.mdx";
 import deploymentDocker from "./deployment/docker.mdx";
 import deploymentDomainHttps from "./deployment/domain-https.mdx";
 import deploymentEnvironments from "./deployment/environments.mdx";
+import deploymentGoLive from "./deployment/go-live.mdx";
+import deploymentIncidents from "./deployment/incidents.mdx";
 import deploymentLogging from "./deployment/logging.mdx";
 import deploymentMonitoring from "./deployment/monitoring.mdx";
 import emailNotificationsDeliverability from "./email-notifications/deliverability.mdx";
@@ -68,6 +70,7 @@ import fileStorageObjectStorage from "./file-storage/object-storage.mdx";
 import fileStorageSecureUploads from "./file-storage/secure-uploads.mdx";
 import fileStorageSignedUrls from "./file-storage/signed-urls.mdx";
 import frontendAccessibility from "./frontend/accessibility.mdx";
+import frontendApiClient from "./frontend/api-client.mdx";
 import frontendForms from "./frontend/forms.mdx";
 import frontendLoadingErrorStates from "./frontend/loading-error-states.mdx";
 import frontendRendering from "./frontend/rendering.mdx";
@@ -92,6 +95,8 @@ import securityThreatMap from "./security/threat-map.mdx";
 import securityXss from "./security/xss.mdx";
 import testingE2e from "./testing/e2e.mdx";
 import testingIntegration from "./testing/integration.mdx";
+import testingTestData from "./testing/test-data.mdx";
+import testingTestPlan from "./testing/test-plan.mdx";
 import testingUnit from "./testing/unit.mdx";
 import testingWhatToTest from "./testing/what-to-test.mdx";
 
@@ -154,6 +159,8 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"deployment/docker": deploymentDocker,
 	"deployment/domain-https": deploymentDomainHttps,
 	"deployment/environments": deploymentEnvironments,
+	"deployment/go-live": deploymentGoLive,
+	"deployment/incidents": deploymentIncidents,
 	"deployment/logging": deploymentLogging,
 	"deployment/monitoring": deploymentMonitoring,
 	"email-notifications/deliverability": emailNotificationsDeliverability,
@@ -168,6 +175,7 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"file-storage/secure-uploads": fileStorageSecureUploads,
 	"file-storage/signed-urls": fileStorageSignedUrls,
 	"frontend/accessibility": frontendAccessibility,
+	"frontend/api-client": frontendApiClient,
 	"frontend/forms": frontendForms,
 	"frontend/loading-error-states": frontendLoadingErrorStates,
 	"frontend/rendering": frontendRendering,
@@ -192,6 +200,8 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"security/xss": securityXss,
 	"testing/e2e": testingE2e,
 	"testing/integration": testingIntegration,
+	"testing/test-data": testingTestData,
+	"testing/test-plan": testingTestPlan,
 	"testing/unit": testingUnit,
 	"testing/what-to-test": testingWhatToTest,
 };

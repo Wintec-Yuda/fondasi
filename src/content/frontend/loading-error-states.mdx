@@ -1,10 +1,14 @@
 <QuickPick
 	items={[
-		{ when: "Next.js", use: "loading.tsx dan Suspense untuk menunggu, error.tsx untuk gagal, not-found.tsx untuk 404" },
+		{ when: "Next.js", use: "loading.tsx dan Suspense untuk menunggu, error.tsx untuk gagal (tombolnya memanggil retry), not-found.tsx untuk 404" },
 		{ when: "React (Vite)", use: "Suspense dan react-error-boundary, status isPending dan isError dari TanStack Query" },
 		{ when: "Nuxt", use: "status dan error dari useFetch, <NuxtErrorBoundary>, error.vue untuk halaman error" },
 		{ when: "Vue (Vite)", use: "isPending dan isError dari TanStack Vue Query, onErrorCaptured untuk error komponen" },
 		{ when: "Aksi tombol", use: "useTransition atau useActionState (React), ref loading saat submit (Vue)" },
+		{ when: "Hasil filter kosong", use: "Beda dengan belum punya data. Tampilkan tombol Hapus filter" },
+		{ when: "Memuat kurang dari 300 milidetik", use: "Tidak perlu skeleton, karena hanya berkedip" },
+		{ when: "Memperbarui data yang sudah tampil", use: "Biarkan data lama terlihat, beri tanda kecil. Jangan kembali ke skeleton" },
+		{ when: "Daftar keadaan per layar", use: "Ambil dari docs/screens.md di topik Core" },
 	]}
 />
 

@@ -4,6 +4,9 @@
 		{ when: "Vue / Nuxt", use: "VeeValidate dengan Zod (@vee-validate/zod)" },
 		{ when: "Laravel", use: "Form Request, error ditampilkan dengan @error" },
 		{ when: "Go (API)", use: "go-playground/validator, error per field dikirim sebagai JSON 422" },
+		{ when: "Nominal rupiah, kode, atau jumlah", use: "type=\"text\" dengan inputmode=\"numeric\". type=\"number\" bisa berubah sendiri saat di-scroll" },
+		{ when: "Error 422 dari server", use: "Pasang errors ke field dengan nama yang sama. Yang tidak punya field tampil di atas form" },
+		{ when: "Form pesanan atau pembayaran", use: "Kirim Idempotency-Key. Tombol yang dimatikan saja tidak cukup kalau jaringan putus" },
 	]}
 />
 
@@ -22,7 +25,7 @@
 	dos={[
 		"Label yang terlihat untuk setiap input",
 		"Error di dekat field, dengan bahasa yang jelas",
-		"Tipe input yang tepat (email, tel, number) dan autocomplete",
+		"Tipe input yang tepat (email, tel) dan autocomplete",
 		"Tombol dimatikan saat mengirim",
 		"Isian tetap ada saat gagal",
 		"Validasi di server tetap wajib",

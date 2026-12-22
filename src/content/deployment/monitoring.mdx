@@ -5,23 +5,52 @@
 		{ when: "Metrik dan tracing", use: "OpenTelemetry, dikirim ke Grafana, Datadog, atau sejenisnya" },
 		{ when: "Go", use: "sentry-go dan OpenTelemetry Go" },
 		{ when: "React / Vue", use: "@sentry/react atau @sentry/vue untuk error di browser" },
+		{ when: "/health atau /ready", use: "/health: prosesnya hidup. /ready: database juga terjangkau. Jangan restart container karena database lambat" },
+		{ when: "NestJS atau Laravel", use: "@nestjs/terminus, atau route /up bawaan Laravel" },
+		{ when: "Job berjadwal", use: "Heartbeat: job memberi kabar setiap berhasil, dan alert menyala kalau kabarnya tidak datang" },
 	]}
 />
 
 <AnimatedFlow
 	nodes={["Aplikasi", "Monitoring", "Kamu"]}
 	steps={[
-		{ from: "Aplikasi", to: "Monitoring", text: "Kirim error, waktu respons, dan hasil cek /health setiap menit." },
+		{ from: "Aplikasi", to: "Monitoring", text: "Kirim error, waktu respons, dan hasil cek /ready secara berkala." },
 		{ from: "Monitoring", text: "Bandingkan dengan batas: error rate lebih dari 2% selama 5 menit?" },
 		{ from: "Monitoring", to: "Kamu", failed: true, text: "Lewat batas: kirim alert ke Telegram, Slack, atau email." },
 		{ from: "Kamu", to: "Aplikasi", text: "Buka error di Sentry, lihat requestId, lalu perbaiki atau rollback." },
 	]}
 />
 
+<Deliverable
+	file="docs/alerts.md"
+	text={`# Marketplace: alert
+Semua ke Telegram owner. Angkanya contoh, sesuaikan setelah sebulan.
+
+## Bangunkan orang
+| Yang dipantau     | Menyala kalau                      | Lihat                   |
+| ----------------- | ---------------------------------- | ----------------------- |
+| /ready dari luar  | gagal 3 kali berturut-turut        | hosting, database       |
+| Error 5xx         | di atas 2% selama 5 menit          | Sentry, deploy terakhir |
+| Pembayaran        | tidak cocok jumlahnya, sekali saja | dashboard pembayaran    |
+| Job check-balance | selisih berapa pun                 | tahan pencairan         |
+
+## Lihat hari itu juga
+| Yang dipantau       | Menyala kalau                        | Lihat                 |
+| ------------------- | ------------------------------------ | --------------------- |
+| POST /orders, p95   | di atas 800 ms selama 15 menit       | query terlama         |
+| Job berjadwal       | terlewat dua kali                    | docs/jobs.md          |
+| Outbox              | ada yang belum terkirim 5 menit      | worker                |
+| Job gagal permanen  | satu saja untuk refund-payment       | jalankan ulang        |
+| Webhook ditolak 400 | lebih dari 10 per jam                | secret webhook        |
+| Koneksi database    | di atas 80% dari batas               | connection pool       |
+| Backup              | tidak ada yang berhasil dalam 26 jam | docs/restore.md       |
+| Sertifikat HTTPS    | habis dalam 14 hari                  | perpanjangan otomatis |`}
+/>
+
 <DoDont
 	dos={[
 		"Error tracking di server dan frontend",
-		"Uptime check dari luar ke endpoint /health",
+		"Uptime check dari luar ke /ready, yang ikut mengecek database",
 		"Pantau error rate, waktu respons, dan antrean job",
 		"Alert hanya untuk hal yang perlu ditindaklanjuti",
 		"Tandai setiap deploy supaya kelihatan penyebab masalah",
@@ -37,7 +66,7 @@
 <AiPrompt
 	text={`Pasang monitoring untuk aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Error tracking dengan Sentry di server dan frontend, dengan data pribadi disaring dan versi rilis ditandai.
-- Endpoint /health sederhana yang mengecek database dan Redis tanpa membocorkan detail, lalu dicek dari luar setiap menit.
+- Dua endpoint tanpa detail sistem: /health hanya menjawab bahwa prosesnya hidup, /ready ikut mengecek database. Yang me-restart container memakai /health, yang memantau dari luar memakai /ready.
 - Alert untuk: situs tidak bisa diakses, error rate tinggi, waktu respons lambat, dan job gagal menumpuk.
 - Alert dikirim ke [Telegram / Slack / email] dan hanya untuk hal yang perlu ditindaklanjuti.
 Berikan konfigurasi dan batas alert yang disarankan.`}
@@ -48,5 +77,6 @@ Berikan konfigurasi dan batas alert yang disarankan.`}
 		{ title: "Google SRE: Monitoring Distributed Systems", url: "https://sre.google/sre-book/monitoring-distributed-systems/" },
 		{ title: "Sentry Docs", url: "https://docs.sentry.io/" },
 		{ title: "OpenTelemetry", url: "https://opentelemetry.io/docs/" },
+		{ title: "Kubernetes: Liveness and readiness probes", url: "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/" },
 	]}
 />
