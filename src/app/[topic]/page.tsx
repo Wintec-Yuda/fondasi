@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { LevelBadge, SoonBadge } from "@/components/level-badge";
+import { AreaBadge, LevelBadge, SoonBadge } from "@/components/level-badge";
 import { PageSkeleton } from "@/components/skeleton";
 import { aiRules } from "@/content/ai-rules";
 import { findTopic, topics } from "@/content/topics";
@@ -65,6 +65,7 @@ async function TopicContent({ params }: { params: PageProps<"/[topic]">["params"
 								<span className="flex flex-wrap items-center gap-2">
 									<span className={`font-semibold ${s.ready ? "group-hover:text-accent" : "text-muted"}`}>{s.title}</span>
 									<LevelBadge level={s.level} small />
+									<AreaBadge areas={s.areas} small />
 									{!s.ready && <SoonBadge small />}
 								</span>
 								<span className="mt-1 block text-sm leading-relaxed text-muted">{s.summary}</span>

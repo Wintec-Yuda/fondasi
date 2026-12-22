@@ -3,27 +3,40 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { topics } from "@/content/topics";
+import { areaInfo, topics, type Area } from "@/content/topics";
 
 function normalize(s: string) {
 	return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
-function Nav({ onNavigate }: { onNavigate?: () => void }) {
+type AreaFilter = Area | "all";
+
+const areaFilters: { value: AreaFilter; label: string }[] = [
+	{ value: "all", label: "Semua" },
+	...(Object.keys(areaInfo) as Area[]).map((value) => ({ value, label: areaInfo[value].label })),
+];
+
+type NavProps = { area: AreaFilter; onAreaChange: (area: AreaFilter) => void; onNavigate?: () => void };
+
+function Nav({ area, onAreaChange, onNavigate }: NavProps) {
 	const pathname = usePathname();
 	const searchId = useId();
 	const [query, setQuery] = useState("");
 	const q = normalize(query.trim());
 
 	const filtered = useMemo(() => {
-		if (!q) return topics;
 		return topics
-			.map((t) => ({
-				...t,
-				subtopics: normalize(t.title).includes(q) ? t.subtopics : t.subtopics.filter((s) => normalize(`${s.title} ${s.summary}`).includes(q)),
-			}))
+			.map((t) => {
+				const topicMatches = normalize(t.title).includes(q);
+				return {
+					...t,
+					subtopics: t.subtopics.filter(
+						(s) => (area === "all" || s.areas.includes(area)) && (topicMatches || normalize(`${s.title} ${s.summary}`).includes(q)),
+					),
+				};
+			})
 			.filter((t) => t.subtopics.length > 0);
-	}, [q]);
+	}, [q, area]);
 
 	return (
 		<nav aria-label="Topik">
@@ -38,6 +51,21 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
 				placeholder="Cari topik, misalnya csrf"
 				className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none placeholder:text-muted focus:border-accent"
 			/>
+			<div role="group" aria-label="Saring menurut bagian" className="mt-3 flex rounded-lg border border-line p-0.5">
+				{areaFilters.map((f) => (
+					<button
+						key={f.value}
+						type="button"
+						aria-pressed={area === f.value}
+						onClick={() => onAreaChange(f.value)}
+						className={`flex-auto rounded-md px-1.5 py-2 text-xs font-medium transition-colors lg:py-1 ${
+							area === f.value ? "bg-accent-soft text-accent" : "text-muted hover:text-fg"
+						}`}
+					>
+						{f.label}
+					</button>
+				))}
+			</div>
 			{filtered.length === 0 && <p className="mt-4 text-sm text-muted">Tidak ada topik yang cocok.</p>}
 			<ul className="mt-5 space-y-5">
 				{filtered.map((t) => {
@@ -82,6 +110,8 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
 
 export function Sidebar() {
 	const [open, setOpen] = useState(false);
+	// Disimpan di sini supaya pilihan tidak hilang saat pindah halaman atau menu di HP ditutup.
+	const [area, setArea] = useState<AreaFilter>("all");
 	const dialogRef = useRef<HTMLDialogElement>(null);
 
 	// <dialog> bawaan browser mengurus Escape, fokus, dan isi halaman di belakangnya.
@@ -99,7 +129,7 @@ export function Sidebar() {
 	return (
 		<>
 			<aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 overflow-y-auto py-8 pr-2 lg:block">
-				<Nav />
+				<Nav area={area} onAreaChange={setArea} />
 			</aside>
 
 			<button
@@ -125,7 +155,7 @@ export function Sidebar() {
 								Tutup
 							</button>
 						</div>
-						<Nav onNavigate={() => setOpen(false)} />
+						<Nav area={area} onAreaChange={setArea} onNavigate={() => setOpen(false)} />
 					</div>
 				)}
 			</dialog>

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { LevelBadge } from "@/components/level-badge";
-import { levelInfo, topics, totalReady, totalSubtopics, type Level } from "@/content/topics";
+import { AreaBadge, LevelBadge } from "@/components/level-badge";
+import { areaInfo, levelInfo, topics, totalReady, totalSubtopics, type Area, type Level } from "@/content/topics";
 
 const pageSections = [
 	{ title: "Alur beranimasi", body: "Urutan dari browser ke server ke database, termasuk saat gagal." },
@@ -49,6 +49,17 @@ export default function Home() {
 					</li>
 				))}
 			</ul>
+
+			<h2 className="mt-16 text-xl font-semibold tracking-tight">Label bagian</h2>
+			<ul className="mt-4 space-y-2">
+				{(Object.keys(areaInfo) as Area[]).map((a) => (
+					<li key={a} className="flex items-center gap-3 text-sm text-muted">
+						<AreaBadge areas={[a]} />
+						{areaInfo[a].description}
+					</li>
+				))}
+			</ul>
+			<p className="mt-3 text-sm leading-relaxed text-muted">Kartu yang menyentuh dua sisi muncul di Frontend dan Backend. Filternya ada di daftar topik.</p>
 
 			<div className="mt-16 flex items-baseline justify-between gap-4">
 				<h2 className="text-xl font-semibold tracking-tight">Semua topik</h2>

@@ -1,4 +1,4 @@
-import { levelInfo, type Level } from "@/content/topics";
+import { areaInfo, levelInfo, type Area, type Level } from "@/content/topics";
 
 const styles: Record<Level, string> = {
 	required: "border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300",
@@ -13,6 +13,17 @@ export function LevelBadge({ level, small = false }: { level: Level; small?: boo
 			className={`inline-flex shrink-0 items-center rounded-full border font-medium ${small ? "px-1.5 text-[10px] leading-4" : "px-2 py-0.5 text-xs"} ${styles[level]}`}
 		>
 			{levelInfo[level].label}
+		</span>
+	);
+}
+
+export function AreaBadge({ areas, small = false }: { areas: Area[]; small?: boolean }) {
+	return (
+		<span
+			title={areas.map((a) => areaInfo[a].description).join(" ")}
+			className={`inline-flex shrink-0 items-center rounded-full border border-line bg-surface font-medium text-muted ${small ? "px-1.5 text-[10px] leading-4" : "px-2 py-0.5 text-xs"}`}
+		>
+			{areas.map((a) => areaInfo[a].label).join(" + ")}
 		</span>
 	);
 }

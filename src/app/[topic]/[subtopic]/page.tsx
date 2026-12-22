@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { LevelBadge, SoonBadge } from "@/components/level-badge";
+import { AreaBadge, LevelBadge, SoonBadge } from "@/components/level-badge";
 import { PageSkeleton } from "@/components/skeleton";
 import { contentRegistry } from "@/content/registry";
 import { findSubtopic, topics } from "@/content/topics";
@@ -58,6 +58,7 @@ async function Subtopic({ params }: { params: PageProps<"/[topic]/[subtopic]">["
 			<div className="mt-3 flex flex-wrap items-center gap-3">
 				<h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{subtopic.title}</h1>
 				<LevelBadge level={subtopic.level} />
+				<AreaBadge areas={subtopic.areas} />
 				{!subtopic.ready && <SoonBadge />}
 			</div>
 			<p className="mt-3 text-lg leading-relaxed text-muted">{subtopic.summary}</p>
