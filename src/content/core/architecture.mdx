@@ -1,5 +1,6 @@
 <QuickPick
 	items={[
+		{ when: "Sebelum memilih apa pun", use: "Baca batasan di kebutuhan. Offline, anggaran, jumlah pengguna, dan ukuran tim lebih menentukan daripada selera teknologi" },
 		{ when: "Produk baru, tim kecil", use: "Modular monolith: satu app dan satu database, kode dibagi per domain dari ERD" },
 		{ when: "Kapan microservice", use: "Hanya jika ada tim terpisah per domain, skala yang sangat berbeda, atau deploy yang harus independen" },
 		{ when: "Struktur folder", use: "Per domain (modules/orders, modules/catalog), bukan per jenis file (controllers/, models/)" },
@@ -32,26 +33,33 @@
 Bentuk: modular monolith, satu database PostgreSQL.
 Modul mengikuti domain di ERD. Antar modul hanya lewat service publik.
 
+## Alasan, dari batasan di kebutuhan
+- Tim 2 orang dan 50 toko: satu app cukup, microservice hanya menambah pekerjaan.
+- Mayoritas ponsel lewat browser: web responsif, tanpa app native.
+- Anggaran kecil: satu server, satu database, dan object storage untuk foto.
+- Uang pembeli ditahan dulu: dana tetap di payment gateway, app hanya mencatat saldo.
+
 src/
   modules/
-    account/      users, profiles, sesi
-    store/        stores, store_members
-    catalog/      products, categories, tags
-    stock/        stock_movements, reservasi
-    order/        orders, order_items, checkout
-    payment/      payments, webhook gateway
+    account/      users, addresses, sesi, reset password
+    store/        stores, store_members, status toko
+    catalog/      products, categories, pencarian, foto
+    stock/        products.stock dan stock_movements
+    order/        cart_items, orders, order_items, order_events, perpindahan status
+    payment/      payments, refund, balance_entries, payouts, webhook gateway
     shipping/     shipments
       (setiap modul berisi)
       controller    terima HTTP, validasi input
       service       aturan bisnis, satu-satunya pintu modul
       repository    query ke tabel milik modul ini
   shared/         auth, error, logger, config
-  jobs/           worker queue: email, batal otomatis
+  jobs/           worker queue: email, refund, batas waktu 24 jam, 3 hari, 7 hari
 
 ## Aturan antar modul
-- order memanggil catalog.service untuk harga dan stock.service untuk reservasi.
-- Tidak ada modul yang query tabel milik modul lain.
-- Pekerjaan lambat dikirim ke queue: email pesanan, batal otomatis setelah 24 jam.
+- Status pesanan hanya diubah lewat order.service, sesuai tabel di docs/rules.md.
+- order memanggil catalog.service untuk harga dan stock.service untuk mengurangi stok.
+- order memanggil payment.service saat perlu refund atau menambah saldo toko.
+- Kolom products.stock hanya diubah lewat stock.service, selain itu setiap modul hanya menyentuh tabelnya sendiri.
 
 ## Jika nanti dipecah
 - Kandidat pertama: payment dan shipping (integrasi pihak ketiga, beban berbeda).`}
@@ -64,7 +72,7 @@ src/
 		"Controller tipis, aturan bisnis di service",
 		"Antar modul lewat service publik",
 		"Pekerjaan lambat lewat queue",
-		"Tulis alasan keputusan arsitektur di docs",
+		"Setiap keputusan punya alasan yang merujuk ke batasan di kebutuhan",
 	]}
 	donts={[
 		"Microservice sejak hari pertama tanpa alasan nyata",
@@ -76,14 +84,16 @@ src/
 />
 
 <AiPrompt
-	text={`Rancang arsitektur untuk aplikasi dengan kebutuhan dan ERD berikut: [tempel docs/requirements.md dan DBML]
+	text={`Rancang arsitektur untuk aplikasi dengan kebutuhan dan ERD berikut: [tempel docs/requirements.md, docs/rules.md, dan docs/schema.dbml]
 
 Stack: [Laravel / Next.js / NestJS / Go].
 Aturan:
 - Modular monolith dengan satu database, kecuali saya menyebut alasan untuk microservice.
 - Satu modul per domain di ERD. Setiap modul punya controller (HTTP), service (aturan bisnis), dan repository (query).
 - Modul hanya mengakses tabel miliknya sendiri. Kebutuhan data modul lain lewat service publik modul itu.
-- Pekerjaan lambat (email, laporan, batal otomatis) lewat queue.
+- Pekerjaan lambat dan batas waktu di rules.md lewat queue atau scheduler.
+- Perpindahan status hanya lewat satu service.
+- Setiap keputusan menyebut batasan di kebutuhan yang menjadi alasannya. Kalau batasannya belum ditulis, tanyakan.
 Keluarkan docs/architecture.md berisi struktur folder, tanggung jawab setiap modul, dependensi antar modul, dan alasan setiap keputusan. Tandai modul yang paling masuk akal dipecah lebih dulu jika nanti perlu.`}
 />
 

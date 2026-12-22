@@ -1,26 +1,29 @@
 <QuickPick
 	items={[
-		{ when: "Menentukan pengguna", use: "Daftar role dulu: pembeli, penjual (pemilik dan staf toko), admin" },
-		{ when: "Menulis kebutuhan", use: "User story: sebagai [role], saya ingin [aksi], supaya [tujuan]" },
+		{ when: "Sebelum bicara fitur", use: "Tulis masalahnya, siapa yang mengalaminya, dan satu angka yang menandakan app ini berhasil" },
+		{ when: "Ada uang yang lewat", use: "Gambar alur uangnya: siapa membayar siapa, kapan diteruskan, potongannya berapa, dan bagaimana kalau batal" },
+		{ when: "Batasan", use: "Tanya di awal: anggaran, jumlah pengguna, perangkat, perlu offline atau tidak, dan tenggat. Ini yang menentukan arsitektur" },
+		{ when: "Menentukan pengguna", use: "Daftar role dulu: pembeli, pemilik toko, staf toko, admin" },
+		{ when: "Menulis kebutuhan", use: "User story bernomor: sebagai [role], saya ingin [aksi], supaya [tujuan]" },
 		{ when: "Kapan sebuah story dianggap selesai", use: "Kriteria terima yang bisa dicek: diberikan [kondisi], ketika [aksi], maka [hasil]" },
-		{ when: "Fitur kebanyakan", use: "MVP: alur utama sampai transaksi pertama berhasil. Sisanya masuk backlog" },
+		{ when: "Fitur kebanyakan", use: "MVP: satu transaksi selesai dari awal sampai akhir, termasuk uangnya. Sisanya masuk backlog" },
 		{ when: "Mengurutkan prioritas", use: "MoSCoW: must, should, could, won't (belum sekarang)" },
 		{ when: "Siapa boleh apa", use: "Tabel role × aksi. Nanti langsung jadi permission di RBAC" },
-		{ when: "Aturan bisnis", use: "Tulis eksplisit dengan angka: stok tidak boleh minus, pesanan batal otomatis jika 24 jam belum dibayar" },
 		{ when: "Hal yang belum pasti", use: "Catat sebagai pertanyaan terbuka, jangan diputuskan diam-diam saat coding" },
+		{ when: "App kecil, dikerjakan sendiri", use: "Cukup satu halaman docs/plan.md, contohnya di bawah. Pecah jadi beberapa dokumen kalau sudah tidak muat" },
 	]}
 />
 
 <AnimatedFlow
-	title="Dari ide ke MVP"
-	nodes={["Ide", "Role", "Story", "MVP"]}
+	title="Dari masalah ke MVP"
+	nodes={["Masalah", "Role", "Story", "MVP"]}
 	steps={[
-		{ from: "Ide", text: "Marketplace: banyak toko berjualan, pembeli memesan dan membayar di satu tempat." },
-		{ from: "Ide", to: "Role", text: "Daftar siapa saja yang memakai: pembeli, penjual, admin." },
-		{ from: "Role", to: "Story", text: "Tulis alur utama setiap role sebagai user story, lengkap dengan kriteria terima." },
-		{ from: "Story", text: "Tambahkan aturan bisnis: stok, batas waktu bayar, siapa yang boleh membatalkan." },
-		{ from: "Story", to: "MVP", text: "Pilih yang must: daftar, buka toko, tambah produk, pesan, bayar." },
-		{ from: "MVP", failed: true, text: "Chat, voucher, dan ulasan masuk backlog. Fitur di luar MVP jangan ikut dikerjakan diam-diam." },
+		{ from: "Masalah", text: "Toko kecil berjualan lewat chat: pesanan tercecer dan pembeli takut transfer duluan." },
+		{ from: "Masalah", text: "Tulis ukuran berhasil dan batasannya: 100 pesanan selesai per bulan, tim 2 orang, mayoritas dari ponsel." },
+		{ from: "Masalah", to: "Role", text: "Daftar siapa saja yang memakai: pembeli, pemilik toko, staf, admin." },
+		{ from: "Role", to: "Story", text: "Tulis alur utama setiap role sebagai user story bernomor, lengkap dengan kriteria terima." },
+		{ from: "Story", to: "MVP", text: "Pilih yang must: jual, pesan, bayar, kirim, sampai uangnya diterima penjual." },
+		{ from: "MVP", failed: true, text: "Alur berhenti di pembeli membayar: penjual bertanya kapan uangnya cair, dan tidak ada yang bisa menjawab." },
 	]}
 />
 
@@ -28,47 +31,100 @@
 	file="docs/requirements.md"
 	text={`# Marketplace: kebutuhan
 
+## Masalah
+Toko kecil berjualan lewat chat. Pesanan tercecer, dan pembeli takut transfer duluan.
+Berhasil jika: 100 pesanan selesai per bulan dalam 3 bulan pertama.
+
+## Batasan
+- Anggaran: di bawah Rp500 ribu per bulan sebelum ada pemasukan
+- Skala awal: 50 toko, 1.000 pembeli
+- Perangkat: mayoritas ponsel, lewat browser. Tidak perlu offline
+- Tim: 2 orang
+
 ## Role
 - Pembeli: mencari produk, memesan, membayar
-- Penjual: pemilik toko dan staf, mengelola produk dan pesanan
-- Admin: memantau toko dan menangani laporan
+- Pemilik toko: mengelola toko, staf, dan uangnya
+- Staf toko: mengelola produk dan pesanan, tidak menyentuh uang
+- Admin: menonaktifkan toko dan memproses pencairan
 
 ## User story (MVP)
-1. Sebagai pembeli, saya ingin mendaftar dengan email, supaya bisa memesan.
-2. Sebagai penjual, saya ingin membuka toko, supaya bisa berjualan.
-3. Sebagai penjual, saya ingin menambah produk dengan harga dan stok.
-4. Sebagai pembeli, saya ingin memesan beberapa produk dari satu toko.
-   - Diberikan stok 2, ketika pembeli memesan 3, maka pesanan ditolak dengan pesan stok kurang.
-5. Sebagai pembeli, saya ingin membayar pesanan, supaya penjual memprosesnya.
-6. Sebagai penjual, saya ingin mengubah status pesanan menjadi dikirim.
+S1  Sebagai pengguna, saya ingin mendaftar, login, dan mereset password lewat email.
+S2  Sebagai pemilik, saya ingin membuka toko dan mengundang staf.
+S3  Sebagai penjual, saya ingin menambah produk dengan foto, harga, dan stok.
+S4  Sebagai pembeli, saya ingin mencari produk dan melihat detailnya.
+S5  Sebagai pembeli, saya ingin memesan isi keranjang dari satu toko ke satu alamat.
+    - Diberikan stok 2, ketika pembeli memesan 3, maka pesanan ditolak dengan pesan stok kurang.
+S6  Sebagai pembeli, saya ingin membayar pesanan, supaya penjual memprosesnya.
+S7  Sebagai pembeli, saya ingin membatalkan pesanan yang belum dibayar.
+S8  Sebagai penjual, saya ingin mengirim pesanan dengan nomor resi, atau membatalkannya jika barang tidak ada.
+    - Diberikan pesanan sudah dibayar, ketika penjual membatalkan, maka uang pembeli kembali penuh.
+S9  Sebagai pembeli, saya ingin mengonfirmasi barang diterima.
+S10 Sebagai pemilik, saya ingin melihat saldo dan mencairkannya ke rekening.
+S11 Sebagai admin, saya ingin menonaktifkan toko yang bermasalah.
+S12 Sebagai admin, saya ingin menandai pencairan yang sudah ditransfer.
 
-## Role × aksi
-| Aksi                | Pembeli | Penjual      | Admin |
-| ------------------- | ------- | ------------ | ----- |
-| Lihat produk        | ya      | ya           | ya    |
-| Tambah produk       | -       | toko sendiri | -     |
-| Buat pesanan        | ya      | -            | -     |
-| Ubah status pesanan | -       | toko sendiri | ya    |
-| Nonaktifkan toko    | -       | -            | ya    |
+## Role × aksi (penjual = pemilik dan staf)
+| Aksi                        | Pembeli  | Staf         | Pemilik      | Admin |
+| --------------------------- | -------- | ------------ | ------------ | ----- |
+| Pesan, bayar, konfirmasi    | miliknya | -            | -            | -     |
+| Batalkan sebelum dibayar    | miliknya | -            | -            | -     |
+| Batalkan sesudah dibayar    | -        | toko sendiri | toko sendiri | -     |
+| Kelola produk dan stok      | -        | toko sendiri | toko sendiri | -     |
+| Kirim pesanan               | -        | toko sendiri | toko sendiri | -     |
+| Undang staf, cairkan saldo  | -        | -            | toko sendiri | -     |
+| Nonaktifkan toko            | -        | -            | -            | ya    |
+| Tandai pencairan ditransfer | -        | -            | -            | ya    |
+
+## Alur uang (diputuskan owner, angkanya contoh)
+1. Pembeli membayar ke payment gateway, belum ke penjual.
+2. Setelah pesanan selesai, subtotal dikurangi komisi 5% ditambah ongkir masuk saldo toko.
+3. Pemilik mencairkan saldo, admin mentransfer, maksimal 2 hari kerja.
+4. Pesanan batal sesudah dibayar: uang pembeli kembali penuh.
 
 ## Aturan bisnis
-- Stok tidak boleh minus.
-- Pesanan batal otomatis jika 24 jam belum dibayar, dan stoknya kembali.
-- Harga di pesanan tidak berubah walau harga produk diubah.
+Batas waktu, stok, dan perpindahan status ada di docs/rules.md.
+- Ongkir satu tarif per toko.
+- Harga, nama produk, ongkir, dan alamat di pesanan tidak berubah walau aslinya diubah.
 
 ## Di luar MVP (backlog)
-- Chat penjual dan pembeli, voucher, ulasan, multi-toko dalam satu checkout
+- Chat, voucher, ulasan, ongkir otomatis, multi-toko dalam satu checkout, pencairan otomatis
 
 ## Pertanyaan terbuka
-- Ongkir dihitung otomatis atau diisi penjual?`}
+- Biaya payment gateway ditanggung pembeli, penjual, atau marketplace?
+- Menahan uang pembeli bisa terikat aturan pembayaran. Apakah gateway punya fitur split payment atau escrow?`}
+/>
+
+<Deliverable
+	title="Versi ringkas untuk app kecil"
+	file="docs/plan.md"
+	text={`# Pesan air galon: rencana satu halaman
+
+Masalah: pesanan lewat chat sering terlewat. Berhasil jika semua pesanan harian tercatat di app.
+Batasan: gratis, satu pemilik merangkap kurir, dipakai di jalan dengan sinyal buruk.
+Role: pemilik, pelanggan.
+
+Alur utama: pelanggan memesan -> pemilik menjadwalkan -> diantar -> dibayar di tempat.
+Uang: tunai atau transfer langsung ke pemilik, app hanya mencatat.
+
+Status pesanan
+menunggu  -> dijadwalkan (pemilik) | batal (pelanggan, pemilik)
+dijadwalkan -> selesai (pemilik) | batal (pemilik)
+Bentrok: pesanan yang sudah batal tidak bisa diselesaikan, tampilkan pesan dan muat ulang.
+
+Tabel: users, products, orders, order_items
+Layar pelanggan: pesan, pesanan saya. Layar pemilik: pesanan hari ini, produk.
+Teknis: satu app dan satu database. Data pemilik disimpan di ponsel, dikirim saat ada sinyal.
+
+Belum sekarang: notifikasi, utang, laporan.
+Belum pasti: apakah pelanggan boleh mengubah pesanan yang sudah dijadwalkan?`}
 />
 
 <DoDont
 	dos={[
-		"Mulai dari role dan alur utamanya",
-		"Setiap story punya kriteria terima yang bisa dicek",
-		"Aturan bisnis ditulis eksplisit dengan angka",
-		"MVP berhenti di transaksi pertama yang berhasil",
+		"Mulai dari masalah dan ukuran berhasilnya",
+		"Alur uang ditulis sampai uangnya diterima, termasuk saat batal",
+		"Batasan ditanya sebelum memilih teknologi",
+		"Setiap story bernomor dan punya kriteria terima yang bisa dicek",
 		"Yang di luar MVP dicatat di backlog, bukan dibuang",
 		"Dokumen disimpan di repo dan diberikan ke AI saat coding",
 	]}
@@ -76,7 +132,7 @@
 		"Langsung coding dari ide di kepala",
 		"Story tanpa role, misalnya hanya 'fitur keranjang'",
 		"Kriteria seperti 'harus cepat' atau 'mudah dipakai' tanpa ukuran",
-		"Semua fitur dianggap must",
+		"Aksi di tabel role yang tidak punya user story",
 		"Keputusan bisnis diambil diam-diam saat menulis kode",
 	]}
 />
@@ -84,15 +140,21 @@
 <AiPrompt
 	text={`Bantu saya menyusun kebutuhan untuk aplikasi berikut: [jelaskan ide aplikasi dalam 2-3 kalimat]
 
-Keluarkan dalam satu file markdown docs/requirements.md berisi:
+Sebelum menulis dokumen, tanyakan dulu hal yang belum saya sebutkan:
+- Masalah yang diselesaikan, siapa yang mengalaminya, dan ukuran berhasilnya.
+- Alur uang: siapa membayar siapa, kapan diteruskan, potongan, dan apa yang terjadi saat batal.
+- Batasan: anggaran, jumlah pengguna, perangkat, perlu offline atau tidak, tenggat, dan ukuran tim.
+
+Setelah saya jawab, keluarkan docs/requirements.md berisi:
+- Masalah, ukuran berhasil, dan batasan.
 - Daftar role beserta tujuannya.
-- User story format "Sebagai [role], saya ingin [aksi], supaya [tujuan]", dikelompokkan per role.
-- Kriteria terima untuk setiap story dengan format diberikan, ketika, maka.
-- Tabel role × aksi untuk hak akses.
-- Aturan bisnis yang eksplisit dan bisa diuji.
-- Prioritas MoSCoW, dengan MVP berhenti di alur utama sampai transaksi pertama berhasil.
+- User story bernomor (S1, S2, ...) format "Sebagai [role], saya ingin [aksi], supaya [tujuan]", dengan kriteria terima diberikan, ketika, maka.
+- Tabel role × aksi. Setiap aksi harus punya user story.
+- Alur uang dari awal sampai diterima penerimanya.
+- Prioritas MoSCoW, dengan MVP berhenti setelah satu transaksi selesai dari awal sampai akhir.
 - Backlog untuk fitur di luar MVP, dan daftar pertanyaan terbuka yang perlu saya jawab.
-Jangan mengarang aturan bisnis yang tidak saya sebutkan: tulis sebagai pertanyaan terbuka.`}
+Jangan mengarang aturan bisnis yang tidak saya sebutkan: tulis sebagai pertanyaan terbuka.
+Kalau aplikasinya kecil dan dikerjakan sendiri, cukup buat docs/plan.md satu halaman: masalah, batasan, role, alur utama, status, tabel, layar, dan yang belum pasti.`}
 />
 
 <Sources

@@ -1,0 +1,107 @@
+<QuickPick
+	items={[
+		{ when: "Kapan dilakukan", use: "Setelah semua dokumen jadi, sebelum baris kode pertama. Ulangi setiap ada fitur baru" },
+		{ when: "Story → layar", use: "Setiap story punya layar. Setiap layar punya story, kalau tidak berarti fitur selundupan" },
+		{ when: "Layar → endpoint", use: "Setiap data yang tampil dan setiap tombol punya endpoint" },
+		{ when: "Endpoint → tabel", use: "Setiap data yang dikirim dan diterima punya kolom" },
+		{ when: "Status → semuanya", use: "Setiap perpindahan status punya tombol, atau dijalankan sistem lewat job" },
+		{ when: "Tabel role → endpoint", use: "Setiap aksi di tabel role dicek di endpoint-nya, termasuk siapa yang ditolak" },
+		{ when: "Menemukan bolong", use: "Tambahkan ke dokumennya, atau pindahkan ke backlog. Jangan dibiarkan setengah ada" },
+		{ when: "Siapa yang memeriksa", use: "AI di percakapan baru, supaya tidak membela rancangan yang ia buat sendiri. Keputusannya tetap di kamu" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Menelusuri satu story"
+	nodes={["Story", "Layar", "Endpoint", "Tabel"]}
+	steps={[
+		{ from: "Story", text: "S5: pembeli memesan isi keranjang ke satu alamat." },
+		{ from: "Story", to: "Layar", text: "Ada: /cart dan /checkout." },
+		{ from: "Layar", to: "Endpoint", text: "Checkout menampilkan alamat dan ongkir. Endpoint-nya: GET /me/addresses dan GET /me/cart." },
+		{ from: "Endpoint", to: "Tabel", text: "Datanya dari addresses, cart_items, dan stores.shipping_fee." },
+		{ from: "Tabel", failed: true, text: "Kalau tabel alamat tidak ada, bolongnya ketahuan sekarang: cukup menambah satu baris di dokumen, bukan migrasi setelah live." },
+	]}
+/>
+
+<Deliverable
+	file="docs/cross-check.md"
+	text={`# Marketplace: periksa silang
+
+| Story | Layar                             | Endpoint                                                            | Tabel                                           |
+| ----- | --------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------- |
+| S1    | /register, /login                 | POST /auth/register, POST /auth/login, POST /auth/logout            | users                                           |
+| S1    | /forgot-password, /reset-password | POST /auth/forgot-password, POST /auth/reset-password               | users                                           |
+| S2    | /seller/store/new                 | POST /stores, GET /me/stores                                        | stores, store_members                           |
+| S2    | /seller/members                   | GET /stores/{id}/members, POST /stores/{id}/members                 | store_members                                   |
+| S3    | /seller/products                  | GET /stores/{id}/products                                           | products                                        |
+| S3    | /seller/products/new              | GET /categories, POST /uploads, POST /stores/{id}/products          | products, categories                            |
+| S3    | /seller/products/:id              | GET /products/{id}, PATCH /products/{id}, POST /products/{id}/stock | products, stock_movements                       |
+| S4    | /                                 | GET /products, GET /categories                                      | products, categories                            |
+| S4    | /products/:id                     | GET /products/{id}, PUT /me/cart/items/{productId}                  | products, stores, cart_items                    |
+| S5    | /cart                             | GET /me/cart, PUT /me/cart/items/{productId}                        | cart_items, stores                              |
+| S5    | /checkout                         | GET /me/addresses, POST /me/addresses, POST /orders                 | addresses, orders, order_items, stock_movements |
+| S6    | /orders                           | GET /orders                                                         | orders                                          |
+| S6    | /orders/:id                       | GET /orders/{id}, POST /orders/{id}/pay, POST /webhooks/payment     | payments, order_events                          |
+| S7    | /orders/:id                       | POST /orders/{id}/cancel                                            | orders, stock_movements                         |
+| S8    | /seller/orders                    | GET /stores/{id}/orders                                             | orders                                          |
+| S8    | /seller/orders/:id                | GET /orders/{id}, POST /orders/{id}/ship, POST /orders/{id}/cancel  | shipments, payments                             |
+| S9    | /orders/:id                       | POST /orders/{id}/confirm                                           | orders, balance_entries                         |
+| S10   | /seller/balance                   | GET /stores/{id}/balance, POST /stores/{id}/payouts                 | balance_entries, payouts                        |
+| S11   | /admin/stores                     | GET /admin/stores, POST /admin/stores/{id}/suspend                  | stores                                          |
+| S12   | /admin/payouts                    | GET /admin/payouts, POST /admin/payouts/{id}/pay                    | payouts                                         |
+
+## Status yang dijalankan sistem
+| Perpindahan                   | Pemicu                 |
+| ----------------------------- | ---------------------- |
+| awaiting_payment -> paid      | POST /webhooks/payment |
+| awaiting_payment -> cancelled | job, 24 jam            |
+| paid -> cancelled             | job, 3 hari            |
+| shipped -> completed          | job, 7 hari            |
+| refund_pending -> refunded    | job refund ke gateway  |
+
+## Bolong yang ditemukan di putaran pertama
+- [x] Checkout meminta alamat, tapi tabel dan endpoint-nya tidak ada -> tambah addresses
+- [x] Admin boleh menonaktifkan toko, tapi tidak punya layar -> tambah /admin/stores
+- [x] Pesanan dibuat per toko, tapi orders tidak punya store_id -> tambah kolom
+- [x] Pembeli membayar, tapi uang penjual tidak pernah cair -> tambah saldo dan pencairan`}
+/>
+
+<DoDont
+	dos={[
+		"Telusuri dari story sampai tabel, satu per satu",
+		"Periksa juga arah sebaliknya: tabel atau endpoint yang tidak dipakai layar mana pun",
+		"Pakai nama yang sama persis di semua dokumen",
+		"Perbaiki dokumennya dulu, baru coding",
+	]}
+	donts={[
+		"Menganggap dokumen cocok karena dibuat AI yang sama",
+		"Menambal bolong langsung di kode tanpa memperbarui dokumen",
+		"Hanya memeriksa alur utama, lupa admin, akun, dan pembatalan",
+		"Satu hal punya beberapa nama: pesanan, transaksi, order",
+	]}
+/>
+
+<AiPrompt
+	text={`Kamu reviewer senior yang belum pernah melihat rancangan ini. Cari ketidakcocokan antar dokumen berikut, jangan memuji dan jangan menulis kode:
+[tempel docs/requirements.md, docs/screens.md, docs/rules.md, docs/schema.dbml, docs/architecture.md, dan docs/api.md]
+
+Periksa satu per satu:
+- Setiap story punya layar, dan setiap layar punya story.
+- Setiap data yang tampil dan setiap tombol di layar punya endpoint.
+- Setiap data di endpoint punya kolom di schema.
+- Setiap perpindahan status punya tombol dan endpoint, atau job yang menjalankannya.
+- Setiap aksi di tabel role dicek di endpoint yang sesuai.
+- Setiap rupiah yang masuk jelas berakhir di mana, termasuk saat batal.
+- Tabel, endpoint, atau layar yang tidak dipakai siapa pun.
+- Nama yang berbeda untuk hal yang sama.
+
+Keluarkan docs/cross-check.md berisi tabel story, layar, endpoint, dan tabel, lalu daftar bolong urut dari yang paling berbahaya. Untuk setiap bolong, sebutkan dokumen mana yang harus diubah dan usulan perbaikannya. Kalau butuh keputusan bisnis, tanyakan ke saya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Requirements traceability", url: "https://en.wikipedia.org/wiki/Requirements_traceability" },
+		{ title: "Traceability matrix", url: "https://en.wikipedia.org/wiki/Traceability_matrix" },
+		{ title: "Martin Fowler: Ubiquitous Language", url: "https://martinfowler.com/bliki/UbiquitousLanguage.html" },
+	]}
+/>

@@ -1,0 +1,102 @@
+<QuickPick
+	items={[
+		{ when: "Mencari yang butuh status", use: "Benda yang berubah seiring waktu: pesanan, pembayaran, pencairan, langganan" },
+		{ when: "Menulis status", use: "Tabel perpindahan: dari, ke, siapa, syarat, dan akibatnya. Yang tidak tertulis berarti ditolak" },
+		{ when: "Status barang dan status uang", use: "Pisahkan. Pesanan bisa batal, sementara uangnya masih dalam proses kembali" },
+		{ when: "Tidak ada yang bertindak", use: "Setiap status yang menunggu orang punya batas waktu dan akibat otomatis" },
+		{ when: "Dua hal terjadi bersamaan", use: "Tulis pemenangnya. Di database: UPDATE ... WHERE status = 'status_asal', lalu cek jumlah baris yang berubah" },
+		{ when: "Kejadian dari luar (webhook)", use: "Anggap bisa terlambat, dobel, atau tidak berurutan" },
+		{ when: "Aturan dengan angka", use: "Sebut angkanya dan siapa yang memutuskan: 24 jam, 3 hari, 5%" },
+		{ when: "Perlu jejak", use: "Catat setiap perpindahan: dari, ke, oleh siapa, kapan. Berguna saat ada sengketa" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Bayar tepat saat pesanan batal otomatis"
+	nodes={["Pembeli", "Gateway", "Pesanan", "Uang"]}
+	steps={[
+		{ from: "Pembeli", to: "Gateway", text: "Pembeli membayar di menit terakhir sebelum batas 24 jam." },
+		{ from: "Pesanan", text: "Kabar pembayaran belum sampai. Batas waktu lewat, pesanan batal otomatis dan stok kembali." },
+		{ from: "Gateway", to: "Pesanan", text: "Kabar pembayaran datang terlambat. UPDATE ... WHERE status = 'awaiting_payment' mengubah 0 baris." },
+		{ from: "Pesanan", to: "Uang", text: "Sesuai aturan, pesanan tetap batal. Uangnya dicatat, lalu dikembalikan otomatis." },
+		{ from: "Pesanan", failed: true, text: "Tanpa aturan ini: pesanan hidup lagi padahal stoknya sudah dibeli orang lain, atau uangnya hilang tanpa catatan." },
+	]}
+/>
+
+<Deliverable
+	file="docs/rules.md"
+	text={`# Marketplace: status dan aturan
+
+## Status pesanan (orders.status)
+awaiting_payment, paid, shipped, completed, cancelled
+
+| Dari             | Ke               | Oleh                     | Akibat                                 |
+| ---------------- | ---------------- | ------------------------ | -------------------------------------- |
+| (baru)           | awaiting_payment | pembeli                  | stok dikurangi                         |
+| awaiting_payment | paid             | webhook gateway          | penjual diberi tahu                    |
+| awaiting_payment | cancelled        | pembeli, sistem (24 jam) | stok kembali                           |
+| paid             | shipped          | penjual, wajib isi resi  | pembeli diberi tahu                    |
+| paid             | cancelled        | penjual, sistem (3 hari) | stok kembali, uang kembali penuh       |
+| shipped          | completed        | pembeli, sistem (7 hari) | uang dikurangi komisi masuk saldo toko |
+
+completed dan cancelled adalah akhir. Perpindahan yang tidak ada di tabel ditolak dengan 409.
+Setiap perpindahan dicatat di order_events.
+
+## Status uang
+payments.status: pending -> paid | failed, lalu paid -> refund_pending -> refunded
+payouts.status:  requested -> paid
+Satu pesanan boleh punya beberapa percobaan bayar.
+
+## Kalau bentrok
+| Kejadian                                     | Yang berlaku                                        |
+| -------------------------------------------- | --------------------------------------------------- |
+| Pembayaran masuk setelah pesanan batal       | Tetap batal, uang dikembalikan otomatis             |
+| Penjual mengirim saat sistem membatalkan     | Yang tercatat lebih dulu menang, yang kedua 409     |
+| Dua pembeli memesan stok terakhir            | Yang tercatat lebih dulu dapat, yang kedua 422      |
+| Pembayaran masuk dua kali untuk satu pesanan | Yang kedua dikembalikan                             |
+| Webhook yang sama dikirim ulang              | Diabaikan, balas 200                                |
+| Toko dinonaktifkan saat ada pesanan berjalan | Produk disembunyikan, pesanan berjalan diselesaikan |
+| Dua pencairan diajukan bersamaan             | Saldo dikunci dulu, yang melebihi saldo 422         |
+
+## Angka (contoh, owner yang memutuskan)
+- Batas bayar 24 jam, batas kirim 3 hari, selesai otomatis 7 hari setelah dikirim
+- Komisi 5% dari subtotal, tidak termasuk ongkir`}
+/>
+
+<DoDont
+	dos={[
+		"Semua status dan perpindahannya ditulis dalam satu tabel",
+		"Perpindahan status dicek dan diubah dalam satu perintah database",
+		"Setiap status yang menunggu orang punya batas waktu",
+		"Status uang terpisah dari status pesanan",
+		"Setiap baris di tabel bentrok jadi satu test",
+	]}
+	donts={[
+		"Beberapa kolom boolean: is_paid, is_shipped, is_cancelled",
+		"Membaca status, lalu mengubahnya di perintah terpisah tanpa syarat",
+		"Status bisa diubah bebas lewat PATCH /orders/{id}",
+		"Pesanan menggantung selamanya karena satu pihak diam",
+		"Menganggap webhook selalu datang tepat waktu dan sekali saja",
+	]}
+/>
+
+<AiPrompt
+	text={`Dari kebutuhan dan peta layar berikut, susun status dan aturan bisnisnya: [tempel docs/requirements.md dan docs/screens.md]
+
+Aturan:
+- Cari semua benda yang berubah seiring waktu. Untuk masing-masing, buat tabel perpindahan: dari, ke, oleh siapa, syarat, dan akibatnya.
+- Status barang dan status uang dipisah.
+- Setiap status yang menunggu seseorang punya batas waktu dan akibat otomatis.
+- Buat tabel "kalau bentrok": dua orang bertindak bersamaan, kejadian terlambat, kejadian dobel, dan pihak yang dinonaktifkan di tengah jalan. Sebutkan siapa yang menang.
+- Setiap angka (batas waktu, komisi) ditandai sebagai keputusan owner.
+Keluarkan docs/rules.md. Kalau pemenangnya tidak bisa disimpulkan dari kebutuhan, tanyakan ke saya, jangan diputuskan sendiri.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Finite-state machine", url: "https://en.wikipedia.org/wiki/Finite-state_machine" },
+		{ title: "Stripe: PaymentIntent lifecycle", url: "https://docs.stripe.com/payments/paymentintents/lifecycle" },
+		{ title: "Stripe: Webhooks", url: "https://docs.stripe.com/webhooks" },
+		{ title: "PostgreSQL: Transaction Isolation", url: "https://www.postgresql.org/docs/current/transaction-iso.html" },
+	]}
+/>

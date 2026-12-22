@@ -25,10 +25,12 @@ import backgroundJobsRetries from "./background-jobs/retries.mdx";
 import backgroundJobsWhenToUseWorkers from "./background-jobs/when-to-use-workers.mdx";
 import coreApiContract from "./core/api-contract.mdx";
 import coreArchitecture from "./core/architecture.mdx";
+import coreCrossCheck from "./core/cross-check.mdx";
 import coreErd from "./core/erd.mdx";
 import coreReleasePlan from "./core/release-plan.mdx";
 import coreRequirements from "./core/requirements.mdx";
 import coreScreenFlow from "./core/screen-flow.mdx";
+import coreStatusRules from "./core/status-rules.mdx";
 import databaseBackups from "./database/backups.mdx";
 import databaseConstraints from "./database/constraints.mdx";
 import databaseIndexes from "./database/indexes.mdx";
@@ -106,10 +108,12 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"background-jobs/when-to-use-workers": backgroundJobsWhenToUseWorkers,
 	"core/api-contract": coreApiContract,
 	"core/architecture": coreArchitecture,
+	"core/cross-check": coreCrossCheck,
 	"core/erd": coreErd,
 	"core/release-plan": coreReleasePlan,
 	"core/requirements": coreRequirements,
 	"core/screen-flow": coreScreenFlow,
+	"core/status-rules": coreStatusRules,
 	"database/backups": databaseBackups,
 	"database/constraints": databaseConstraints,
 	"database/indexes": databaseIndexes,

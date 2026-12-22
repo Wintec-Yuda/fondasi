@@ -1,9 +1,9 @@
 <QuickPick
 	items={[
 		{ when: "Format kontrak", use: "OpenAPI (YAML) di repo: sumber dokumentasi, mock, dan tipe untuk frontend" },
-		{ when: "Menurunkan endpoint", use: "Dari user story: satu aksi satu endpoint, resource-nya dari tabel di ERD" },
+		{ when: "Menurunkan endpoint", use: "Dari peta layar: setiap data yang tampil dan setiap tombol butuh endpoint, resource-nya dari tabel di ERD" },
 		{ when: "Nama endpoint", use: "Kata benda jamak: GET /stores/{id}/products, POST /orders" },
-		{ when: "Aksi yang bukan CRUD", use: "Sub-resource: POST /orders/{id}/cancel, POST /orders/{id}/pay" },
+		{ when: "Aksi yang bukan CRUD", use: "Sub-resource: POST /orders/{id}/cancel, POST /orders/{id}/pay. Satu perpindahan status satu endpoint" },
 		{ when: "Respons error", use: "Satu format untuk semua endpoint, dengan kode error yang tetap" },
 		{ when: "Endpoint daftar", use: "Selalu dibatasi, dengan cursor atau page di meta" },
 		{ when: "Frontend mau jalan duluan", use: "Mock server dari OpenAPI (Prism) selagi backend dikerjakan" },
@@ -33,20 +33,47 @@
 	text={`# Marketplace: kontrak API (MVP)
 
 Auth: cookie sesi. Error: { "error": { "code": "...", "message": "...", "fields": {} } }
+Berlaku umum: 401 belum login, 422 input salah. Daftar memakai cursor, maksimal 50.
+Penjual = pemilik dan staf toko itu.
 
-| Method | Path                         | Role     | Keterangan                        |
-| ------ | ---------------------------- | -------- | --------------------------------- |
-| POST   | /auth/register               | publik   | 201, 422 email sudah dipakai      |
-| POST   | /auth/login                  | publik   | 200, 401 email/password salah     |
-| POST   | /stores                      | user     | buka toko, pembuat jadi owner     |
-| GET    | /stores/{id}/products        | publik   | cursor, filter category, q        |
-| POST   | /stores/{id}/products        | penjual  | 403 jika bukan anggota toko       |
-| PATCH  | /products/{id}               | penjual  | ubah harga, stok lewat /stock     |
-| POST   | /orders                      | pembeli  | 201, 422 stok kurang              |
-| GET    | /orders/{id}                 | pemilik  | 404 jika bukan miliknya           |
-| POST   | /orders/{id}/pay             | pembeli  | 202, hasil lewat webhook          |
-| POST   | /orders/{id}/ship            | penjual  | 409 jika belum dibayar            |
-| POST   | /webhooks/payment            | gateway  | cek tanda tangan, idempotent      |`}
+| Method | Path                       | Role             | Keterangan                                |
+| ------ | -------------------------- | ---------------- | ----------------------------------------- |
+| POST   | /auth/register             | publik           | 202, respons sama walau email sudah ada   |
+| POST   | /auth/login                | publik           | 200, 401 email/password salah             |
+| POST   | /auth/logout               | user             | 204                                       |
+| POST   | /auth/forgot-password      | publik           | 202, respons sama walau email tidak ada   |
+| POST   | /auth/reset-password       | publik           | 204, 422 link kedaluwarsa                 |
+| GET    | /categories                | publik           | pohon kategori                            |
+| GET    | /products                  | publik           | q, category, store, cursor                |
+| GET    | /products/{id}             | publik           | 404 jika tokonya nonaktif                 |
+| GET    | /me/addresses              | user             | alamat miliknya                           |
+| POST   | /me/addresses              | user             | 201                                       |
+| GET    | /me/cart                   | user             | dikelompokkan per toko, dengan ongkir     |
+| PUT    | /me/cart/items/{productId} | user             | qty, 0 berarti hapus                      |
+| GET    | /me/stores                 | user             | toko miliknya dan role-nya                |
+| POST   | /orders                    | pembeli          | Idempotency-Key, 201, 422 stok kurang     |
+| GET    | /orders                    | pembeli          | miliknya, filter status                   |
+| GET    | /orders/{id}               | pembeli, penjual | 404 jika bukan pihak di pesanan itu       |
+| POST   | /orders/{id}/pay           | pembeli          | 202, hasil lewat webhook, 409 sudah batal |
+| POST   | /orders/{id}/cancel        | pembeli, penjual | 409 sesuai tabel status                   |
+| POST   | /orders/{id}/ship          | penjual          | kurir dan resi, 409 jika belum dibayar    |
+| POST   | /orders/{id}/confirm       | pembeli          | 409 jika belum dikirim                    |
+| POST   | /stores                    | user             | 201, pembuat jadi pemilik                 |
+| GET    | /stores/{id}/members       | pemilik          | daftar staf                               |
+| POST   | /stores/{id}/members       | pemilik          | undang lewat email, 201                   |
+| GET    | /stores/{id}/products      | penjual          | termasuk yang stoknya habis               |
+| POST   | /stores/{id}/products      | penjual          | 201, 403 jika bukan anggota toko          |
+| PATCH  | /products/{id}             | penjual          | nama, foto, harga, kategori               |
+| POST   | /products/{id}/stock       | penjual          | change dan reason, 422 jika jadi minus    |
+| POST   | /uploads                   | user             | link upload foto sekali pakai             |
+| GET    | /stores/{id}/orders        | penjual          | filter status                             |
+| GET    | /stores/{id}/balance       | pemilik          | saldo dan riwayatnya                      |
+| POST   | /stores/{id}/payouts       | pemilik          | Idempotency-Key, 201, 422 saldo kurang    |
+| GET    | /admin/stores              | admin            | cari, filter status                       |
+| POST   | /admin/stores/{id}/suspend | admin            | 204                                       |
+| GET    | /admin/payouts             | admin            | filter status                             |
+| POST   | /admin/payouts/{id}/pay    | admin            | 204, 409 jika sudah ditandai              |
+| POST   | /webhooks/payment          | gateway          | cek tanda tangan, dobel dibalas 200         |`}
 />
 
 <Deliverable
@@ -55,16 +82,22 @@ Auth: cookie sesi. Error: { "error": { "code": "...", "message": "...", "fields"
 	text={`paths:
   /orders:
     post:
-      summary: Buat pesanan
+      summary: Buat pesanan dari satu toko
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [store_id, items]
+              required: [store_id, address_id, items]
               properties:
                 store_id: { type: string, format: uuid }
+                address_id: { type: string, format: uuid }
                 items:
                   type: array
                   minItems: 1
@@ -82,6 +115,7 @@ Auth: cookie sesi. Error: { "error": { "code": "...", "message": "...", "fields"
 <DoDont
 	dos={[
 		"Kontrak ditulis dan disepakati sebelum coding",
+		"Setiap data dan tombol di peta layar punya endpoint",
 		"Setiap endpoint menyebut role, respons sukses, dan error-nya",
 		"Satu format error untuk semua endpoint",
 		"Kontrak di repo dan ikut di-review",
@@ -90,6 +124,7 @@ Auth: cookie sesi. Error: { "error": { "code": "...", "message": "...", "fields"
 	]}
 	donts={[
 		"Frontend menebak bentuk respons dari backend yang belum jadi",
+		"Mengubah status lewat PATCH bebas, bukan endpoint per aksi",
 		"Kata kerja di path, misalnya /getOrders atau /createProduct",
 		"Endpoint daftar tanpa batas",
 		"Mengubah field yang sudah dipakai klien tanpa versi",
@@ -98,10 +133,12 @@ Auth: cookie sesi. Error: { "error": { "code": "...", "message": "...", "fields"
 />
 
 <AiPrompt
-	text={`Buat kontrak API dari kebutuhan, ERD, dan arsitektur berikut: [tempel docs/requirements.md, DBML, dan docs/architecture.md]
+	text={`Buat kontrak API dari dokumen berikut: [tempel docs/requirements.md, docs/screens.md, docs/rules.md, dan docs/schema.dbml]
 
 Aturan:
 - REST dengan kata benda jamak. Aksi yang bukan CRUD jadi sub-resource, misalnya POST /orders/{id}/cancel.
+- Setiap data yang tampil dan setiap tombol di screens.md punya endpoint, termasuk akun dan admin.
+- Setiap perpindahan status di rules.md yang dilakukan orang punya satu endpoint, dan perpindahan yang tidak sah dibalas 409.
 - Setiap endpoint menyebut role yang boleh memanggil, body, respons sukses, dan semua kemungkinan error beserta status code-nya.
 - Satu format error: { "error": { "code", "message", "fields" } }.
 - Endpoint daftar memakai cursor pagination dengan batas maksimal.

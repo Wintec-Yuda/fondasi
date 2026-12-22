@@ -1,6 +1,8 @@
 <QuickPick
 	items={[
 		{ when: "Mulai dari mana", use: "Peta halaman dari user story: daftar layar per role, lalu panah perpindahannya" },
+		{ when: "Kenapa sebelum database", use: "Data yang dibutuhkan baru kelihatan dari layarnya: keranjang, alamat, ongkir. Lebih murah ketahuan di sini daripada setelah tabel dan API jadi" },
+		{ when: "Setiap layar", use: "Tulis tiga hal: data yang tampil, aksi yang bisa dilakukan, dan layar tujuannya" },
 		{ when: "Sketsa layar", use: "Wireframe kotak abu-abu (Excalidraw atau Figma). Warna dan font belakangan" },
 		{ when: "Layar yang menampilkan data", use: "Empat state: loading, kosong, error, berhasil" },
 		{ when: "Form", use: "State: validasi per field, sedang mengirim (tombol dikunci), gagal, berhasil" },
@@ -17,9 +19,9 @@
 	steps={[
 		{ from: "Beranda", to: "Produk", text: "Pembeli mencari dan membuka detail produk." },
 		{ from: "Produk", to: "Keranjang", text: "Tambah ke keranjang. Isinya dikelompokkan per toko." },
-		{ from: "Keranjang", to: "Bayar", text: "Checkout: alamat, ongkir, lalu metode bayar." },
-		{ from: "Bayar", text: "Halaman status pesanan dengan state menunggu pembayaran." },
-		{ from: "Bayar", failed: true, text: "Pembayaran gagal: tampilkan alasannya dan tombol coba lagi. Keranjang tidak hilang." },
+		{ from: "Keranjang", to: "Bayar", text: "Checkout: pilih alamat, lihat ongkir toko, lalu buat pesanan." },
+		{ from: "Bayar", text: "Halaman pesanan menampilkan status menunggu pembayaran, batas waktunya, dan tombol bayar." },
+		{ from: "Bayar", failed: true, text: "Pembayaran gagal: tampilkan alasannya dan tombol bayar ulang. Pesanannya tetap ada sampai batas waktu." },
 	]}
 />
 
@@ -45,23 +47,34 @@
 <Deliverable
 	file="docs/screens.md"
 	text={`# Marketplace: peta layar (MVP)
-
-## Pembeli
-/                       beranda, cari produk
-/products/:id           detail produk -> tambah ke keranjang
-/cart                   keranjang per toko -> checkout
-/checkout               alamat, ongkir, metode bayar -> bayar
-/orders                 riwayat pesanan (filter status di URL)
-/orders/:id             status pesanan, tombol bayar ulang
-
-## Penjual
-/seller/store/new       buka toko
-/seller/products        daftar produk (kosong: ajakan tambah produk)
-/seller/products/new    form produk
-/seller/orders          pesanan masuk -> kirim
+Format: path, isi -> aksi (story)
 
 ## Akun
-/login, /register, /forgot-password
+/register, /login       -> daftar, masuk (S1)
+/forgot-password        email -> kirim link (S1)
+/reset-password         password baru -> simpan (S1)
+
+## Pembeli
+/                       cari dan filter kategori -> buka produk (S4)
+/products/:id           foto, harga, stok, toko -> tambah ke keranjang (S4)
+/cart                   isi keranjang per toko -> ubah jumlah, checkout satu toko (S5)
+/checkout               pilih atau tambah alamat, ongkir, total -> buat pesanan (S5)
+/orders                 riwayat pesanan, filter status di URL (S6)
+/orders/:id             status, batas waktu, resi -> bayar (S6), batalkan (S7), barang diterima (S9)
+
+## Penjual
+/seller/store/new       nama, ongkir, rekening -> buka toko (S2)
+/seller/members         daftar staf -> undang (S2, pemilik)
+/seller/products        daftar produk -> tambah, ubah (S3)
+/seller/products/new    foto, kategori, harga, stok awal -> simpan (S3)
+/seller/products/:id    ubah data, tambah atau kurangi stok -> simpan (S3)
+/seller/orders          pesanan masuk, filter status -> buka pesanan (S8)
+/seller/orders/:id      isi pesanan, alamat -> kirim dengan resi, batalkan (S8)
+/seller/balance         saldo dan riwayatnya -> cairkan (S10, pemilik)
+
+## Admin
+/admin/stores           daftar toko -> nonaktifkan (S11)
+/admin/payouts          pencairan yang diminta -> tandai sudah ditransfer (S12)
 
 ## State wajib setiap layar data
 loading   skeleton, bukan layar putih
@@ -72,7 +85,8 @@ berhasil  data, dengan pagination jika daftar`}
 
 <DoDont
 	dos={[
-		"Peta halaman diturunkan dari user story",
+		"Peta halaman diturunkan dari user story, dan setiap story punya layar",
+		"Layar admin dan akun ikut dipetakan, bukan hanya alur utama",
 		"Setiap layar data punya empat state",
 		"State kosong mengajak ke aksi berikutnya",
 		"Filter dan halaman disimpan di URL",
@@ -89,15 +103,16 @@ berhasil  data, dengan pagination jika daftar`}
 />
 
 <AiPrompt
-	text={`Buat peta layar dan alur untuk aplikasi dengan kebutuhan dan kontrak API berikut: [tempel docs/requirements.md dan docs/api.md]
+	text={`Buat peta layar dan alur untuk aplikasi dengan kebutuhan berikut: [tempel docs/requirements.md]
 
 Aturan:
-- Kelompokkan layar per role, sebutkan path URL-nya dan layar tujuan setelah setiap aksi.
+- Kelompokkan layar per role, termasuk akun dan admin. Sebutkan path URL, data yang tampil, aksi, layar tujuan, dan nomor story-nya.
+- Setiap user story harus punya layar. Sebutkan jika ada yang belum.
 - Untuk setiap layar yang menampilkan data, jelaskan state loading, kosong, error, dan berhasil, termasuk teks dan tombolnya.
 - Untuk setiap form, jelaskan validasi per field, state saat mengirim, dan pesan gagal.
 - Filter, halaman, dan tab disimpan di query string.
 - Aksi berbahaya memakai konfirmasi yang menyebut akibatnya.
-Keluarkan docs/screens.md, lalu wireframe teks sederhana untuk alur utama sampai pesanan dibayar.`}
+Keluarkan docs/screens.md, lalu wireframe teks sederhana untuk alur utama, dan daftar data yang dibutuhkan layar tapi belum disebut di kebutuhan.`}
 />
 
 <Sources

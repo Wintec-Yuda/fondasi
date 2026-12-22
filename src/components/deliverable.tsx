@@ -2,10 +2,16 @@
 
 import { useState } from "react";
 
+/** Lebih panjang dari ini, isinya dilipat dulu. */
+const FOLDED_LINES = 20;
+
 /** Contoh dokumen hasil sebuah langkah Core. Bisa disalin sebagai templat lalu diberikan ke AI. */
 export function Deliverable({ title = "Contoh hasil", file, text }: { title?: string; file?: string; text: string }) {
 	const [copied, setCopied] = useState(false);
+	const [open, setOpen] = useState(false);
 	const clean = text.trim();
+	const lineCount = clean.split("\n").length;
+	const long = lineCount > FOLDED_LINES;
 	return (
 		<figure className="not-prose overflow-hidden rounded-xl border border-line bg-surface">
 			<div className="flex items-center justify-between gap-3 px-4 py-3">
@@ -25,7 +31,17 @@ export function Deliverable({ title = "Contoh hasil", file, text }: { title?: st
 					{copied ? "Tersalin" : "Salin templat"}
 				</button>
 			</div>
-			<pre className="max-h-96 overflow-auto border-t border-line bg-bg p-4 font-mono text-xs leading-relaxed sm:text-[0.8125rem]">{clean}</pre>
+			<pre className={`${long && !open ? "max-h-96" : ""} overflow-auto border-t border-line bg-bg p-4 font-mono text-xs leading-relaxed sm:text-[0.8125rem]`}>{clean}</pre>
+			{long && (
+				<button
+					type="button"
+					aria-expanded={open}
+					onClick={() => setOpen((o) => !o)}
+					className="w-full border-t border-line px-4 py-2.5 text-xs font-medium transition-colors hover:text-accent"
+				>
+					{open ? "Lipat" : `Lihat semua (${lineCount} baris)`}
+				</button>
+			)}
 		</figure>
 	);
 }

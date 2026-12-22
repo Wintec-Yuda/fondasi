@@ -1,7 +1,9 @@
 <QuickPick
 	items={[
-		{ when: "Urutan pengerjaan", use: "Per alur utuh (database → API → layar), bukan per lapisan. Alur pertama: penjual daftar, buka toko, tambah produk" },
-		{ when: "Membagi pekerjaan", use: "Milestone per domain yang bisa didemokan: akun dan toko, katalog, pesanan dan bayar, pengiriman" },
+		{ when: "Urutan pengerjaan", use: "Per alur utuh (database → API → layar), bukan per lapisan. Alur pertama setipis mungkin, dari daftar sampai pesanan dibayar" },
+		{ when: "Bagian paling berisiko", use: "Dahulukan: uang, integrasi pihak ketiga, dan hal yang belum pernah dicoba. Kalau gagal, ketahuannya di minggu pertama" },
+		{ when: "Yang butuh izin pihak lain", use: "Daftar hari pertama: payment gateway, domain, akun toko aplikasi. Verifikasinya bisa berhari-hari" },
+		{ when: "Membagi pekerjaan", use: "Milestone yang masing-masing bisa didemokan ke owner, bukan 'semua tabel selesai'" },
 		{ when: "Lingkungan", use: "Local, staging (data palsu, mirip produksi), production" },
 		{ when: "Env dan secret", use: ".env.example di repo, nilai asli di dashboard hosting atau secret manager" },
 		{ when: "Migrasi database", use: "Jalan otomatis saat deploy. Perubahan yang merusak dipecah jadi beberapa rilis" },
@@ -16,7 +18,7 @@
 	title="Dari alur pertama sampai live"
 	nodes={["Alur", "Staging", "Produksi", "Pantau"]}
 	steps={[
-		{ from: "Alur", text: "Kerjakan satu alur utuh dulu: penjual daftar, buka toko, tambah produk." },
+		{ from: "Alur", text: "Kerjakan satu jalur tipis dulu: daftar, buka toko, satu produk, pesan, bayar di mode uji coba." },
 		{ from: "Alur", to: "Staging", text: "Push ke main. CI menjalankan test, lalu deploy otomatis ke staging." },
 		{ from: "Staging", to: "Produksi", text: "Checklist rilis lolos: env, migrasi, backup, domain, dan HTTPS." },
 		{ from: "Produksi", to: "Pantau", text: "Sentry dan uptime check memantau error dan downtime." },
@@ -28,30 +30,42 @@
 	file="docs/release-plan.md"
 	text={`# Marketplace: rencana rilis
 
+## Hari pertama
+- Daftar payment gateway, tanyakan split payment dan refund
+- Beli domain, siapkan staging
+
 ## Milestone
-M1 Akun dan toko      register, login, buka toko, undang staf
-M2 Katalog            produk, kategori, stok, pencarian
-M3 Pesanan dan bayar  keranjang, checkout, payment gateway, batal otomatis
-M4 Pengiriman         status kirim, nomor resi
+M0 Jalur tipis        daftar, buka toko, satu produk, pesan, bayar mode uji coba (S1-S6, versi paling sederhana)
+                      Tujuannya membuktikan bagian paling berisiko: pembayaran dan rebutan stok.
+M1 Jual dan cari      reset password, staf, foto, kategori, stok, pencarian, keranjang, alamat (S1-S5 lengkap)
+M2 Pesanan utuh       batal sebelum dibayar, kirim, diterima, batas waktu otomatis, tabel bentrok jadi test (S6-S9)
+M3 Uang               batal sesudah dibayar dan refund, saldo, komisi, pencairan (S8, S10, S12)
+M4 Siap dibuka        admin toko, email pesanan, monitoring, kebijakan privasi (S11)
 Setiap milestone selesai = bisa didemokan di staging.
 
 ## Checklist sebelum production
+- [ ] docs/cross-check.md tidak punya bolong lagi
 - [ ] Semua env terisi di hosting, sesuai .env.example
-- [ ] Migrasi diuji di staging dengan salinan data
+- [ ] Migrasi diuji di staging dengan salinan data yang disamarkan
 - [ ] Backup otomatis aktif dan pernah dicoba restore
 - [ ] Domain dan HTTPS aktif
-- [ ] Payment gateway mode live, webhook terdaftar
+- [ ] Payment gateway mode live, webhook terdaftar, satu transaksi asli dan refund-nya sudah dicoba
+- [ ] Akses yang salah sudah dites ditolak: pesanan orang lain, toko lain, halaman admin
+- [ ] Kebijakan privasi dan cara menghapus akun tersedia
 - [ ] Sentry dan uptime check aktif, notifikasi ke email atau chat
 - [ ] Cara rollback sudah dicoba
 
 ## Setelah rilis
 - Pantau error 24 jam pertama
-- Soft launch ke 10 toko, lalu dibuka bertahap`}
+- Cocokkan uang di gateway dengan saldo di database setiap hari
+- Soft launch ke 10 toko, lalu dibuka bertahap
+- Bandingkan dengan ukuran berhasil: 100 pesanan selesai per bulan`}
 />
 
 <DoDont
 	dos={[
 		"Kerjakan per alur utuh yang bisa didemokan",
+		"Dahulukan bagian yang paling berisiko",
 		"Staging yang mirip production",
 		"Checklist rilis tertulis dan diikuti",
 		"Error tracking aktif sejak rilis pertama",
@@ -60,6 +74,7 @@ Setiap milestone selesai = bisa didemokan di staging.
 	]}
 	donts={[
 		"Mengerjakan semua tabel dulu, semua API, baru semua layar",
+		"Pembayaran disisakan untuk minggu terakhir",
 		"Secret ditulis di kode atau di-commit",
 		"Migrasi dijalankan manual di production",
 		"Rilis besar sekaligus di hari Jumat sore",
@@ -68,14 +83,16 @@ Setiap milestone selesai = bisa didemokan di staging.
 />
 
 <AiPrompt
-	text={`Buat rencana rilis untuk aplikasi dengan dokumen berikut: [tempel docs/requirements.md, docs/architecture.md, dan docs/api.md]
+	text={`Buat rencana rilis untuk aplikasi dengan dokumen berikut: [tempel docs/requirements.md, docs/rules.md, docs/architecture.md, dan docs/cross-check.md]
 
 Hosting: [Vercel / VPS dengan Docker / lainnya]. Database: [PostgreSQL di ...].
 Aturan:
-- Bagi pekerjaan jadi milestone per alur utuh (database, API, layar) yang bisa didemokan, urut dari alur paling inti.
+- Bagi pekerjaan jadi milestone per alur utuh (database, API, layar) yang bisa didemokan, sebutkan nomor story-nya.
+- Milestone pertama adalah jalur paling tipis dari awal sampai akhir yang membuktikan bagian paling berisiko.
+- Sebutkan apa saja yang harus didaftarkan ke pihak lain sejak hari pertama.
 - Setiap milestone berisi daftar tugas kecil yang masing-masing bisa selesai dalam sehari.
 - Lingkungan local, staging, production, dengan daftar env yang dibutuhkan (tanpa nilai rahasia).
-- Checklist sebelum production: env, migrasi, backup, domain dan HTTPS, monitoring, dan cara rollback.
+- Checklist sebelum production: env, migrasi, backup, domain dan HTTPS, tes hak akses, privasi, monitoring, dan cara rollback.
 - Fitur yang belum selesai disembunyikan dengan feature flag.
 Keluarkan docs/release-plan.md.`}
 />
@@ -83,6 +100,7 @@ Keluarkan docs/release-plan.md.`}
 <Sources
 	items={[
 		{ title: "The Twelve-Factor App: Config", url: "https://12factor.net/config" },
+		{ title: "Walking Skeleton", url: "https://wiki.c2.com/?WalkingSkeleton" },
 		{ title: "Martin Fowler: Feature Toggles", url: "https://martinfowler.com/articles/feature-toggles.html" },
 		{ title: "Sentry Docs", url: "https://docs.sentry.io/" },
 	]}

@@ -29,14 +29,16 @@ export const topics: Topic[] = [
 	{
 		slug: "core",
 		title: "Core",
-		summary: "Merancang app sebelum coding: kebutuhan, data, arsitektur, API, layar, dan rilis. Setiap langkah menghasilkan dokumen yang siap diberikan ke AI.",
+		summary: "Merancang app sebelum coding: kebutuhan, layar, aturan, data, arsitektur, API, dan rilis. Setiap langkah menghasilkan dokumen yang siap diberikan ke AI.",
 		subtopics: [
-			{ slug: "requirements", title: "Kebutuhan & ruang lingkup", summary: "Siapa penggunanya, alur utamanya, dan apa yang masuk MVP. Hasilnya daftar user story dan tabel role dan aksi.", level: "required", ready: true },
-			{ slug: "erd", title: "ERD", summary: "Dari cerita bisnis ke entitas, tanya relasi dari dua arah, lalu kelompokkan per domain. Monolith memakai FK, microservice merujuk lewat id.", level: "required", ready: true },
+			{ slug: "requirements", title: "Kebutuhan & ruang lingkup", summary: "Masalahnya apa, siapa penggunanya, uangnya mengalir ke mana, dan apa yang masuk MVP. Hasilnya user story bernomor dan tabel role dan aksi.", level: "required", ready: true },
+			{ slug: "screen-flow", title: "Alur layar", summary: "Peta halaman, isi dan aksinya, dan state setiap layar. Dibuat sebelum database, karena dari sinilah data yang dibutuhkan kelihatan.", level: "required", ready: true },
+			{ slug: "status-rules", title: "Status & aturan", summary: "Status apa saja yang ada, siapa yang boleh mengubahnya, dan siapa yang menang kalau dua hal terjadi bersamaan.", level: "required", ready: true },
+			{ slug: "erd", title: "ERD", summary: "Dari kebutuhan, layar, dan status ke entitas, tanya relasi dari dua arah, lalu kelompokkan per domain. Monolith memakai FK, microservice merujuk lewat id.", level: "required", ready: true },
 			{ slug: "architecture", title: "Arsitektur", summary: "Monolith atau microservice, modul per domain, dan layer controller, service, repository. Hasilnya diagram modul dan struktur folder.", level: "required", ready: true },
 			{ slug: "api-contract", title: "Kontrak API", summary: "Daftar endpoint dengan input, output, dan format error yang disepakati sebelum backend dan frontend dikerjakan.", level: "required", ready: true },
-			{ slug: "screen-flow", title: "Alur layar", summary: "Peta halaman, perpindahannya, dan state setiap layar: kosong, loading, error, dan berhasil.", level: "important", ready: true },
-			{ slug: "release-plan", title: "Rencana rilis", summary: "Urutan pengerjaan, checklist deploy (env, migrasi), dan cara memantau aplikasi setelah live.", level: "important", ready: true },
+			{ slug: "cross-check", title: "Periksa silang", summary: "Telusuri setiap story sampai ke layar, endpoint, dan tabelnya. Bolongnya ditambal di dokumen, sebelum jadi kode.", level: "required", ready: true },
+			{ slug: "release-plan", title: "Rencana rilis", summary: "Urutan pengerjaan dengan yang paling berisiko lebih dulu, checklist deploy (env, migrasi), dan cara memantau aplikasi setelah live.", level: "important", ready: true },
 		],
 	},
 	{
