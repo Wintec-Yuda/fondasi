@@ -1,3 +1,13 @@
+<QuickPick
+	items={[
+		{ when: "Baru mulai", use: "Verifikasi domain di layanan pengirim. SPF dan DKIM diberikan di sana, DMARC kamu tambahkan sendiri" },
+		{ when: "Domain pengirim", use: "Pakai subdomain, misalnya mail.contoh.id, supaya masalahnya tidak menular ke email kantor" },
+		{ when: "Mengirim lebih dari 5.000 sehari ke Gmail", use: "One-click unsubscribe wajib untuk email promosi" },
+		{ when: "Email masuk spam", use: "Lihat header aslinya: SPF, DKIM, dan DMARC harus pass. Baru periksa isi" },
+		{ when: "Email akun dan struk", use: "Tidak perlu link berhenti berlangganan, tapi jangan diselipi promosi" },
+	]}
+/>
+
 <AnimatedFlow
 	nodes={["Domainmu", "Penyedia email", "Gmail"]}
 	steps={[

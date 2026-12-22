@@ -152,7 +152,7 @@ Table products {
   store_id uuid [not null, ref: > stores.id]
   category_id uuid [not null, ref: > categories.id]
   name text [not null]
-  image_url text
+  image_key text [note: 'key di storage, bukan URL']
   price bigint [not null]
   stock int [not null, note: 'CHECK >= 0, riwayatnya di stock_movements']
   deleted_at timestamptz [note: 'disembunyikan, karena pesanan lama masih merujuk']

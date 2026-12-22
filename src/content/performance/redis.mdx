@@ -4,6 +4,8 @@
 		{ when: "Server sendiri atau Docker", use: "Redis atau Valkey, klien ioredis atau phpredis" },
 		{ when: "Laravel", use: "CACHE_STORE, SESSION_DRIVER, dan QUEUE_CONNECTION ke redis" },
 		{ when: "Go", use: "redis/go-redis v9" },
+		{ when: "NestJS", use: "ioredis, dan @nestjs/bullmq untuk queue" },
+		{ when: "Perlu Redis atau belum", use: "Belum, selama satu server cukup. PostgreSQL bisa menampung sesi, queue, dan rate limit di awal" },
 	]}
 />
 
@@ -19,11 +21,11 @@
 
 <DoDont
 	dos={[
-		"Pakai untuk cache, sesi, rate limit, lock, dan queue",
+		"Pakai untuk cache, sesi, rate limit, lock, dan queue. Pisahkan cache dari yang lain",
 		"Setiap key punya TTL kecuali memang permanen",
 		"Awalan key yang jelas: app:cache:, app:session:",
 		"Redis dengan password atau TLS, tidak terbuka ke internet",
-		"Atur batas memori dan kebijakan eviction",
+		"Cache: batas memori dengan allkeys-lru. Queue dan sesi: noeviction, supaya job tidak terbuang diam-diam",
 	]}
 	donts={[
 		"Redis sebagai satu-satunya tempat data penting",
@@ -37,6 +39,7 @@
 	text={`Pasang Redis di aplikasi [Laravel / Next.js / NestJS / Go] saya memakai [Upstash / Redis sendiri] untuk [cache / sesi / rate limit / lock / queue] dengan aturan berikut:
 - Koneksi dari environment variable, dengan password atau TLS, tidak terbuka ke publik.
 - Setiap key memakai awalan yang jelas dan TTL.
+- Jika dipakai untuk queue, pakai instance terpisah dari cache, dengan maxmemory-policy noeviction dan persistence aktif.
 - Data penting tetap disimpan di database. Redis hanya untuk data yang boleh hilang atau bisa dibuat ulang.
 - Lock memakai SET NX EX dengan nilai unik, dan dilepas hanya oleh pemiliknya.
 - Aplikasi tetap berfungsi dengan wajar jika Redis tidak tersedia.`}
@@ -46,5 +49,6 @@
 	items={[
 		{ title: "Redis Docs", url: "https://redis.io/docs/latest/develop/" },
 		{ title: "Redis Patterns", url: "https://redis.io/docs/latest/develop/use/patterns/" },
+		{ title: "BullMQ: Going to production", url: "https://docs.bullmq.io/guide/going-to-production" },
 	]}
 />

@@ -5,6 +5,9 @@
 		{ when: "Data milik pengguna", use: "Biasanya perbaiki query dulu. Jika perlu cache, sertakan user_id di key" },
 		{ when: "Go", use: "go-redis untuk cache bersama. Cache di memori proses hanya untuk data kecil yang boleh berbeda antar instance" },
 		{ when: "Data di browser (React / Vue)", use: "TanStack Query dengan staleTime, bukan cache buatan sendiri" },
+		{ when: "Harga dan stok saat checkout", use: "Jangan dari cache. Tampilan katalog boleh terlambat beberapa menit, checkout tidak" },
+		{ when: "Laravel atau NestJS", use: "Cache::flexible() atau Cache::remember(), dan CacheModule di NestJS" },
+		{ when: "Next.js 16", use: "'use cache' dengan cacheTag dan cacheLife" },
 	]}
 />
 

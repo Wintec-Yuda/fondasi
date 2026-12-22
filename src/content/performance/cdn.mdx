@@ -4,6 +4,8 @@
 		{ when: "Server sendiri", use: "Cloudflare di depan domain" },
 		{ when: "File upload pengguna", use: "Object storage dengan CDN (R2 atau S3 dengan CloudFront)" },
 		{ when: "React atau Vue dengan Vite", use: "Nama file hasil build sudah ber-hash, aman di-cache setahun. index.html jangan" },
+		{ when: "Laravel, NestJS, atau Go di server sendiri", use: "Cloudflare di depan, dan Cache-Control: private, no-store sebagai default untuk API" },
+		{ when: "Batas yang aman", use: "Halaman yang sama untuk semua orang boleh di-cache. Begitu ada nama pengguna di dalamnya, tidak" },
 	]}
 />
 

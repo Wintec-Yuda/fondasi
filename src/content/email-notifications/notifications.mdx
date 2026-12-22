@@ -5,6 +5,9 @@
 		{ when: "Push ke HP atau browser", use: "Web Push untuk browser, Firebase Cloud Messaging untuk aplikasi mobile" },
 		{ when: "Go", use: "Tabel notifications, kirim langsung lewat SSE (http.Flusher) atau WebSocket (coder/websocket)" },
 		{ when: "React / Vue", use: "Daftar dan jumlah belum dibaca dengan TanStack Query (React atau Vue), diperbarui saat event masuk" },
+		{ when: "NestJS", use: "Tabel notifications, dikirim lewat Gateway WebSocket atau @Sse" },
+		{ when: "Aplikasi mobile Expo", use: "expo-notifications. Token didaftarkan setelah login dan dihapus saat logout" },
+		{ when: "Mulai sederhana", use: "Tabel notifications dan angka yang diperbarui setiap 30 detik sudah cukup sebelum memakai WebSocket" },
 	]}
 />
 

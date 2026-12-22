@@ -238,4 +238,59 @@ Jika proyek punya docs/jobs.md, job baru ditambahkan ke sana dulu.
 - Di serverless, jangan menjalankan pekerjaan setelah respons tanpa queue atau after().
 - Worker di-restart setiap deploy, dan perubahan isi job harus tetap bisa membaca job lama.
 `,
+	"email-notifications": `# Aturan email dan notifikasi
+
+Sumber: Fondasi (https://fondasi.vercel.app/email-notifications), merangkum panduan pengirim Gmail dan OWASP.
+Terapkan aturan ini setiap kali menulis kode yang mengirim email, push, atau notifikasi in-app.
+Jika proyek punya docs/messages.md, pesan baru ditambahkan ke sana dulu.
+
+- Semua email dikirim lewat job, tidak pernah di dalam request atau transaksi database.
+- Satu service yang boleh memanggil penyedia email. Nama pesan sama dengan nama template.
+- Job hanya membawa ID. Data dibaca ulang saat mengirim, dan email yang sudah tidak relevan dilewati.
+- Email berisi token: token dibuat di dalam job, hanya hash-nya yang disimpan.
+- Email lain memakai idempotency key ke penyedia, supaya pengulangan tidak membuat email dobel.
+- Alamat link berasal dari konfigurasi (APP_URL), bukan dari header Host.
+- Link di email tidak mengubah apa pun saat dibuka. Perubahan terjadi setelah tombol di halamannya ditekan.
+- Data pengguna di-escape. Setiap email punya versi teks biasa.
+- Jangan memuat password, token login, nomor rekening lengkap, atau data pihak lain.
+- Email keamanan dan uang tidak bisa dimatikan. Promosi dipisah dan punya one-click unsubscribe.
+- Alamat yang bounce atau melapor spam tidak dikirimi lagi.
+- Di development dan staging, email tidak boleh sampai ke alamat asli.
+- Notifikasi hanya bisa dibaca pemiliknya. Isi push tidak memuat data sensitif.
+`,
+	"file-storage": `# Aturan file dan storage
+
+Sumber: Fondasi (https://fondasi.vercel.app/file-storage), merangkum OWASP File Upload dan dokumentasi S3 serta R2.
+Terapkan aturan ini setiap kali menulis kode yang menerima, menyimpan, atau menyajikan file.
+Jika proyek punya docs/files.md, jenis file baru ditambahkan ke sana dulu.
+
+- File pengguna disimpan di object storage, bukan di disk server aplikasi.
+- Bucket privat untuk file asli dan dokumen. Bucket publik terpisah hanya untuk gambar hasil olahan.
+- Tipe dan ukuran dibatasi dengan daftar yang diizinkan. Isi file dicek dari byte awalnya, bukan dari ekstensi atau Content-Type browser.
+- Upload langsung ke storage masuk ke area sementara. Server mengecek pemilik key, ukuran, dan isi sebelum memakainya.
+- Nama file dibuat acak. Nama asli hanya disimpan sebagai data.
+- Gambar dibuat ulang di worker: arah EXIF diterapkan, metadata dibuang, jumlah piksel dibatasi. SVG dan HTML ditolak atau disajikan sebagai unduhan.
+- Database menyimpan key, bukan URL.
+- File privat dibuka lewat signed URL beberapa menit, dibuat setelah izin dicek, dan tidak disimpan atau dicatat di log.
+- File yang tidak dirujuk lagi dihapus oleh job, setelah transaksi databasenya berhasil.
+- Gambar ditampilkan dengan width, height, srcset, sizes, dan alt.
+`,
+	performance: `# Aturan performa dan cache
+
+Sumber: Fondasi (https://fondasi.vercel.app/performance), merangkum web.dev, MDN, dan dokumentasi Next.js.
+Terapkan aturan ini saat diminta mempercepat sesuatu, atau saat menulis query daftar dan cache.
+Jika proyek punya docs/performance.md, target dan daftar cache-nya mengikuti dokumen itu.
+
+- Ukur dulu, dan tunjukkan angka sebelum dan sesudah. Jangan menambah cache tanpa bukti bahwa itu penyebabnya.
+- Urutan perbaikan: N+1, index, ukuran respons, gambar, JavaScript, baru cache.
+- Tidak ada query di dalam loop. Ambil relasi sekaligus dan pilih kolom yang dipakai saja.
+- Setiap cache punya TTL, key yang memuat semua pembeda (user, toko, bahasa, filter), dan aturan kapan dihapus.
+- Cache dihapus setelah commit, dari satu tempat yang memegang semua key.
+- Harga, stok, izin, dan saldo saat transaksi selalu dibaca dari database.
+- Respons yang bergantung pada login memakai Cache-Control: private atau no-store.
+- File dengan hash di namanya di-cache setahun. HTML tidak.
+- Next.js 16: updateTag di Server Action, revalidateTag dengan argumen kedua di tempat lain.
+- Redis untuk queue dipisah dari cache dan memakai noeviction.
+- Aplikasi tetap jalan saat cache mati.
+`,
 };

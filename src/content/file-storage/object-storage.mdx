@@ -2,8 +2,10 @@
 	items={[
 		{ when: "Murah tanpa biaya keluar data", use: "Cloudflare R2 (API kompatibel S3)" },
 		{ when: "Sudah memakai Supabase", use: "Supabase Storage, dengan aturan akses lewat RLS" },
-		{ when: "Ekosistem AWS atau self-host", use: "Amazon S3, atau MinIO di server sendiri" },
+		{ when: "Ekosistem AWS atau self-host", use: "Amazon S3. Untuk server sendiri: MinIO, tapi edisi komunitasnya kini hanya dibagikan sebagai kode sumber" },
 		{ when: "Go", use: "aws-sdk-go-v2 (untuk S3 dan R2), presigned URL dengan s3.NewPresignClient" },
+		{ when: "Laravel", use: "Disk s3 di config/filesystems.php, temporaryUploadUrl() untuk upload langsung" },
+		{ when: "NestJS atau Next.js", use: "@aws-sdk/client-s3 dan @aws-sdk/s3-request-presigner, juga untuk R2" },
 	]}
 />
 
@@ -25,10 +27,11 @@
 		"Upload langsung dari browser dengan presigned URL",
 		"Struktur key: tenant/user/uuid.ext",
 		"Aturan siklus hidup untuk file sementara",
+		"Atur CORS bucket supaya hanya menerima domain aplikasimu",
 	]}
 	donts={[
 		"Menyimpan upload di disk server (terutama di serverless)",
-		"Bucket publik untuk file pengguna",
+		"File asli dari pengguna di bucket publik. Yang publik cukup hasil olahannya",
 		"Access key storage di frontend",
 		"Menyimpan URL lengkap yang bergantung pada domain",
 	]}
@@ -36,7 +39,7 @@
 
 <AiPrompt
 	text={`Pindahkan penyimpanan file di aplikasi [Laravel / Next.js / NestJS / Go] saya ke [Cloudflare R2 / Amazon S3 / Supabase Storage] dengan aturan berikut:
-- Bucket privat. Access key hanya di environment variable server.
+- Bucket privat untuk file asli dan dokumen. Bucket publik terpisah hanya untuk gambar hasil olahan. Access key hanya di environment variable server.
 - Upload langsung dari browser memakai presigned URL yang berlaku singkat, setelah server mengecek izin, tipe, dan ukuran.
 - Database menyimpan key file (misalnya tenant/user/uuid.ext), bukan URL penuh.
 - File privat dibuka lewat signed URL yang berlaku sementara.

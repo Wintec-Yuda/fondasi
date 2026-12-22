@@ -1,0 +1,91 @@
+<QuickPick
+	items={[
+		{ when: "Kapan dibuat", use: "Setelah docs/rules.md jadi. Setiap \"diberi tahu\" di sana adalah satu pesan" },
+		{ when: "Pesan wajib", use: "Akun, keamanan, uang. Tidak bisa dimatikan pengguna" },
+		{ when: "Pesan yang bisa dimatikan", use: "Pengingat, promo, ringkasan" },
+		{ when: "Satu kejadian, dua pihak", use: "Tulis dua baris. Pembeli dan penjual butuh isi yang berbeda" },
+		{ when: "Email atau push", use: "Yang harus bisa dicari lagi (struk, akun): email. Yang butuh cepat: push atau in-app" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Dari kejadian ke pesan"
+	nodes={["Pesanan", "Daftar pesan", "Queue", "Orang"]}
+	steps={[
+		{ from: "Pesanan", to: "Daftar pesan", text: "Statusnya jadi shipped." },
+		{ from: "Daftar pesan", text: "Baris order-shipped: ke pembeli, lewat email, berisi kurir dan resi." },
+		{ from: "Daftar pesan", to: "Queue", text: "Satu job, berisi ID pesanan saja." },
+		{ from: "Queue", to: "Orang", text: "Saat dikirim, datanya dibaca ulang. Pesanan ternyata sudah selesai? Tidak perlu dikirim." },
+		{ from: "Pesanan", failed: true, text: "Pengiriman email ditulis langsung di setiap tombol: ada yang dobel, ada yang lupa." },
+	]}
+/>
+
+<Deliverable
+	file="docs/messages.md"
+	text={`# Marketplace: daftar pesan
+Semua lewat email untuk MVP. Notifikasi in-app menyusul.
+
+## Akun (tidak bisa dimatikan)
+| Pesan                | Kapan                                | Ke                     | Isi utama                          |
+| -------------------- | ------------------------------------ | ---------------------- | ---------------------------------- |
+| account-activate     | daftar                               | email yang didaftarkan | link 24 jam, "Bukan kamu? Abaikan" |
+| account-exists       | daftar dengan email yang sudah aktif | pemilik email          | cara masuk dan reset password      |
+| password-reset       | lupa password                        | pemilik email          | link 1 jam                         |
+| password-changed     | password diganti atau di-reset       | pemilik akun           | waktu, link amankan akun           |
+| email-change-confirm | minta ganti email                    | alamat baru            | link 1 jam                         |
+| email-change-notice  | minta ganti email                    | alamat lama            | "Bukan kamu? Amankan akun"         |
+| security-changed     | Google ditautkan, 2FA dimatikan      | pemilik akun           | apa yang berubah dan kapan         |
+
+## Toko
+| Pesan           | Kapan                               | Ke                  | Isi utama                              |
+| --------------- | ----------------------------------- | ------------------- | -------------------------------------- |
+| store-invite    | diundang jadi anggota               | email yang diundang | nama toko, role, link 7 hari           |
+| owner-added     | ada pemilik baru                    | semua pemilik       | siapa dan oleh siapa                   |
+| store-suspended | toko dinonaktifkan                  | semua pemilik       | alasan dan cara menghubungi admin      |
+| payout-paid     | pencairan ditandai sudah ditransfer | semua pemilik       | jumlah dan rekening (4 angka terakhir) |
+
+## Pesanan
+| Pesan             | Kapan                                  | Ke                       | Isi utama                            |
+| ----------------- | -------------------------------------- | ------------------------ | ------------------------------------ |
+| order-paid-buyer  | awaiting_payment -> paid               | pembeli                  | struk, batas kirim 3 hari            |
+| order-paid-seller | awaiting_payment -> paid               | anggota toko             | isi pesanan, kirim sebelum tanggal X |
+| order-expired     | awaiting_payment -> cancelled (sistem) | pembeli                  | batas bayar 24 jam lewat             |
+| order-shipped     | paid -> shipped                        | pembeli                  | kurir dan resi                       |
+| order-cancelled   | paid -> cancelled                      | pembeli dan anggota toko | alasan, uang kembali penuh           |
+| order-refunded    | refund_pending -> refunded             | pembeli                  | jumlah dan perkiraan masuk           |
+| order-completed   | shipped -> completed                   | anggota toko             | jumlah yang masuk saldo              |`}
+/>
+
+<DoDont
+	dos={[
+		"Nama pesan dipakai sebagai nama template dan nama job",
+		"Baca ulang datanya saat mengirim, dan lewati kalau sudah tidak relevan",
+		"Alasan dan langkah berikutnya selalu ada di isi",
+		"Alamat yang bounce ditandai, lalu pengguna diminta memperbaikinya saat masuk",
+	]}
+	donts={[
+		"Mengirim data yang tidak perlu: rekening lengkap, alamat orang lain",
+		"Pesan keamanan yang bisa dimatikan",
+		"Menjanjikan \"uang kembali hari ini\" padahal tergantung bank",
+		"Mengirim ke semua anggota toko untuk setiap perubahan kecil",
+	]}
+/>
+
+<AiPrompt
+	text={`Dari dokumen berikut, susun daftar pesan aplikasi saya: [tempel docs/rules.md, docs/auth-rules.md, dan docs/members.md]
+
+Aturan:
+- Setiap perpindahan status dan setiap perubahan keamanan akun diperiksa: siapa yang perlu tahu?
+- Untuk setiap pesan tulis: nama, kapan dikirim, ke siapa, lewat apa, isi utama, dan apakah bisa dimatikan.
+- Pembeli dan penjual mendapat isi yang berbeda.
+- Batas waktu yang disebut harus sama persis dengan dokumennya.
+- Jangan memuat data pihak lain atau nomor rekening lengkap.
+Keluarkan docs/messages.md, lalu tulis isi setiap email dalam bahasa Indonesia yang singkat: apa yang terjadi, apa yang perlu dilakukan, dan satu tombol.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Postmark: Transactional email guide", url: "https://postmarkapp.com/guides/transactional-email-best-practices" },
+		{ title: "OWASP Forgot Password", url: "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html" },
+	]}
+/>

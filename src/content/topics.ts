@@ -143,6 +143,7 @@ export const topics: Topic[] = [
 		title: "Email & Notifikasi",
 		summary: "Mengirim pesan ke pengguna supaya sampai, cepat, dan tidak masuk spam.",
 		subtopics: [
+			{ slug: "message-list", title: "Daftar pesan", summary: "Setiap kejadian yang perlu diberitahukan: ke siapa, kapan, isinya apa, dan boleh dimatikan atau tidak.", level: "required", ready: true },
 			{ slug: "email-providers", title: "Layanan pengirim", summary: "Kirim lewat layanan seperti Resend, Postmark, atau SES dari domain sendiri. Tangani bounce.", level: "required", ready: true },
 			{ slug: "email-templates", title: "Template email", summary: "Satu layout, lebar 600px, inline style, satu tombol aksi, dan versi teks biasa.", level: "important", ready: true },
 			{ slug: "queued-emails", title: "Email lewat queue", summary: "Email selalu dikirim lewat queue setelah commit, supaya request tetap cepat dan bisa diulang.", level: "important", ready: true },
@@ -155,10 +156,11 @@ export const topics: Topic[] = [
 		title: "File & Storage",
 		summary: "Menerima, menyimpan, dan menyajikan file dengan aman.",
 		subtopics: [
+			{ slug: "file-plan", title: "Rancangan file", summary: "Jenis file, siapa yang boleh membuka, di bucket mana, dan kapan dihapus.", level: "required", ready: true },
 			{ slug: "secure-uploads", title: "Upload aman", summary: "Batasi ekstensi, isi, dan ukuran file, ganti nama dengan nama acak, simpan di luar folder yang bisa menjalankan script.", level: "required", ready: true },
 			{ slug: "object-storage", title: "Object storage", summary: "File disimpan di bucket privat (R2, S3, Supabase), di-upload langsung dengan presigned URL.", level: "important", ready: true },
 			{ slug: "images", title: "Gambar & resize", summary: "Buat beberapa ukuran WebP atau AVIF, tampilkan dengan srcset, dan selalu isi width dan height.", level: "important", ready: true },
-			{ slug: "signed-urls", title: "Signed URL", summary: "Cek izin dulu, lalu beri link file privat yang kedaluwarsa dalam beberapa menit.", level: "advanced", ready: true },
+			{ slug: "signed-urls", title: "Signed URL", summary: "Cek izin dulu, lalu beri link file privat yang kedaluwarsa dalam beberapa menit.", level: "important", ready: true },
 		],
 	},
 	{
@@ -166,10 +168,11 @@ export const topics: Topic[] = [
 		title: "Performa & Cache",
 		summary: "Membuat aplikasi tetap cepat saat data dan pengguna bertambah.",
 		subtopics: [
-			{ slug: "when-to-cache", title: "Kapan butuh cache", summary: "Ukur dulu, perbaiki query dulu, baru cache dengan TTL dan key yang menyertakan semua pembeda.", level: "important", ready: true },
-			{ slug: "redis", title: "Redis", summary: "Penyimpanan di memori untuk cache, sesi, rate limit, lock, dan queue. Data penting tetap di database.", level: "important", ready: true },
-			{ slug: "cache-invalidation", title: "Cache invalidation", summary: "Hapus cache terkait setelah commit saat data berubah, dengan TTL sebagai pengaman.", level: "advanced", ready: true },
+			{ slug: "measure-first", title: "Ukur dulu", summary: "Cari bagian yang benar-benar lambat, tetapkan target, lalu perbaiki satu per satu.", level: "required", ready: true },
 			{ slug: "n-plus-1", title: "N+1 query", summary: "Query di dalam loop. Perbaiki dengan eager loading supaya jumlah query tetap, berapa pun datanya.", level: "required", ready: true },
+			{ slug: "when-to-cache", title: "Kapan butuh cache", summary: "Ukur dulu, perbaiki query dulu, baru cache dengan TTL dan key yang menyertakan semua pembeda.", level: "important", ready: true },
+			{ slug: "cache-invalidation", title: "Cache invalidation", summary: "Hapus cache terkait setelah commit saat data berubah, dengan TTL sebagai pengaman.", level: "advanced", ready: true },
+			{ slug: "redis", title: "Redis", summary: "Penyimpanan di memori untuk cache, sesi, rate limit, lock, dan queue. Data penting tetap di database.", level: "important", ready: true },
 			{ slug: "cdn", title: "CDN", summary: "File statis disajikan dari server terdekat dengan cache panjang. Halaman pribadi jangan di-cache publik.", level: "important", ready: true },
 		],
 	},

@@ -1,9 +1,11 @@
 <QuickPick
 	items={[
 		{ when: "Laravel", use: "Validasi file|mimes:jpg,png,pdf|max:5120, simpan dengan store() (nama acak)" },
-		{ when: "Next.js", use: "Upload langsung ke storage dengan presigned URL, ukuran dan tipe dicek di server" },
+		{ when: "Next.js", use: "Upload langsung ke area sementara dengan presigned URL. Setelah sampai, server membaca ukuran dan byte awalnya sebelum dipakai" },
 		{ when: "Gambar dari pengguna", use: "Proses ulang dengan sharp atau Intervention Image (sekaligus membuang metadata)" },
 		{ when: "Go", use: "http.MaxBytesReader untuk batas ukuran, http.DetectContentType untuk cek isi, nama file dari UUID" },
+		{ when: "NestJS", use: "FileInterceptor dengan limits.fileSize, ditambah pengecekan byte awal (paket file-type)" },
+		{ when: "PDF dari pengguna", use: "Sajikan sebagai unduhan dari domain terpisah, jangan ditampilkan di domain utama" },
 	]}
 />
 
@@ -38,7 +40,8 @@
 <AiPrompt
 	text={`Buat fitur upload [jenis file] yang aman di aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Hanya ekstensi [daftar] yang diizinkan, dan isi file dicek (magic bytes), bukan hanya Content-Type dari browser.
-- Batas ukuran [X] MB di server.
+- Batas ukuran [X] MB di server. Untuk upload langsung ke storage, cek lagi ukuran dan isinya setelah file sampai, karena server tidak melihat file itu lewat.
+- Batasi juga jumlah piksel gambar, karena file kecil bisa mengembang jadi sangat besar saat dibuka.
 - Nama file dibuat acak (UUID). Nama asli disimpan di database sebagai data saja.
 - File disimpan di object storage atau di luar folder publik, tidak di folder yang bisa menjalankan script.
 - Gambar diproses ulang untuk membuang metadata. SVG dan HTML tidak diizinkan, atau disajikan sebagai unduhan.

@@ -4,6 +4,8 @@
 		{ when: "Supabase", use: "createSignedUrl(path, detik)" },
 		{ when: "Laravel", use: "Storage::temporaryUrl($path, now()->addMinutes(5))" },
 		{ when: "Go", use: "s3.NewPresignClient(client).PresignGetObject dengan s3.WithPresignExpires(5 * time.Minute)" },
+		{ when: "NestJS atau Next.js", use: "@aws-sdk/s3-request-presigner di service, setelah can() lolos" },
+		{ when: "Pesanan milik dua pihak", use: "Izinnya sama dengan order.view: pembeli dan anggota toko" },
 	]}
 />
 
@@ -30,6 +32,7 @@
 		"Menyimpan signed URL di database",
 		"Membuat signed URL tanpa cek kepemilikan",
 		"Bucket publik sebagai jalan pintas",
+		"Menulis signed URL ke log, karena siapa pun yang memegangnya bisa membuka filenya",
 	]}
 />
 
@@ -39,7 +42,8 @@
 - Signed URL berlaku 5 menit dan dibuat baru setiap kali diminta, tidak disimpan di database.
 - Unduhan memakai Content-Disposition: attachment dengan nama file yang aman.
 - Bucket tetap privat.
-- Untuk upload, pakai presigned URL dengan batas tipe dan ukuran.`}
+- Untuk upload: tanda tangani Content-Type dan Content-Length, lalu cek lagi file-nya setelah sampai.
+- Respons yang berisi signed URL memakai Cache-Control: no-store.`}
 />
 
 <Sources

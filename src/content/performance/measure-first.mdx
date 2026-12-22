@@ -1,0 +1,85 @@
+<QuickPick
+	items={[
+		{ when: "Halaman terasa lambat", use: "PageSpeed Insights atau Lighthouse dulu. Sering kali penyebabnya gambar dan JavaScript, bukan database" },
+		{ when: "API lambat", use: "Lihat p95 per endpoint di log, bukan rata-ratanya" },
+		{ when: "Query lambat", use: "pg_stat_statements: urutkan dari total waktu, lalu EXPLAIN ANALYZE" },
+		{ when: "Belum ada pengguna", use: "Isi database dengan data tiruan sebanyak target, lalu ukur" },
+		{ when: "Berapa yang cukup cepat", use: "LCP 2,5 detik, INP 200 milidetik, CLS 0,1, diukur di ponsel" },
+		{ when: "Urutan memperbaiki", use: "N+1, index, ukuran respons, gambar, baru cache" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Mencari yang benar-benar lambat"
+	nodes={["Pengguna", "Browser", "Server", "Database"]}
+	steps={[
+		{ from: "Pengguna", to: "Browser", text: "Katalog terasa lambat: 6 detik di HP." },
+		{ from: "Browser", text: "Tab Network: HTML 300 ms, tapi 40 foto masing-masing 4 MB." },
+		{ from: "Server", text: "p95 GET /products: 280 ms. Bukan ini masalahnya." },
+		{ from: "Database", text: "Query-nya 12 ms. Bukan ini juga." },
+		{ from: "Browser", to: "Pengguna", text: "Fotonya dikecilkan: 6 detik jadi 1,8 detik." },
+		{ from: "Server", failed: true, text: "Langsung memasang Redis tanpa mengukur: tetap 6 detik, ditambah satu layanan lagi yang harus dijaga." },
+	]}
+/>
+
+<Deliverable
+	file="docs/performance.md"
+	text={`# Marketplace: target kecepatan
+Diukur dengan data tiruan: 50 toko, 5.000 produk, 100.000 pesanan. Angka selain Web Vitals adalah contoh.
+
+| Yang diukur                 | Target           | Diukur dengan                     |
+| --------------------------- | ---------------- | --------------------------------- |
+| LCP halaman katalog, ponsel | di bawah 2,5 dtk | PageSpeed Insights, data lapangan |
+| INP                         | di bawah 200 ms  | sama                              |
+| CLS                         | di bawah 0,1     | sama                              |
+| JavaScript halaman katalog  | di bawah 200 KB  | hasil build, terkompresi          |
+| GET /products, p95          | di bawah 300 ms  | log server                        |
+| POST /orders, p95           | di bawah 800 ms  | log server                        |
+| Query per request           | paling banyak 10 | log ORM di development            |
+
+## Yang boleh di-cache
+| Data            | Di mana | Berapa lama | Dihapus saat                   |
+| --------------- | ------- | ----------- | ------------------------------ |
+| Daftar kategori | server  | 1 jam       | admin mengubah kategori        |
+| Halaman produk  | server  | 5 menit     | produk atau tokonya berubah    |
+| Foto produk     | CDN     | 1 tahun     | tidak pernah, namanya berganti |
+
+## Yang tidak boleh
+- Harga, stok, dan status toko saat checkout. Selalu dibaca dari database.
+- Pesanan, saldo, dan alamat di cache publik.
+- Hasil pengecekan izin.`}
+/>
+
+<DoDont
+	dos={[
+		"Catat angkanya sebelum dan sesudah perbaikan",
+		"Ukur di HP kelas menengah dengan jaringan seluler",
+		"Ukur dengan jumlah data yang masuk akal, bukan 10 baris",
+		"Ubah satu hal setiap kali",
+	]}
+	donts={[
+		"Memakai rata-rata, karena menyembunyikan pengguna yang paling lambat",
+		"Mengoptimalkan kode yang hanya jalan sekali sehari",
+		"Mengejar skor Lighthouse 100, padahal penggunanya sudah nyaman",
+		"Menambah server sebelum tahu penyebabnya",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya mencari penyebab lambat di aplikasi [Laravel / Next.js / NestJS / Go] saya, sebelum mengubah apa pun: [jelaskan halaman atau endpoint yang lambat, tempel hasil PageSpeed, log, atau EXPLAIN]
+
+Aturan:
+- Pisahkan waktunya: jaringan, server, database, dan browser. Tunjukkan bagian mana yang paling besar.
+- Kalau datanya belum cukup, sebutkan apa yang harus saya ukur dan caranya.
+- Sarankan satu perbaikan dengan dampak terbesar dulu, dan perkirakan alasannya dari data, bukan tebakan.
+- Urutan: N+1, index, ukuran respons, gambar, JavaScript, baru cache.
+- Setelah diperbaiki, ukur ulang dengan cara yang sama dan tunjukkan angka sebelum dan sesudahnya.`}
+/>
+
+<Sources
+	items={[
+		{ title: "web.dev: Web Vitals", url: "https://web.dev/articles/vitals" },
+		{ title: "PageSpeed Insights", url: "https://developers.google.com/speed/docs/insights/v5/about" },
+		{ title: "PostgreSQL: pg_stat_statements", url: "https://www.postgresql.org/docs/current/pgstatstatements.html" },
+	]}
+/>

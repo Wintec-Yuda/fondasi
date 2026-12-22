@@ -4,6 +4,8 @@
 		{ when: "Prisma", use: "include atau select relasi dalam satu query" },
 		{ when: "Drizzle / SQL", use: "JOIN, atau WHERE id IN (…) untuk relasi" },
 		{ when: "Go", use: "sqlc dengan JOIN atau WHERE id = ANY($1), atau GORM Preload. Jangan query di dalam loop" },
+		{ when: "NestJS (TypeORM)", use: "relations atau leftJoinAndSelect. Hindari relasi lazy" },
+		{ when: "Mencegahnya kembali", use: "Test yang menghitung query: daftar 5 baris dan 50 baris harus memakai jumlah query yang sama" },
 	]}
 />
 

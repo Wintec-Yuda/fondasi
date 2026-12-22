@@ -71,7 +71,7 @@ Penjual = pemilik dan staf toko itu. Rincian izin dan balasan 403/404 ada di doc
 | PATCH  | /products/{id}                  | penjual          | nama, foto, harga, kategori                               |
 | DELETE | /products/{id}                  | penjual          | 204, disembunyikan dari katalog                           |
 | POST   | /products/{id}/stock            | penjual          | change dan reason, 422 jika jadi minus                    |
-| POST   | /uploads                        | user             | link upload foto sekali pakai                             |
+| POST   | /uploads                        | user             | link upload foto, berlaku 5 menit                         |
 | GET    | /stores/{id}/orders             | penjual          | filter status                                             |
 | GET    | /stores/{id}/balance            | pemilik          | saldo dan riwayatnya                                      |
 | POST   | /stores/{id}/payouts            | pemilik          | Idempotency-Key, 201, 422 saldo kurang, 409 toko nonaktif |

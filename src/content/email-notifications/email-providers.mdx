@@ -4,6 +4,8 @@
 		{ when: "Volume besar dan biaya murah", use: "Amazon SES" },
 		{ when: "Laravel", use: "Mailer bawaan, driver ses, postmark, resend, atau smtp" },
 		{ when: "Go", use: "SDK penyedia (Resend, Postmark, atau SES lewat aws-sdk-go-v2), atau wneessen/go-mail untuk SMTP" },
+		{ when: "NestJS", use: "SDK penyedia di satu service. Kode lain tidak memanggil penyedia langsung" },
+		{ when: "Development dan staging", use: "Mailpit, atau hanya kirim ke daftar alamat tim. Salinan data asli tidak boleh ikut dikirimi email" },
 	]}
 />
 

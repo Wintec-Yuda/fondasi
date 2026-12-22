@@ -1,11 +1,12 @@
 <QuickPick
 	items={[
-		{ when: "Next.js", use: "next/image dengan sizes, atau loader dari CDN gambar" },
+		{ when: "Next.js", use: "next/image dengan sizes, atau loader dari CDN gambar. Gambar utama: preload (dulu priority)" },
 		{ when: "Proses sendiri di server", use: "sharp (Node) atau Intervention Image (Laravel)" },
 		{ when: "Tidak mau repot", use: "CDN gambar: Cloudflare Images, Cloudinary, atau imgproxy" },
 		{ when: "Nuxt (Vue)", use: "@nuxt/image: <NuxtImg> dengan sizes" },
 		{ when: "React atau Vue dengan Vite", use: "<img> dengan srcset dan sizes, gambar dari CDN gambar" },
-		{ when: "Go", use: "disintegration/imaging, atau govips untuk gambar besar dan cepat" },
+		{ when: "Go", use: "govips (memakai libvips)" },
+		{ when: "NestJS", use: "sharp di dalam worker, bukan di proses API" },
 	]}
 />
 
@@ -13,10 +14,35 @@
 	nodes={["Upload", "Server", "Browser"]}
 	steps={[
 		{ from: "Upload", to: "Server", text: "Foto 4000×3000 piksel, 6 MB." },
-		{ from: "Server", text: "Buat beberapa ukuran (misalnya 400, 800, 1600) dalam format WebP atau AVIF, buang metadata." },
+		{ from: "Server", text: "Buat beberapa ukuran (misalnya 400, 800, 1600) dalam format WebP atau AVIF, buang metadata. Putar dulu sesuai arah kamera, karena info arahnya ikut terbuang." },
 		{ from: "Server", to: "Browser", text: "Kirim srcset dan sizes, browser memilih ukuran yang pas." },
 		{ from: "Browser", failed: true, text: "Mengirim foto asli 6 MB untuk thumbnail 80px? Halaman lambat dan boros kuota." },
 	]}
+/>
+
+<Deliverable
+	file="resize-image.ts"
+	text={`import sharp from "sharp";
+
+const widths = [400, 800, 1600];
+
+// Dipanggil worker. Melempar error kalau isinya bukan gambar yang diizinkan.
+export async function resizeImage(original: Buffer) {
+  const options = { limitInputPixels: 40_000_000 }; // cegah gambar raksasa menghabiskan memori
+  const { format } = await sharp(original, options).metadata();
+  if (!["jpeg", "png", "webp"].includes(format ?? "")) throw new Error("unsupported_image");
+
+  return Promise.all(
+    widths.map(async (width) => ({
+      width,
+      data: await sharp(original, options)
+        .autoOrient() // foto HP menyimpan arahnya di EXIF, yang setelah ini terbuang
+        .resize({ width, withoutEnlargement: true })
+        .webp({ quality: 80 })
+        .toBuffer(),
+    })),
+  );
+}`}
 />
 
 <DoDont
@@ -38,7 +64,7 @@
 
 <AiPrompt
 	text={`Optimalkan gambar di aplikasi [Next.js / Nuxt / Laravel / Go] saya dengan aturan berikut:
-- Gambar upload pengguna diproses di background job menjadi beberapa ukuran (misalnya 400, 800, 1600) dalam WebP atau AVIF, dengan metadata dibuang.
+- Gambar upload pengguna diproses di background job menjadi beberapa ukuran (misalnya 400, 800, 1600) dalam WebP atau AVIF, dengan metadata dibuang. Terapkan arah EXIF lebih dulu (autoOrient di sharp), supaya foto dari HP tidak miring.
 - Tampilkan dengan srcset dan sizes (atau next/image dengan sizes yang benar).
 - Setiap gambar punya width dan height. Gambar utama di atas layar diprioritaskan, sisanya loading="lazy".
 - Semua gambar punya alt yang bermakna, atau alt="" untuk gambar dekorasi.

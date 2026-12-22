@@ -1,0 +1,77 @@
+<QuickPick
+	items={[
+		{ when: "Pertama, tentukan", use: "Siapa yang boleh membuka file ini? Semua orang, atau hanya pihak tertentu" },
+		{ when: "Foto produk, logo, avatar", use: "Publik lewat CDN, tapi hanya hasil olahan. File asli dari pengguna tidak pernah disajikan" },
+		{ when: "Invoice, KTP, bukti transfer", use: "Bucket privat, dibuka lewat signed URL setelah izin dicek" },
+		{ when: "Baru diunggah", use: "Area sementara. Pindah setelah lolos pemeriksaan, sisanya terhapus otomatis setelah sehari" },
+		{ when: "Tidak dipakai lagi", use: "Dihapus oleh job, bukan saat tombol ditekan" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Foto produk dari HP ke katalog"
+	nodes={["Browser", "Server", "Bucket privat", "Bucket publik"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "Minta link upload: jenis dan ukuran file." },
+		{ from: "Server", to: "Browser", text: "Link berlaku 5 menit, ke tmp/{user_id}/{uuid} di bucket privat." },
+		{ from: "Browser", to: "Bucket privat", text: "Unggah langsung." },
+		{ from: "Browser", to: "Server", text: "Simpan produk, sebutkan key fotonya." },
+		{ from: "Server", to: "Bucket privat", text: "Cek: key itu di folder miliknya? Ukurannya benar? Isinya memang gambar?" },
+		{ from: "Server", to: "Bucket publik", text: "Worker membuat ulang gambarnya dalam tiga ukuran, tanpa metadata. Baru ini yang tampil." },
+		{ from: "Browser", to: "Bucket publik", failed: true, text: "Unggahan langsung ke bucket publik: orang bisa menaruh halaman phishing di domainmu." },
+	]}
+/>
+
+<Deliverable
+	file="docs/files.md"
+	text={`# Marketplace: file
+
+| File               | Batas               | Asli disimpan di        | Yang ditampilkan                  | Yang boleh membuka       | Dihapus                       |
+| ------------------ | ------------------- | ----------------------- | --------------------------------- | ------------------------ | ----------------------------- |
+| Foto produk        | JPG, PNG, WebP 5 MB | tmp/{user_id}/{uuid}    | products/{id}/{uuid}-{lebar}.webp | semua orang, lewat CDN   | 30 hari setelah tidak dirujuk |
+| Invoice pesanan    | PDF buatan server   | invoices/{order_id}.pdf | file yang sama                    | pembeli dan anggota toko | mengikuti masa simpan pesanan |
+| Unggahan sementara | -                   | tmp/                    | tidak pernah                      | tidak ada                | otomatis setelah 1 hari       |
+
+## Aturan
+- Dua bucket: private (asli, invoice, tmp) dan public (hasil olahan foto).
+- Database menyimpan key, bukan URL. URL dibentuk saat ditampilkan.
+- Presigned PUT tidak membatasi ukuran dengan sendirinya. Tanda tangani Content-Type dan Content-Length, lalu cek lagi setelah file sampai.
+- Link upload bisa dipakai berulang sampai kedaluwarsa, jadi masa berlakunya 5 menit dan jumlahnya dibatasi (docs/limits.md).
+- Ukuran foto: 400, 800, 1600 piksel. Nama file berisi UUID, jadi boleh di-cache setahun.
+- CORS bucket hanya mengizinkan domain aplikasi.`}
+/>
+
+<DoDont
+	dos={[
+		"Tentukan pembaca, batas ukuran, dan masa simpan untuk setiap jenis file",
+		"Pisahkan bucket publik dan privat",
+		"Foto produk yang belum selesai diolah menampilkan gambar pengganti",
+		"Hitung biayanya: jumlah foto × tiga ukuran",
+	]}
+	donts={[
+		"Satu bucket publik untuk semua file",
+		"Percaya key yang dikirim browser tanpa mengecek pemiliknya",
+		"Menghapus file sebelum transaksi database berhasil",
+		"Lupa menyalin bucket saat membuat backup",
+	]}
+/>
+
+<AiPrompt
+	text={`Susun aturan file untuk aplikasi saya: [tempel docs/screens.md dan docs/permissions.md]
+
+Aturan:
+- Daftar semua jenis file yang diunggah pengguna atau dibuat server.
+- Untuk setiap jenis: tipe dan ukuran yang diizinkan, di mana disimpan, siapa yang boleh membuka, dan kapan dihapus.
+- Unggahan masuk ke area sementara di bucket privat. File baru dipakai setelah server mengecek pemilik key, ukuran, dan isinya.
+- Gambar dibuat ulang oleh worker. File asli tidak pernah disajikan ke orang lain.
+- Database menyimpan key, bukan URL.
+Keluarkan docs/files.md, lalu buat kodenya untuk [Laravel / Next.js / NestJS / Go] dengan [Cloudflare R2 / S3 / Supabase Storage].`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP File Upload", url: "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html" },
+		{ title: "Cloudflare R2: Presigned URLs", url: "https://developers.cloudflare.com/r2/api/s3/presigned-urls/" },
+		{ title: "R2: Object lifecycles", url: "https://developers.cloudflare.com/r2/buckets/object-lifecycles/" },
+	]}
+/>

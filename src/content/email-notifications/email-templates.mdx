@@ -4,6 +4,8 @@
 		{ when: "Laravel", use: "Mailable dengan Markdown mail atau Blade" },
 		{ when: "Bebas framework", use: "MJML, lalu di-compile ke HTML" },
 		{ when: "Go", use: "html/template untuk HTML (escape otomatis), ditambah text/template untuk versi teks" },
+		{ when: "NestJS", use: "React Email atau MJML, dirender di worker" },
+		{ when: "Link yang mengubah sesuatu", use: "Buka halaman dengan tombol konfirmasi. Pemindai email sering membuka semua link lebih dulu" },
 	]}
 />
 
@@ -30,6 +32,7 @@
 		"Isi penting hanya berupa gambar",
 		"Data pengguna tanpa escape",
 		"Link dengan token login yang berlaku lama",
+		"Alamat link diambil dari header Host request. Pakai APP_URL dari env, supaya tidak bisa diarahkan ke situs lain",
 	]}
 />
 

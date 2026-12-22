@@ -4,6 +4,9 @@
 		{ when: "Node.js", use: "Job BullMQ \"send-email\" yang memanggil penyedia email" },
 		{ when: "Serverless", use: "Inngest atau Trigger.dev, atau fitur kirim terjadwal dari penyedia" },
 		{ when: "Go", use: "Job Asynq atau River yang memanggil penyedia email" },
+		{ when: "NestJS", use: "Processor @nestjs/bullmq khusus email" },
+		{ when: "Email berisi token (aktivasi, reset)", use: "Buat tokennya di dalam job, tepat sebelum mengirim. Token asli tidak pernah tersimpan di antrean" },
+		{ when: "Email lain", use: "Idempotency key dari nama pesan dan ID, misalnya order-shipped/42" },
 	]}
 />
 
@@ -38,7 +41,9 @@
 - Job email di-dispatch setelah transaksi database commit.
 - Email penting (OTP, reset password, verifikasi) memakai antrean prioritas tinggi, dipisah dari newsletter.
 - Retry dengan exponential backoff dan batas percobaan, lalu catat email yang gagal.
-- Cegah email ganda saat job diulang.`}
+- Cegah email ganda saat job diulang, dengan idempotency key ke penyedia.
+- Untuk email berisi token: token dibuat di dalam job dan hanya hash-nya yang disimpan. Kalau diulang, token baru menggantikan yang lama, dan idempotency key-nya ikut berbeda.
+- Saat mengirim, baca ulang datanya. Lewati kalau sudah tidak relevan.`}
 />
 
 <Sources
