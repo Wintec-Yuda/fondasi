@@ -8,15 +8,16 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Risiko", "Tes", "CI"]}
-	steps={[
-		{ from: "Risiko", text: "Tanya: kalau bagian ini rusak, seberapa parah dampaknya?" },
-		{ from: "Risiko", to: "Tes", text: "Tinggi (pembayaran, izin, kepemilikan data): wajib ada tes integration." },
-		{ from: "Risiko", to: "Tes", text: "Ada bug? Tulis tes yang gagal dulu, baru perbaiki." },
-		{ from: "Tes", to: "CI", text: "Semua tes jalan otomatis di setiap pull request." },
-		{ from: "Tes", failed: true, text: "Tes untuk getter, setter, atau tampilan statis? Biaya tinggi, manfaat kecil." },
+<Questions
+	title="Bagian ini dites pakai apa?"
+	questions={[
+		{ ask: "Kalau rusak, ada yang dirugikan?", exit: "no", pick: "Tidak perlu tes sendiri", why: "Getter, setter, dan tampilan statis: biaya tinggi, manfaat kecil" },
+		{ ask: "Hitungan atau aturan murni, tanpa database?", exit: "yes", pick: "Unit test", why: "Komisi, diskon, dan kasus pinggirnya" },
+		{ ask: "Alur yang menghasilkan uang, dari layar pertama sampai selesai?", exit: "yes", pick: "Satu tes end-to-end", why: "Misalnya daftar sampai bayar. Sedikit saja" },
 	]}
+	otherwise={{ pick: "Integration test, wajib", why: "Pembayaran, izin, stok, dan kepemilikan data, dengan database asli" }}
+	next={"Ada bug? Tulis tes yang gagal dulu, baru perbaiki. Semua tes jalan otomatis di setiap pull request."}
+	mistake={"Banyak tes untuk yang tidak penting, dan tidak ada satu pun untuk mengambil pesanan orang lain."}
 />
 
 <DoDont

@@ -10,14 +10,16 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["URL", "Komponen", "Server"]}
-	steps={[
-		{ from: "URL", to: "Komponen", text: "?status=paid&page=2 dibaca sebagai filter." },
-		{ from: "Komponen", to: "Server", text: "Ambil data sesuai filter. Data server tidak disalin ke store global." },
-		{ from: "Komponen", text: "State lokal hanya untuk hal tampilan, seperti modal terbuka." },
-		{ from: "Komponen", failed: true, text: "Data yang sama disimpan di tiga tempat? Cepat atau lambat tidak sinkron." },
+<Questions
+	title="Data ini disimpan di mana?"
+	questions={[
+		{ ask: "Data milik server, misalnya daftar pesanan?", exit: "yes", pick: "Server Components atau TanStack Query", why: "useFetch di Nuxt. Jangan disalin ke store global" },
+		{ ask: "Harus ikut saat link-nya dibagikan?", exit: "yes", pick: "URL", why: "Filter, pencarian, tab, dan halaman: ?status=paid&page=2" },
+		{ ask: "Harus bertahan saat halaman dimuat ulang?", exit: "yes", pick: "localStorage atau sessionStorage", why: "Keranjang sebelum login, draf form panjang. Harga dan stok tetap dibaca dari server" },
+		{ ask: "Dipakai banyak komponen yang berjauhan?", exit: "yes", pick: "Context, Zustand, atau Pinia" },
 	]}
+	otherwise={{ pick: "useState atau ref", why: "Hal tampilan, seperti modal yang terbuka" }}
+	mistake={"Data yang sama disimpan di tiga tempat: cepat atau lambat tidak sinkron."}
 />
 
 <DoDont

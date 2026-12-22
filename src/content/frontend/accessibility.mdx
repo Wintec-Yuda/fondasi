@@ -12,15 +12,7 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Keyboard", "Halaman", "Pembaca layar"]}
-	steps={[
-		{ from: "Keyboard", to: "Halaman", text: "Tab: fokus pindah berurutan, dengan outline fokus yang terlihat." },
-		{ from: "Keyboard", to: "Halaman", text: "Enter atau Spasi menjalankan tombol. Esc menutup dialog." },
-		{ from: "Halaman", to: "Pembaca layar", text: "Elemen asli (button, label, heading) dibacakan dengan benar." },
-		{ from: "Halaman", failed: true, text: "div dengan onClick? Tidak bisa difokus dan tidak dibacakan sebagai tombol." },
-	]}
-/>
+<KeyboardExample />
 
 <DoDont
 	dos={[

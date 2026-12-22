@@ -3,11 +3,21 @@ import { AreaBadge, LevelBadge } from "@/components/level-badge";
 import { areaInfo, levelInfo, topics, totalReady, totalSubtopics, type Area, type Level } from "@/content/topics";
 
 const pageSections = [
-	{ title: "Alur beranimasi", body: "Urutan dari browser ke server ke database, termasuk saat gagal." },
+	{ title: "Pakai yang mana", body: "Pilihan cepat per situasi, termasuk untuk Laravel, Next.js, NestJS, dan Go." },
+	{ title: "Bagian utama", body: "Bentuknya mengikuti isi kartunya. Lima bentuknya ada di bawah." },
+	{ title: "Contoh hasil", body: "Dokumen atau kode yang bisa disalin. Hanya ada di kartu yang membutuhkannya." },
 	{ title: "Wajib dan jangan", body: "Aturan penting dalam satu baris, tanpa paragraf panjang." },
 	{ title: "Prompt AI", body: "Prompt yang sudah menyebut aturannya, tinggal salin." },
 	{ title: "Sumber", body: "Rujukan OWASP, MDN, RFC, atau dokumentasi resmi." },
-]
+];
+
+const mainShapes = [
+	{ title: "Alur beranimasi", body: "Apa yang terjadi, dari siapa ke siapa, termasuk saat gagal.", href: "/auth/login", example: "Login" },
+	{ title: "Pertanyaan ya/tidak", body: "Harus pilih yang mana.", href: "/mobile/choose-app", example: "Perlu aplikasi atau tidak" },
+	{ title: "Contoh tampilan", body: "Seharusnya terlihat seperti apa.", href: "/ui/visual-hierarchy", example: "Susunan & penekanan" },
+	{ title: "Salah dan benar", body: "Kodenya ditulis bagaimana.", href: "/security/sql-injection", example: "SQL injection" },
+	{ title: "Langkah kerja", body: "Apa yang dikerjakan lebih dulu, dan apa hasilnya.", href: "/deployment/go-live", example: "Sebelum dibuka" },
+];
 
 export default function Home() {
 	return (
@@ -15,14 +25,17 @@ export default function Home() {
 			<p className="text-sm font-medium text-accent">Fondasi</p>
 			<h1 className="mt-2 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Fundamental untuk vibe coding.</h1>
 			<p className="mt-5 text-lg leading-relaxed text-muted">
-				Contekan fundamental sebelum membuat fitur. Satu halaman per fitur, cukup dilihat sekilas: alurnya, yang wajib dan yang jangan, lalu prompt
-				untuk AI.
+				Contekan fundamental sebelum membuat fitur. Satu halaman per fitur, cukup dilihat sekilas: pilihannya, contohnya, yang wajib dan yang jangan, lalu
+				prompt untuk AI.
 			</p>
 			<div className="mt-7 flex flex-wrap gap-3">
 				<Link href="/core" className="rounded-lg bg-fg px-4 py-2.5 text-sm font-medium text-bg transition-opacity hover:opacity-85">
 					Mulai dari Core
 				</Link>
-				<Link href="/auth/login" className="rounded-lg border border-line px-4 py-2.5 text-sm font-medium transition-colors hover:border-accent hover:text-accent">
+				<Link
+					href="/auth/login"
+					className="rounded-lg border border-line px-4 py-2.5 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
+				>
 					Lihat contoh: Login
 				</Link>
 			</div>
@@ -39,6 +52,21 @@ export default function Home() {
 					</li>
 				))}
 			</ol>
+
+			<h2 className="mt-16 text-xl font-semibold tracking-tight">Lima bentuk bagian utama</h2>
+			<ul className="mt-4 divide-y divide-line">
+				{mainShapes.map((shape) => (
+					<li key={shape.title} className="grid gap-1 py-2.5 text-sm leading-relaxed sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
+						<span className="font-semibold">{shape.title}</span>
+						<span className="text-muted">
+							{shape.body} Contoh:{" "}
+							<Link href={shape.href} className="text-accent underline underline-offset-4">
+								{shape.example}
+							</Link>
+						</span>
+					</li>
+				))}
+			</ul>
 
 			<h2 className="mt-16 text-xl font-semibold tracking-tight">Label tingkat</h2>
 			<ul className="mt-4 space-y-2">

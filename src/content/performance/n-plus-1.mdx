@@ -9,13 +9,40 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Kode", "Database"]}
-	steps={[
-		{ from: "Kode", to: "Database", text: "1 query: ambil 100 pesanan." },
-		{ from: "Kode", to: "Database", failed: true, text: "Di dalam loop, ambil pelanggan per pesanan: 100 query lagi. Total 101." },
-		{ from: "Kode", to: "Database", text: "Perbaikan: ambil pesanan beserta pelanggannya (eager loading)." },
-		{ from: "Database", to: "Kode", text: "Hanya 2 query, berapa pun jumlah pesanannya." },
+<Compare
+	title="100 pesanan beserta nama pembelinya"
+	bad={{
+		code: `const orders = await many(
+  "SELECT id, user_id" +
+  " FROM orders LIMIT 100"
+);
+
+for (const order of orders) {
+  order.buyer = await one(
+    "SELECT name FROM users" +
+    " WHERE id = $1",
+    [order.user_id]
+  );
+}
+// 101 query`,
+		note: "Query di dalam loop. Makin banyak pesanan, makin banyak query.",
+	}}
+	good={{
+		code: `const orders = await many(
+  "SELECT id, user_id" +
+  " FROM orders LIMIT 100"
+);
+
+const buyers = await many(
+  "SELECT id, name FROM users" +
+  " WHERE id = ANY($1)",
+  [orders.map((o) => o.user_id)]
+);
+// 2 query`,
+		note: "Semua pembeli diambil sekaligus. Tetap 2 query, berapa pun pesanannya.",
+	}}
+	points={[
+		"Di ORM caranya sama, namanya eager loading: with() di Laravel, include di Prisma.",
 	]}
 />
 

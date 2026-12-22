@@ -11,13 +11,34 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Tes", "Fungsi"]}
-	steps={[
-		{ from: "Tes", text: "Siapkan data: keranjang dengan 2 barang dan kupon 10%." },
-		{ from: "Tes", to: "Fungsi", text: "Panggil calculateTotal(cart, coupon)." },
-		{ from: "Fungsi", to: "Tes", text: "Cek hasilnya: total sesuai harapan." },
-		{ from: "Tes", failed: true, text: "Kupon kedaluwarsa atau total minus? Tes kasus pinggir juga." },
+<Compare
+	title="Tes untuk bagian penjual"
+	bad={{
+		code: `it("menghitung", () => {
+  const result = storeIncome({
+    subtotal: 100_000,
+    shipping: 10_000,
+  });
+  expect(result).toBeDefined();
+});`,
+		note: "Selalu lolos, walau komisinya salah hitung.",
+	}}
+	good={{
+		code: `it("komisi 5%, ongkir utuh", () => {
+  const result = storeIncome({
+    subtotal: 99_999,
+    shipping: 10_000,
+  });
+  expect(result).toEqual({
+    commission: 4_999,
+    income: 105_000,
+  });
+});`,
+		note: "Angkanya dari docs/rules.md, dan sengaja yang tidak habis dibagi.",
+	}}
+	points={[
+		"Susunannya selalu sama: siapkan data, panggil fungsinya, cek hasilnya.",
+		"Tes juga kasus pinggirnya: nol, minus, dan pembulatan.",
 	]}
 />
 

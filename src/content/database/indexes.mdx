@@ -11,13 +11,32 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Query", "Database", "Tabel"]}
-	steps={[
-		{ from: "Query", to: "Database", text: "SELECT * FROM orders WHERE user_id = 42" },
-		{ from: "Database", to: "Tabel", failed: true, text: "Tanpa index: membaca semua baris satu per satu (Seq Scan). Lambat saat data besar." },
-		{ from: "Database", text: "Dengan index di user_id: langsung lompat ke baris yang cocok (Index Scan)." },
-		{ from: "Database", to: "Query", text: "Cek dengan EXPLAIN ANALYZE untuk memastikan index terpakai." },
+<Compare
+	title="500.000 pesanan, WHERE user_id = 42"
+	bad={{
+		code: `EXPLAIN ANALYZE
+SELECT * FROM orders
+WHERE user_id = 42;
+
+Seq Scan on orders
+  Filter: (user_id = 42)
+  Rows Removed by Filter: 499984
+Execution Time: 51.933 ms`,
+		note: "Tanpa index: semua baris dibaca satu per satu, hanya untuk menemukan 16.",
+	}}
+	good={{
+		code: `CREATE INDEX orders_user
+  ON orders (user_id);
+
+Bitmap Heap Scan on orders
+  -> Bitmap Index Scan on orders_user
+       Index Cond: (user_id = 42)
+Execution Time: 0.048 ms`,
+		note: "Dengan index: langsung ke 16 baris yang cocok.",
+	}}
+	points={[
+		"Hasil EXPLAIN dipersingkat. Angkanya dari percobaan di laptop, jadi di tempatmu bisa berbeda.",
+		"Selalu cek dengan EXPLAIN ANALYZE. Index yang dibuat belum tentu dipakai.",
 	]}
 />
 

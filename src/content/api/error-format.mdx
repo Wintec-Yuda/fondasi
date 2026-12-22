@@ -9,13 +9,34 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Client", "API", "Log"]}
-	steps={[
-		{ from: "Client", to: "API", text: "Request yang memicu error tak terduga." },
-		{ from: "API", to: "Log", text: "Catat detail lengkap (stack trace) dengan ID request." },
-		{ from: "API", to: "Client", text: "Balas 500 dengan pesan umum dan ID request yang sama." },
-		{ from: "API", to: "Client", failed: true, text: "Jangan kirim stack trace, query SQL, atau path file ke client." },
+<Compare
+	title="Database mati saat membuat pesanan"
+	bad={{
+		code: `HTTP/1.1 500
+
+{
+  "error": "connect ECONNREFUSED
+    10.0.3.12:5432
+    at /app/src/order.ts:41
+    INSERT INTO orders (user_id, ...)"
+}`,
+		note: "Alamat server, path file, dan query ikut terkirim ke siapa pun yang memicu error.",
+	}}
+	good={{
+		code: `HTTP/1.1 500
+
+{
+  "type": "about:blank",
+  "title": "Ada kesalahan di server",
+  "status": 500,
+  "code": "internal_error",
+  "requestId": "01JH8Z6V7Q"
+}`,
+		note: "Pesan umum untuk pengguna. Rinciannya dicatat di log dengan requestId yang sama.",
+	}}
+	points={[
+		"Pengguna cukup mengirim requestId ke bantuan, dan kamu langsung menemukan log-nya.",
+		"Bentuknya selalu sama untuk semua error, jadi frontend hanya perlu satu penanganan.",
 	]}
 />
 

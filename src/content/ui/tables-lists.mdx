@@ -10,16 +10,7 @@
 	]}
 />
 
-<AnimatedFlow
-	title="Tabel 8 kolom di ponsel"
-	nodes={["Penjual", "Halaman"]}
-	steps={[
-		{ from: "Penjual", to: "Halaman", text: "Membuka daftar pesanan di ponsel." },
-		{ from: "Halaman", to: "Penjual", text: "Setiap pesanan jadi dua baris: nomor dan status, lalu tanggal dan total." },
-		{ from: "Penjual", to: "Halaman", text: "Menekan baris mana pun untuk membuka detailnya." },
-		{ from: "Halaman", to: "Penjual", failed: true, text: "Tabel dipaksa muat: hurufnya 9 piksel dan total terpotong jadi Rp 1.2." },
-	]}
-/>
+<TableExample />
 
 <Deliverable
 	file="src/components/order-list.tsx"

@@ -10,16 +10,7 @@
 	]}
 />
 
-<AnimatedFlow
-	title="Tombol Bayar di ponsel"
-	nodes={["Pembeli", "Halaman"]}
-	steps={[
-		{ from: "Pembeli", to: "Halaman", text: "Membuka checkout. Total dan tombol Bayar menempel di bawah layar." },
-		{ from: "Halaman", text: "Isi diberi ruang kosong di bawah, supaya baris terakhir tidak tertutup." },
-		{ from: "Pembeli", to: "Halaman", text: "Tombol mudah dijangkau jempol, dan tidak tertutup garis home iPhone." },
-		{ from: "Pembeli", to: "Halaman", failed: true, text: "Dibuat di laptop dulu: tombolnya di kolom kanan, dan di ponsel ada di bawah sekali." },
-	]}
-/>
+<LayoutExample />
 
 <Deliverable
 	file="src/components/app-shell.tsx"

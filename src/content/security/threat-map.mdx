@@ -8,16 +8,16 @@
 	]}
 />
 
-<AnimatedFlow
-	title="Dari yang berharga ke tesnya"
-	nodes={["Aset", "Ancaman", "Penahan", "Tes"]}
-	steps={[
-		{ from: "Aset", text: "Yang paling berharga di marketplace: saldo toko dan data pembeli." },
-		{ from: "Aset", to: "Ancaman", text: "Siapa yang bisa merugikannya, dan lewat pintu mana? Contoh: mengganti ID toko di URL pencairan." },
-		{ from: "Ancaman", to: "Penahan", text: "Satu penahan utama per ancaman, misalnya cek pemilik toko di server." },
-		{ from: "Penahan", to: "Tes", text: "Buktikan dengan percobaan yang harus gagal." },
-		{ from: "Penahan", failed: true, text: "\"Sudah pakai framework, jadi aman.\" Framework tidak tahu siapa yang boleh mencairkan saldo." },
+<Steps
+	title="Mengisi peta ancaman"
+	items={[
+		{ action: "Tulis yang paling berharga", result: "Di marketplace: saldo toko dan data pembeli." },
+		{ action: "Tanya siapa yang bisa merugikannya, dan lewat pintu mana", result: "Mengganti ID toko di URL pencairan." },
+		{ action: "Pasang satu penahan utama per ancaman", result: "Cek pemilik toko di server." },
+		{ action: "Buktikan dengan percobaan yang harus gagal", result: "Pemilik toko B mencairkan saldo toko A: 403, dan saldonya tidak berubah." },
+		{ action: "Ulangi saat ada pintu baru", result: "Upload, webhook, dan API publik masing-masing dapat baris sendiri." },
 	]}
+	mistake={"\"Sudah pakai framework, jadi aman.\" Framework tidak tahu siapa yang boleh mencairkan saldo."}
 />
 
 <Deliverable

@@ -14,16 +14,16 @@
 	]}
 />
 
-<AnimatedFlow
+<Steps
 	title="Dari alur pertama sampai live"
-	nodes={["Alur", "Staging", "Produksi", "Pantau"]}
-	steps={[
-		{ from: "Alur", text: "Kerjakan satu jalur tipis dulu: daftar, buka toko, satu produk, pesan, bayar di mode uji coba." },
-		{ from: "Alur", to: "Staging", text: "Push ke main. CI menjalankan test, lalu deploy otomatis ke staging." },
-		{ from: "Staging", to: "Produksi", text: "Checklist rilis lolos: env, migrasi, backup, domain, dan HTTPS." },
-		{ from: "Produksi", to: "Pantau", text: "Sentry dan uptime check memantau error dan downtime." },
-		{ from: "Pantau", failed: true, text: "Error naik setelah rilis: rollback ke deploy sebelumnya, perbaiki, lalu rilis ulang." },
+	items={[
+		{ action: "Kerjakan satu jalur tipis sampai selesai", result: "Daftar, buka toko, satu produk, pesan, dan bayar di mode uji coba." },
+		{ action: "Push ke main", result: "CI menjalankan tes, lalu deploy otomatis ke staging." },
+		{ action: "Ikuti checklist rilis di staging", result: "Env, migrasi, backup, domain, dan HTTPS sudah dicek." },
+		{ action: "Deploy ke production untuk sedikit pengguna", result: "Commit yang sama dengan yang lolos di staging." },
+		{ action: "Pantau error dan uptime", result: "Error naik? Rollback ke deploy sebelumnya, perbaiki, lalu rilis ulang." },
 	]}
+	mistake={"Semua tabel dulu, lalu semua API, baru semua layar: pembayarannya baru dicoba di minggu terakhir."}
 />
 
 <Deliverable

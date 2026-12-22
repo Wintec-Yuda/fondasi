@@ -10,16 +10,15 @@
 	]}
 />
 
-<AnimatedFlow
+<Steps
 	title="Sebelum rilis"
-	nodes={["Kamu", "HP asli", "Laporan crash"]}
-	steps={[
-		{ from: "Kamu", to: "HP asli", text: "Pasang build yang sama dengan yang akan dirilis." },
-		{ from: "HP asli", text: "Jalankan daftar: mode pesawat, telepon masuk, huruf besar, dan izin ditolak." },
-		{ from: "HP asli", to: "Laporan crash", text: "Buat satu crash dengan sengaja. Pastikan laporannya masuk dan terbaca." },
-		{ from: "Laporan crash", to: "Kamu", text: "Rilis ke 10% dulu. Naikkan kalau angkanya aman." },
-		{ from: "Kamu", to: "HP asli", failed: true, text: "Hanya dicoba di emulator: kamera, push, dan HP 3 GB belum pernah diuji." },
+	items={[
+		{ action: "Pasang build yang sama dengan yang akan dirilis", result: "Build release, dipasang di atas versi lama." },
+		{ action: "Jalankan daftar di docs/device-tests.md", result: "Mode pesawat, telepon masuk, huruf besar, dan izin ditolak sudah dicoba." },
+		{ action: "Buat satu crash dengan sengaja", result: "Laporannya masuk, dan nama fungsinya terbaca." },
+		{ action: "Rilis ke 10% dulu", result: "Crash dan ANR di bawah batas Google Play, baru dinaikkan." },
 	]}
+	mistake={"Hanya dicoba di emulator: kamera, push, dan HP dengan RAM 3 GB belum pernah diuji."}
 />
 
 <Deliverable

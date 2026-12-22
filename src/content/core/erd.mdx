@@ -15,17 +15,17 @@
 	]}
 />
 
-<AnimatedFlow
+<Steps
 	title="Cara membuat ERD"
-	nodes={["Dokumen", "Entitas", "Relasi", "Domain"]}
-	steps={[
-		{ from: "Dokumen", text: "Baca kebutuhan, peta layar, dan tabel status: pemilik membuka toko, pembeli mengisi keranjang, pesanan punya alamat." },
-		{ from: "Dokumen", to: "Entitas", text: "Kata benda jadi calon entitas. Yang tidak punya identitas sendiri cukup jadi kolom." },
-		{ from: "Entitas", to: "Relasi", text: "Untuk setiap pasangan, tanya dua arah: 1 toko punya banyak produk, 1 produk milik 1 toko." },
-		{ from: "Relasi", text: "Banyak ke banyak dan relasi yang punya data jadi tabel sendiri: store_members, order_items." },
-		{ from: "Relasi", to: "Domain", text: "Kelompokkan tabel per domain: Akun, Toko, Katalog, Pesanan, dan seterusnya." },
-		{ from: "Domain", failed: true, text: "Uji dengan 5 query yang paling sering dipakai. Kalau butuh join aneh atau datanya tidak ada, ERD-nya belum pas." },
+	items={[
+		{ action: "Baca kebutuhan, peta layar, dan tabel status", result: "Daftar kalimat: pemilik membuka toko, pembeli mengisi keranjang, pesanan punya alamat." },
+		{ action: "Ambil kata bendanya", result: "Calon entitas. Yang tidak punya identitas sendiri cukup jadi kolom." },
+		{ action: "Tanya setiap pasangan dari dua arah", result: "1 toko punya banyak produk, 1 produk milik 1 toko." },
+		{ action: "Pisahkan yang banyak ke banyak, dan relasi yang punya data", result: "Tabel sendiri: store_members, order_items." },
+		{ action: "Kelompokkan per domain", result: "Akun, Toko, Katalog, Pesanan, dan seterusnya." },
+		{ action: "Uji dengan 5 query yang paling sering dipakai", result: "Semua datanya ada, tanpa join yang aneh." },
 	]}
+	mistake={"Langsung membuat tabel dari layar pertama: baru ketahuan kurang setelah ada isinya, dan memperbaikinya butuh migrasi."}
 />
 
 <RelationDiagram

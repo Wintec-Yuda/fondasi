@@ -10,16 +10,7 @@
 	]}
 />
 
-<AnimatedFlow
-	title="Mengganti warna merek"
-	nodes={["Kamu", "globals.css", "Halaman"]}
-	steps={[
-		{ from: "Kamu", to: "globals.css", text: "Ubah satu baris: --primary." },
-		{ from: "globals.css", to: "Halaman", text: "Semua tombol, link, dan tanda fokus ikut berubah." },
-		{ from: "Kamu", to: "globals.css", text: "Cek kontrasnya: teks minimal 4,5:1, garis kolom isian minimal 3:1." },
-		{ from: "Kamu", to: "Halaman", failed: true, text: "Warna ditulis langsung: cari dan ganti di 40 file, dan tiga terlewat." },
-	]}
-/>
+<TokensExample />
 
 <Deliverable
 	file="src/app/globals.css"

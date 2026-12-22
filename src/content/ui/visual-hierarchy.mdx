@@ -9,17 +9,7 @@
 	]}
 />
 
-<AnimatedFlow
-	title="Halaman detail pesanan"
-	nodes={["Pembeli", "Halaman"]}
-	steps={[
-		{ from: "Pembeli", to: "Halaman", text: "Bertanya: pesananku sampai mana?" },
-		{ from: "Halaman", to: "Pembeli", text: "Paling atas dan paling besar: Sedang dikirim, dengan nomor resi." },
-		{ from: "Halaman", to: "Pembeli", text: "Satu tombol penuh: Barang sudah diterima." },
-		{ from: "Halaman", to: "Pembeli", text: "Rincian harga dan alamat di bawahnya, lebih pudar." },
-		{ from: "Halaman", to: "Pembeli", failed: true, text: "Enam kartu sama besar, empat tombol sama warna: harus dibaca semua dulu." },
-	]}
-/>
+<HierarchyExample />
 
 <Deliverable
 	file="docs/screen-focus.md"

@@ -9,15 +9,7 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Template", "Data", "Email"]}
-	steps={[
-		{ from: "Template", text: "Satu layout: logo, isi, tombol, footer." },
-		{ from: "Data", to: "Template", text: "Isi variabel: nama, link, total. Data pengguna di-escape." },
-		{ from: "Template", to: "Email", text: "Hasilnya HTML dengan tabel dan inline style, ditambah versi teks biasa." },
-		{ from: "Email", failed: true, text: "Memakai CSS modern atau JavaScript? Banyak aplikasi email mengabaikannya." },
-	]}
-/>
+<EmailExample />
 
 <DoDont
 	dos={[

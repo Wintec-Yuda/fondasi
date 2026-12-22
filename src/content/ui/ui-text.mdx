@@ -10,16 +10,7 @@
 	]}
 />
 
-<AnimatedFlow
-	title="Membatalkan pesanan"
-	nodes={["Penjual", "Aplikasi"]}
-	steps={[
-		{ from: "Penjual", to: "Aplikasi", text: "Menekan Batalkan pesanan." },
-		{ from: "Aplikasi", to: "Penjual", text: "Batalkan pesanan ini? Uang pembeli Rp 110.000 dikembalikan. Ini tidak bisa diurungkan." },
-		{ from: "Penjual", to: "Aplikasi", text: "Memilih antara Kembali dan Batalkan pesanan." },
-		{ from: "Aplikasi", to: "Penjual", failed: true, text: "Anda yakin ingin membatalkan? Batal atau Ya: tombol Batal bisa berarti dua-duanya." },
-	]}
-/>
+<TextExample />
 
 <Deliverable
 	file="docs/ui-text.md"

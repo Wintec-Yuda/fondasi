@@ -10,14 +10,31 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Browser", "Server"]}
-	steps={[
-		{ from: "Browser", to: "Server", text: "Minta halaman." },
-		{ from: "Server", to: "Browser", text: "Kirim halaman beserta header keamanan." },
-		{ from: "Browser", text: "Strict-Transport-Security: kunjungan berikutnya selalu lewat HTTPS." },
-		{ from: "Browser", failed: true, text: "Ada script sisipan dari domain asing? Diblokir oleh Content-Security-Policy." },
-		{ from: "Browser", text: "frame-ancestors 'none': halaman tidak bisa dipasang di iframe situs lain (clickjacking)." },
+<Compare
+	title="Header di setiap halaman"
+	bad={{
+		code: `HTTP/2 200
+content-type: text/html
+x-powered-by: Express`,
+		note: "Bawaan banyak server: tidak ada yang melindungi, dan malah menyebut teknologinya.",
+	}}
+	good={{
+		code: `HTTP/2 200
+content-type: text/html
+strict-transport-security:
+  max-age=63072000; includeSubDomains
+content-security-policy:
+  default-src 'self';
+  frame-ancestors 'none'
+x-content-type-options: nosniff
+referrer-policy:
+  strict-origin-when-cross-origin`,
+		note: "Dipasang di satu tempat, berlaku di semua halaman. Setiap header ditulis satu baris, di sini dilipat supaya muat.",
+	}}
+	points={[
+		"Strict-Transport-Security: kunjungan berikutnya selalu lewat HTTPS.",
+		"Content-Security-Policy: script sisipan dan script dari domain asing diblokir.",
+		"frame-ancestors 'none': halaman tidak bisa dipasang di iframe situs lain (clickjacking).",
 	]}
 />
 

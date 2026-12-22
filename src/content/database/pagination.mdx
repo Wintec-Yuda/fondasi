@@ -11,13 +11,30 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Browser", "Server", "Database"]}
-	steps={[
-		{ from: "Browser", to: "Server", text: "Minta halaman berikutnya." },
-		{ from: "Server", to: "Database", failed: true, text: "Offset 100.000: database tetap membaca lalu membuang 100.000 baris. Makin jauh makin lambat." },
-		{ from: "Server", to: "Database", text: "Cursor: lanjut dari baris terakhir yang sudah dilihat, memakai index." },
-		{ from: "Server", to: "Browser", text: "Kirim 20 data dan cursor untuk halaman berikutnya." },
+<Compare
+	title="Halaman setelah 100.000 baris"
+	bad={{
+		code: `SELECT id, created_at FROM orders
+ORDER BY created_at DESC, id DESC
+LIMIT 20 OFFSET 100000;
+
+-- 100.020 baris dibaca
+-- 48.9 ms`,
+		note: "Offset: 100.000 baris dibaca lalu dibuang. Makin jauh makin lambat.",
+	}}
+	good={{
+		code: `SELECT id, created_at FROM orders
+WHERE (created_at, id) < ($1, $2)
+ORDER BY created_at DESC, id DESC
+LIMIT 20;
+
+-- 20 baris dibaca
+-- 0.05 ms`,
+		note: "Cursor: lanjut dari baris terakhir yang sudah dilihat. Hasilnya sama.",
+	}}
+	points={[
+		"$1 dan $2 adalah created_at dan id dari baris terakhir. Dikirim ke browser sebagai satu cursor.",
+		"Butuh index (created_at DESC, id DESC). Angkanya dari percobaan di laptop dengan 500.000 baris.",
 	]}
 />
 

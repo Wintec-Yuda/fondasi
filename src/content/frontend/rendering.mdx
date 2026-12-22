@@ -11,14 +11,15 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Build", "Server", "Browser"]}
-	steps={[
-		{ from: "Build", to: "Browser", text: "SSG: HTML dibuat saat build, disajikan cepat dari CDN." },
-		{ from: "Server", to: "Browser", text: "SSR: HTML dibuat di server per request, sudah berisi data." },
-		{ from: "Browser", text: "CSR: browser menerima halaman kosong, lalu JavaScript mengambil data dan merender." },
-		{ from: "Browser", failed: true, text: "Semuanya CSR? Halaman kosong lebih lama, dan JavaScript yang dikirim besar." },
+<Questions
+	title="Satu halaman, dirender di mana?"
+	questions={[
+		{ ask: "Perlu muncul di Google atau di pratinjau link?", exit: "no", pick: "Di browser (CSR) sudah cukup", why: "Misalnya dashboard di balik login" },
+		{ ask: "Isinya sama untuk semua orang dan jarang berubah?", exit: "yes", pick: "Saat build (SSG)", why: "Disajikan cepat dari CDN. Blog, dokumentasi, landing page" },
 	]}
+	otherwise={{ pick: "Di server, per request (SSR)", why: "HTML-nya sudah berisi data terbaru" }}
+	next={"Bagian yang sangat interaktif, seperti editor dan grafik, tetap client component. Hanya bagian itu, bukan seluruh halaman."}
+	mistake={"Semuanya CSR: halaman kosong lebih lama, dan JavaScript yang dikirim besar."}
 />
 
 <DoDont

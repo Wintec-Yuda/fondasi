@@ -11,17 +11,7 @@
 	]}
 />
 
-<AnimatedFlow
-	title="Penjual membuka pesanan"
-	nodes={["Daftar", "Detail", "Form resi"]}
-	steps={[
-		{ from: "Daftar", to: "Detail", text: "Ditekan: detail muncul dari samping, daftar tetap di bawahnya." },
-		{ from: "Detail", to: "Form resi", text: "Sheet naik. Keyboard muncul, tombol Kirim ikut naik." },
-		{ from: "Form resi", to: "Detail", text: "Gerakan kembali menutup sheet, bukan keluar dari aplikasi." },
-		{ from: "Detail", to: "Daftar", text: "Kembali ke posisi gulir yang sama." },
-		{ from: "Form resi", failed: true, text: "Isian belum disimpan dan gerakan kembali membuang semuanya tanpa bertanya." },
-	]}
-/>
+<MobileFormExample />
 
 <DoDont
 	dos={[

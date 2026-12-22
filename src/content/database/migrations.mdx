@@ -10,15 +10,16 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Laptop", "Git", "Production"]}
-	steps={[
-		{ from: "Laptop", text: "Ubah skema, lalu buat file migrasi baru." },
-		{ from: "Laptop", to: "Git", text: "File migrasi di-commit bersama kodenya." },
-		{ from: "Git", to: "Production", text: "Saat deploy, jalankan migrasi yang belum pernah dijalankan." },
-		{ from: "Production", failed: true, text: "Mengganti nama kolom sekaligus? Kode lama yang masih jalan langsung error." },
-		{ from: "Production", text: "Cara aman: tambah kolom baru, isi datanya, pindahkan kode, baru hapus kolom lama." },
+<Steps
+	title="Mengganti nama kolom tanpa mati"
+	items={[
+		{ action: "Buat file migrasi yang menambah kolom baru", result: "File di-commit bersama kodenya. Kode lama tetap jalan." },
+		{ action: "Deploy kode yang menulis ke kolom lama dan baru", result: "Data baru selalu ada di dua-duanya." },
+		{ action: "Isi kolom baru untuk data lama, bertahap", result: "Semua baris sudah terisi." },
+		{ action: "Deploy kode yang hanya memakai kolom baru", result: "Kolom lama tidak dibaca dan tidak ditulis lagi." },
+		{ action: "Hapus kolom lama lewat migrasi terakhir", result: "Selesai, tanpa satu request pun yang gagal." },
 	]}
+	mistake={"Nama kolom diganti sekaligus: kode lama yang masih jalan saat deploy langsung error."}
 />
 
 <DoDont

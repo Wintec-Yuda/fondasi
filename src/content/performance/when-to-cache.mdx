@@ -11,15 +11,16 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Request", "Cache", "Database"]}
-	steps={[
-		{ from: "Request", text: "Ukur dulu: endpoint mana yang lambat, dan kenapa?" },
-		{ from: "Request", to: "Cache", text: "Cek cache untuk key products:popular." },
-		{ from: "Cache", to: "Database", text: "Tidak ada (miss): ambil dari database, simpan di cache dengan TTL 5 menit." },
-		{ from: "Cache", to: "Request", text: "Ada (hit): langsung kirim tanpa ke database." },
-		{ from: "Cache", failed: true, text: "Key tanpa user_id untuk data pribadi? Pengguna lain bisa melihat datanya." },
+<Questions
+	title="Endpoint ini perlu cache?"
+	questions={[
+		{ ask: "Sudah diukur, dan memang ini yang lambat?", exit: "no", pick: "Ukur dulu", why: "Lihat kartu Ukur dulu" },
+		{ ask: "Masih bisa dipercepat dengan index atau query yang lebih baik?", exit: "yes", pick: "Perbaiki query-nya", why: "Tidak ada data basi yang perlu dijaga" },
+		{ ask: "Harus benar saat itu juga, misalnya harga dan stok saat checkout?", exit: "yes", pick: "Baca dari database", why: "Katalog boleh terlambat beberapa menit, checkout tidak" },
+		{ ask: "Hasilnya sama untuk semua orang?", exit: "yes", pick: "Cache HTTP atau CDN", why: "Untuk halaman dan file. Untuk hasil query, Redis dengan TTL" },
 	]}
+	otherwise={{ pick: "Redis dengan TTL, user_id ikut di key", why: "Tidak ada di cache: ambil dari database, lalu simpan 5 menit" }}
+	mistake={"Key tanpa user_id untuk data pribadi: pengguna lain bisa melihat datanya."}
 />
 
 <DoDont

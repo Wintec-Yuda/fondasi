@@ -11,16 +11,16 @@
 	]}
 />
 
-<AnimatedFlow
+<Steps
 	title="Rilis pertama ke Google Play"
-	nodes={["Kamu", "Play Console", "Pengguna"]}
-	steps={[
-		{ from: "Kamu", to: "Play Console", text: "Verifikasi identitas, lalu isi Data safety dan kebijakan privasi." },
-		{ from: "Kamu", to: "Play Console", text: "Closed test: 12 orang ikut terus selama 14 hari." },
-		{ from: "Play Console", to: "Kamu", text: "Ajukan akses production, jawab pertanyaan tentang hasil tesnya." },
-		{ from: "Play Console", to: "Pengguna", text: "Rilis bertahap, sambil memantau crash." },
-		{ from: "Play Console", to: "Kamu", failed: true, text: "Ditolak: peninjau tidak bisa masuk, karena tidak ada akun demo." },
+	items={[
+		{ action: "Verifikasi identitas, lalu isi Data safety dan kebijakan privasi", result: "Akun atas nama pemilik usaha, siap dipakai." },
+		{ action: "Jalankan closed test (akun pribadi baru)", result: "12 orang ikut terus selama 14 hari." },
+		{ action: "Ajukan akses production", result: "Pertanyaan tentang hasil tesnya sudah dijawab." },
+		{ action: "Sertakan akun demo untuk peninjau", result: "Peninjau bisa masuk dan melihat semua fiturnya." },
+		{ action: "Rilis bertahap", result: "Dinaikkan sedikit demi sedikit, sambil memantau crash." },
 	]}
+	mistake={"Peninjau tidak bisa masuk karena tidak ada akun demo: ditolak, dan menunggu lagi dari awal."}
 />
 
 <Deliverable

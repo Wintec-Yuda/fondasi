@@ -13,16 +13,17 @@
 	]}
 />
 
-<AnimatedFlow
-	title="Memilih cara login"
-	nodes={["Pengguna", "Cara", "Cadangan", "Alat"]}
-	steps={[
-		{ from: "Pengguna", text: "Siapa yang masuk dan apa yang sudah mereka punya: akun Google, email, atau hanya nomor HP?" },
-		{ from: "Pengguna", to: "Cara", text: "Pilih satu cara utama. Setiap cara tambahan berarti satu alur lagi yang harus dijaga." },
-		{ from: "Cara", to: "Cadangan", text: "Tentukan jalan masuk kalau cara utamanya hilang: email, passkey kedua, atau kode pemulihan." },
-		{ from: "Cadangan", to: "Alat", text: "Baru pilih library atau layanan yang mendukung keduanya." },
-		{ from: "Cara", failed: true, text: "Lima tombol login sejak awal: pengguna lupa dulu daftar pakai yang mana, lalu membuat akun kedua." },
+<Questions
+	title="Cara masuk utama"
+	questions={[
+		{ ask: "Aplikasinya untuk karyawan satu perusahaan?", exit: "yes", pick: "Google Workspace atau Microsoft", why: "SSO menyusul saat ada yang meminta" },
+		{ ask: "Penggunanya hanya punya nomor HP?", exit: "yes", pick: "Kode lewat SMS atau WhatsApp", why: "Ada biaya per pesan, dan rawan SIM swap" },
+		{ ask: "Sebagian besar punya akun Google?", exit: "yes", pick: "Login Google", why: "Tidak ada password yang perlu dijaga" },
+		{ ask: "Mereka memang meminta email dan password?", exit: "yes", pick: "Email dan password", why: "Siapkan aktivasi, reset, cek password bocor, dan batas percobaan" },
 	]}
+	otherwise={{ pick: "Kode 6 digit lewat email", why: "Tanpa password, asal emailnya sampai dengan cepat" }}
+	next={"Setelah itu: tentukan jalan masuk kalau cara utamanya hilang, baru pilih library yang mendukung keduanya."}
+	mistake={"Lima tombol login sejak awal: pengguna lupa dulu daftar pakai yang mana, lalu membuat akun kedua."}
 />
 
 <Deliverable

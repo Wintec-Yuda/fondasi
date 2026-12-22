@@ -12,13 +12,22 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Halaman", "Data"]}
-	steps={[
-		{ from: "Halaman", to: "Data", text: "Mulai memuat: tampilkan skeleton yang bentuknya mirip isi asli." },
-		{ from: "Data", to: "Halaman", text: "Berhasil, tapi kosong: tampilkan empty state dan tombol aksi pertama." },
-		{ from: "Data", to: "Halaman", failed: true, text: "Gagal: pesan yang jelas dan tombol Coba lagi, bagian lain tetap jalan." },
-		{ from: "Data", to: "Halaman", text: "Berhasil dan ada isi: tampilkan data." },
+<ScreenStates
+	title="Empat keadaan: daftar pesanan"
+	screen="Pesananku"
+	states={[
+		{ kind: "loading", label: "Memuat" },
+		{ kind: "empty", label: "Kosong", title: "Belum ada pesanan", body: "Pesananmu akan muncul di sini setelah checkout.", action: "Lihat produk" },
+		{ kind: "error", label: "Gagal", title: "Pesanan tidak bisa dimuat", body: "Periksa koneksimu. Bagian lain halaman ini tetap bisa dipakai.", action: "Coba lagi" },
+		{
+			kind: "success",
+			label: "Berhasil",
+			items: [
+				{ name: "Kopi Gayo 250 g", meta: "Rp 110.000 · dikirim" },
+				{ name: "V60 dripper", meta: "Rp 120.000 · selesai" },
+				{ name: "Filter kertas", meta: "Rp 45.000 · dibatalkan" },
+			],
+		},
 	]}
 />
 

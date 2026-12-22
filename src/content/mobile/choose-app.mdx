@@ -11,16 +11,18 @@
 	]}
 />
 
-<AnimatedFlow
-	title="Perlu aplikasi atau tidak"
-	nodes={["Kamu", "Web", "Aplikasi"]}
-	steps={[
-		{ from: "Kamu", to: "Web", text: "Mulai dari web. Lihat siapa yang kembali tiap minggu." },
-		{ from: "Web", to: "Kamu", text: "Penjual membuka pesanan 20 kali sehari dan sering terlambat tahu." },
-		{ from: "Kamu", to: "Aplikasi", text: "Buat untuk penjual dulu: pesanan masuk, foto produk, dan push." },
-		{ from: "Aplikasi", to: "Web", text: "API dan aturannya sama. Halaman admin tetap di web." },
-		{ from: "Kamu", to: "Aplikasi", failed: true, text: "Semua layar web dipindah sekaligus: dua kali kerja, dan belum tentu ada yang memasang." },
+<Questions
+	title="Untuk satu jenis pengguna"
+	questions={[
+		{ ask: "Dibuka sesekali, atau idenya belum terbukti?", exit: "yes", pick: "Web yang enak dipakai di ponsel", why: "Lihat dulu siapa yang kembali tiap minggu" },
+		{ ask: "Butuh push yang andal, kamera, lokasi, atau tampil di Play Store?", exit: "no", pick: "PWA", why: "Ikon di layar utama, tanpa toko aplikasi" },
+		{ ask: "Web sudah jadi, dan hanya butuh sedikit fitur HP?", exit: "yes", pick: "Capacitor", why: "Tetap harus terasa seperti aplikasi, bukan web yang dibungkus" },
+		{ ask: "Butuh fitur OS yang paling baru, atau kerja berat di HP?", exit: "yes", pick: "Kotlin dan Swift", why: "Dua kode terpisah" },
+		{ ask: "Tim sudah memakai React?", exit: "yes", pick: "Expo (React Native)", why: "Satu kode untuk Android dan iOS" },
 	]}
+	otherwise={{ pick: "Flutter", why: "Cocok kalau mulai dari nol dan tampilannya sangat khusus" }}
+	next={"Buat untuk satu jenis pengguna dulu, misalnya penjual yang membuka pesanan 20 kali sehari. API dan aturannya sama, halaman admin tetap di web."}
+	mistake={"Semua layar web dipindah sekaligus: dua kali kerja, dan belum tentu ada yang memasang."}
 />
 
 <DoDont

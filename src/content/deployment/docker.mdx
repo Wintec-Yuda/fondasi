@@ -11,13 +11,36 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Dockerfile", "Image", "Container"]}
-	steps={[
-		{ from: "Dockerfile", text: "Tahap build: install dependensi dan build aplikasi." },
-		{ from: "Dockerfile", to: "Image", text: "Tahap akhir: salin hasil build saja ke image kecil, jalan sebagai user non-root." },
-		{ from: "Image", to: "Container", text: "Jalankan dengan environment variable dari luar." },
-		{ from: "Image", failed: true, text: ".env atau secret ikut ter-copy ke image? Siapa pun yang punya image bisa membacanya." },
+<Compare
+	title="Dockerfile untuk aplikasi Node.js"
+	bad={{
+		code: `FROM node:latest
+COPY . .
+RUN npm install
+CMD ["npm", "run", "dev"]`,
+		note: "Versinya berubah sendiri, .env ikut tersalin ke image, dan jalan sebagai root.",
+	}}
+	good={{
+		code: `FROM node:26-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+RUN npm prune --omit=dev
+
+FROM node:26-alpine
+WORKDIR /app
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/node_modules \\
+  ./node_modules
+USER node
+CMD ["node", "dist/main.js"]`,
+		note: "Dua tahap: image akhirnya hanya berisi hasil build, dan jalan sebagai user biasa.",
+	}}
+	points={[
+		"Tulis .env, .git, dan node_modules di .dockerignore. Siapa pun yang punya image bisa membaca isinya.",
+		"Environment variable diisi dari luar saat container dijalankan.",
 	]}
 />
 

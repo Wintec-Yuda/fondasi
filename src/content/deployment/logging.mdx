@@ -11,13 +11,32 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Request", "Aplikasi", "Log"]}
-	steps={[
-		{ from: "Request", to: "Aplikasi", text: "Request masuk, beri requestId." },
-		{ from: "Aplikasi", to: "Log", text: "{ level: \"info\", requestId, userId, action: \"order.created\", orderId }" },
-		{ from: "Aplikasi", to: "Log", failed: true, text: "Mencatat seluruh body request? Password dan token ikut tercatat." },
-		{ from: "Log", text: "Saat ada masalah, cari berdasarkan requestId untuk melihat alurnya." },
+<Compare
+	title="Pembeli membuat pesanan"
+	bad={{
+		code: `console.log("login", req.body);
+console.log("order dibuat");
+
+login { email: 'rani@contoh.com',
+  password: 'kucing123' }
+order dibuat`,
+		note: "Password ikut tercatat, dan tidak ada yang tahu pesanan mana milik siapa.",
+	}}
+	good={{
+		code: `log.info({
+  requestId, userId, orderId,
+  action: "order.created",
+});
+
+{"level":"info",
+ "requestId":"01JH8Z6V7Q",
+ "userId":"u_7",
+ "orderId":"o_42",
+ "action":"order.created"}`,
+		note: "Satu baris JSON dengan field yang bisa dicari. Di sini dilipat supaya muat.",
+	}}
+	points={[
+		"requestId dibuat saat request masuk dan ikut di setiap baris. Cari satu nilai itu, seluruh ceritanya terlihat.",
 	]}
 />
 

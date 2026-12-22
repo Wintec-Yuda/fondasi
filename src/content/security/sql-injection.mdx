@@ -9,13 +9,33 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Browser", "Server", "Database"]}
-	steps={[
-		{ from: "Browser", to: "Server", text: "Kirim pencarian berisi: ' OR 1=1 --" },
-		{ from: "Server", to: "Database", failed: true, text: "Input digabung ke string SQL: perintahnya berubah dan semua data ikut terambil." },
-		{ from: "Server", to: "Database", text: "Pakai parameter: perintah SQL dan nilainya dikirim terpisah." },
-		{ from: "Database", to: "Server", text: "Database memperlakukan input sebagai data biasa, bukan perintah." },
+<Compare
+	title="Mencari produk dengan kata: ' OR 1=1 --"
+	bad={{
+		code: `db.query(
+  "SELECT * FROM products " +
+  "WHERE name = '" + q + "'"
+);
+
+-- yang dijalankan database
+SELECT * FROM products
+WHERE name = '' OR 1=1 --'`,
+		note: "Input digabung ke perintahnya. Perintahnya berubah, dan semua baris ikut terambil.",
+	}}
+	good={{
+		code: `db.query(
+  "SELECT * FROM products " +
+  "WHERE name = $1",
+  [q]
+);
+
+-- yang dijalankan database
+SELECT * FROM products
+WHERE name = $1`,
+		note: "Perintah dan nilainya dikirim terpisah. Input tetap dianggap data, dan tidak ada yang ketemu.",
+	}}
+	points={[
+		"Nama kolom dan arah urutan tidak bisa jadi parameter. Cocokkan dengan daftar yang diizinkan.",
 	]}
 />
 

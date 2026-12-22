@@ -10,17 +10,7 @@
 	]}
 />
 
-<AnimatedFlow
-	title="Tombol keempat yang berbeda"
-	nodes={["Kamu", "AI", "Proyek"]}
-	steps={[
-		{ from: "Kamu", to: "AI", text: "Buatkan halaman produk. Tombolnya ditulis dari nol, warna biru." },
-		{ from: "Kamu", to: "AI", text: "Buatkan checkout. Tombol baru lagi, birunya sedikit berbeda." },
-		{ from: "Kamu", to: "Proyek", text: "Tulis docs/ui.md: satu library, satu folder komponen." },
-		{ from: "AI", to: "Proyek", text: "Halaman berikutnya memakai Button yang sudah ada." },
-		{ from: "AI", to: "Proyek", failed: true, text: "Tanpa aturan itu: dua puluh halaman, dan mengubah warna tombol berarti mengedit semuanya." },
-	]}
-/>
+<ComponentsExample />
 
 <Deliverable
 	file="docs/ui.md"

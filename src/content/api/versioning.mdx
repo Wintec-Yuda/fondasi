@@ -10,14 +10,15 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Aplikasi lama", "API", "Aplikasi baru"]}
-	steps={[
-		{ from: "API", text: "Menambah field atau endpoint baru: aman, tidak perlu versi baru." },
-		{ from: "API", failed: true, text: "Menghapus atau mengganti nama field: aplikasi lama bisa rusak." },
-		{ from: "Aplikasi baru", to: "API", text: "Perubahan yang merusak masuk ke /v2." },
-		{ from: "Aplikasi lama", to: "API", text: "/v1 tetap jalan, diberi header Deprecation dan Sunset, lalu dimatikan sesuai jadwal." },
+<Questions
+	title="Mau mengubah API"
+	questions={[
+		{ ask: "Hanya menambah endpoint atau field yang boleh diabaikan?", exit: "yes", pick: "Tidak perlu versi baru" },
+		{ ask: "Semua pemakainya kode milikmu yang di-deploy bersamaan?", exit: "yes", pick: "Ubah bertahap, tanpa versi", why: "Tambah yang baru, pindahkan frontend, baru hapus yang lama" },
+		{ ask: "Field lama dan baru bisa dikirim bersamaan?", exit: "yes", pick: "Kirim dua-duanya dulu", why: "Field lama dihapus setelah tidak ada yang memakainya" },
 	]}
+	otherwise={{ pick: "Buat /v2", why: "/v1 tetap jalan dengan header Deprecation dan Sunset, lalu dimatikan sesuai jadwal" }}
+	mistake={"Nama field diganti langsung di /v1: aplikasi lama yang masih terpasang di HP orang langsung rusak."}
 />
 
 <DoDont

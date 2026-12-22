@@ -14,17 +14,16 @@
 	]}
 />
 
-<AnimatedFlow
+<Steps
 	title="Dari masalah ke MVP"
-	nodes={["Masalah", "Role", "Story", "MVP"]}
-	steps={[
-		{ from: "Masalah", text: "Toko kecil berjualan lewat chat: pesanan tercecer dan pembeli takut transfer duluan." },
-		{ from: "Masalah", text: "Tulis ukuran berhasil dan batasannya: 100 pesanan selesai per bulan, tim 2 orang, mayoritas dari ponsel." },
-		{ from: "Masalah", to: "Role", text: "Daftar siapa saja yang memakai: pembeli, pemilik toko, staf, admin." },
-		{ from: "Role", to: "Story", text: "Tulis alur utama setiap role sebagai user story bernomor, lengkap dengan kriteria terima." },
-		{ from: "Story", to: "MVP", text: "Pilih yang must: jual, pesan, bayar, kirim, sampai uangnya diterima penjual." },
-		{ from: "MVP", failed: true, text: "Alur berhenti di pembeli membayar: penjual bertanya kapan uangnya cair, dan tidak ada yang bisa menjawab." },
+	items={[
+		{ action: "Tulis masalahnya dan siapa yang mengalaminya", result: "Pesanan lewat chat sering tercecer, dan pembeli takut transfer duluan." },
+		{ action: "Tentukan ukuran berhasil dan batasannya", result: "100 pesanan selesai per bulan, tim 2 orang, mayoritas dari ponsel." },
+		{ action: "Daftar semua yang memakai", result: "Pembeli, pemilik toko, staf, admin." },
+		{ action: "Tulis alur utama setiap role sebagai user story", result: "Story bernomor, lengkap dengan kriteria terima." },
+		{ action: "Pilih yang wajib ada di versi pertama", result: "Jual, pesan, bayar, kirim, sampai uangnya diterima penjual." },
 	]}
+	mistake={"Alurnya berhenti di pembeli membayar: penjual bertanya kapan uangnya cair, dan tidak ada yang bisa menjawab."}
 />
 
 <Deliverable

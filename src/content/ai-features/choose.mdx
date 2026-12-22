@@ -12,16 +12,17 @@
 	]}
 />
 
-<AnimatedFlow
+<Questions
 	title="Dari yang paling sederhana"
-	nodes={["Kebutuhan", "Kode", "Model", "Agent"]}
-	steps={[
-		{ from: "Kebutuhan", to: "Kode", text: "\"Stok di bawah 5\": satu query. Tidak perlu AI." },
-		{ from: "Kebutuhan", to: "Model", text: "\"Isi form dari teks WhatsApp\": satu panggilan, hasilnya diperiksa kode." },
-		{ from: "Kebutuhan", to: "Agent", text: "\"Produk apa yang perlu ditambah minggu ini?\": butuh beberapa data, urutannya berubah-ubah." },
-		{ from: "Agent", to: "Kode", text: "Agent tetap memanggil service yang sama. Izin dan hitungannya di kode." },
-		{ from: "Kebutuhan", to: "Agent", failed: true, text: "Agent untuk menghitung ongkir: mahal, lambat, dan kadang salah." },
+	questions={[
+		{ ask: "Aturannya bisa ditulis sebagai kode atau query?", exit: "yes", pick: "Kode biasa", why: "Ongkir, status, atau stok di bawah 5" },
+		{ ask: "Cukup satu jawaban dari satu teks atau gambar?", exit: "yes", pick: "Satu panggilan model", why: "Misalnya mengisi form dari teks WhatsApp. Hasilnya diperiksa kode" },
+		{ ask: "Urutan langkahnya selalu sama?", exit: "yes", pick: "Alur tetap", why: "Fungsi biasa yang berurutan, atau LangGraph" },
+		{ ask: "Ada tahap sendiri di luar putaran model dan tool?", exit: "yes", pick: "StateGraph dari LangGraph", why: "Kamu menentukan setiap langkah dan cabangnya" },
 	]}
+	otherwise={{ pick: "createAgent dari LangChain", why: "Model memilih tool-nya sendiri, misalnya untuk \"produk apa yang perlu ditambah minggu ini?\"" }}
+	next={"Agent tetap memanggil service yang sama. Izin dan hitungannya di kode."}
+	mistake={"Agent untuk menghitung ongkir: mahal, lambat, dan kadang salah."}
 />
 
 <DoDont

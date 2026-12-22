@@ -9,16 +9,16 @@
 	]}
 />
 
-<AnimatedFlow
+<Steps
 	title="Dari ide ke rancangan"
-	nodes={["Ide", "docs", "Kode"]}
-	steps={[
-		{ from: "Ide", to: "docs", text: "Tulis input, keluaran, dan contoh yang benar." },
-		{ from: "docs", text: "Tandai yang mengubah data. Semuanya butuh persetujuan." },
-		{ from: "docs", text: "Isi batasnya: kuota, waktu, panjang, dan biaya." },
-		{ from: "docs", to: "Kode", text: "Baru pilih model dan menulis prompt." },
-		{ from: "Ide", to: "Kode", failed: true, text: "Langsung menulis prompt: tidak ada yang tahu kapan hasilnya cukup bagus." },
+	items={[
+		{ action: "Tulis apa yang masuk dan apa yang keluar", result: "Contoh teks penjual, dan isi form yang benar." },
+		{ action: "Tandai yang mengubah data", result: "Semuanya butuh persetujuan. Yang menyangkut uang tidak lewat AI." },
+		{ action: "Tentukan batasnya", result: "Kuota, waktu, panjang teks, dan anggaran per bulan." },
+		{ action: "Tulis yang terjadi kalau AI mati", result: "Jalan manual dengan hasil yang sama." },
+		{ action: "Baru pilih model dan menulis prompt", result: "Dinilai dengan contoh dari langkah pertama." },
 	]}
+	mistake={"Langsung menulis prompt: tidak ada yang tahu kapan hasilnya cukup bagus."}
 />
 
 <Deliverable

@@ -8,16 +8,16 @@
 	]}
 />
 
-<AnimatedFlow
+<Steps
 	title="Hari peluncuran"
-	nodes={["Kamu", "Staging", "Production"]}
-	steps={[
-		{ from: "Kamu", to: "Staging", text: "Jalankan semua alur sekali: daftar, pesan, bayar, kirim, refund." },
-		{ from: "Kamu", to: "Production", text: "Cek env, domain email, webhook, cron, dan backup satu per satu." },
-		{ from: "Kamu", to: "Production", text: "Beli satu produk asli dengan uang asli, lalu refund." },
-		{ from: "Production", to: "Kamu", text: "Matikan satu hal dengan sengaja: apakah alert-nya sampai ke HP-mu?" },
-		{ from: "Production", failed: true, text: "Baru sadar webhook masih ke alamat staging setelah ada 30 pesanan yang tidak pernah lunas." },
+	items={[
+		{ action: "Jalankan semua alur sekali di staging", result: "Daftar, pesan, bayar, kirim, dan refund selesai tanpa error." },
+		{ action: "Cek env, domain email, webhook, cron, dan backup di production", result: "Semua mengarah ke production, tidak ada yang masih mode test." },
+		{ action: "Beli satu produk asli dengan uang asli, lalu refund", result: "Pesanan jadi lunas lewat webhook, dan uangnya kembali." },
+		{ action: "Matikan satu hal dengan sengaja", result: "Alert-nya sampai ke HP-mu." },
+		{ action: "Undang beberapa orang dulu", result: "Seminggu tanpa kejutan di log, baru diumumkan." },
 	]}
+	mistake={"Baru sadar webhook masih ke alamat staging setelah ada 30 pesanan yang tidak pernah lunas."}
 />
 
 <Deliverable

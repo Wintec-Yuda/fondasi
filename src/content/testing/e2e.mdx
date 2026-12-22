@@ -11,13 +11,31 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Playwright", "Browser", "Aplikasi"]}
-	steps={[
-		{ from: "Playwright", to: "Browser", text: "Buka /login, isi email dan password akun tes, klik Masuk." },
-		{ from: "Browser", to: "Aplikasi", text: "Tambah produk ke keranjang, lalu checkout dengan payment mode test." },
-		{ from: "Aplikasi", to: "Browser", text: "Halaman \"Pesanan berhasil\" muncul. Tes lolos." },
-		{ from: "Playwright", failed: true, text: "Memakai sleep(3000) dan selector CSS rapuh? Tes kadang lolos kadang gagal." },
+<Compare
+	title="Checkout sampai pesanan berhasil"
+	bad={{
+		code: `await page.click(".btn > span");
+await page.waitForTimeout(3000);
+expect(
+  await page.innerText(".title")
+).toBe("Pesanan berhasil");`,
+		note: "Kadang lolos, kadang gagal: menunggu waktu, dan bergantung pada class CSS.",
+	}}
+	good={{
+		code: `await page
+  .getByRole("button", {
+    name: "Bayar",
+  })
+  .click();
+await expect(
+  page.getByRole("heading", {
+    name: "Pesanan berhasil",
+  })
+).toBeVisible();`,
+		note: "Mencari seperti pengguna mencari, dan menunggu sampai benar-benar muncul.",
+	}}
+	points={[
+		"Alurnya: masuk dengan akun tes, tambah produk ke keranjang, lalu checkout dengan payment mode test.",
 	]}
 />
 

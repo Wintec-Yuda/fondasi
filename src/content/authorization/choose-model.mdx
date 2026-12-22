@@ -11,16 +11,17 @@
 	]}
 />
 
-<AnimatedFlow
-	title="Memilih model izin"
-	nodes={["Data", "Pemilik", "Role", "Syarat"]}
-	steps={[
-		{ from: "Data", text: "Ambil satu benda, misalnya pesanan. Siapa saja yang boleh melihatnya?" },
-		{ from: "Data", to: "Pemilik", text: "Lewat hubungan apa? Pesanan punya dua: pembelinya, dan toko yang menerimanya." },
-		{ from: "Pemilik", to: "Role", text: "Di dalam toko, bedakan izinnya: staf mengirim pesanan, pemilik juga mencairkan uang." },
-		{ from: "Role", to: "Syarat", text: "Tambahkan syarat status: dikirim hanya setelah dibayar." },
-		{ from: "Role", failed: true, text: "Satu role \"penjual\" untuk seluruh aplikasi: penjual toko A jadi boleh mengubah produk toko B." },
+<Questions
+	title="Ambil satu benda, misalnya pesanan"
+	questions={[
+		{ ask: "Semua yang login boleh melihat data yang sama?", exit: "yes", pick: "Role untuk seluruh aplikasi", why: "Cukup admin dan staf" },
+		{ ask: "Datanya milik satu orang saja?", exit: "yes", pick: "Pemilik data", why: "user_id di tabel, dan filter di setiap query" },
+		{ ask: "Satu benda dibagikan ke orang tertentu?", exit: "yes", pick: "Tabel shares", why: "Isinya document_id, user_id, dan role" },
+		{ ask: "Data tiap perusahaan sama sekali tidak boleh saling terlihat?", exit: "yes", pick: "Multi-tenant", why: "Filter tenant otomatis, ditambah role di dalam tiap tenant" },
 	]}
+	otherwise={{ pick: "Role per toko atau tim", why: "Disimpan di tabel anggota. Orang yang sama bisa pemilik di satu toko dan staf di toko lain" }}
+	next={"Tergantung status atau jumlah? Tambahkan syaratnya, misalnya dikirim hanya setelah dibayar. Satu benda bisa butuh dua jawaban: pesanan punya pembeli dan punya toko."}
+	mistake={"Satu role \"penjual\" untuk seluruh aplikasi: penjual toko A jadi boleh mengubah produk toko B."}
 />
 
 <Deliverable

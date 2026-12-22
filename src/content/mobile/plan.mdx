@@ -9,15 +9,16 @@
 	]}
 />
 
-<AnimatedFlow
+<Steps
 	title="Dari layar web ke rancangan mobile"
-	nodes={["Layar web", "Rancangan", "AI"]}
-	steps={[
-		{ from: "Layar web", to: "Rancangan", text: "Dari docs/screens.md, pilih layar yang dipakai di luar meja kerja." },
-		{ from: "Rancangan", text: "Tambah yang tidak ada di web: izin, tanpa sinyal, push, dan versi." },
-		{ from: "Rancangan", to: "AI", text: "docs/mobile.md jadi acuan setiap tugas, sama seperti dokumen lain." },
-		{ from: "AI", failed: true, text: "Tanpa dokumen ini: semua izin diminta saat dibuka, dan checkout diantrekan saat offline." },
+	items={[
+		{ action: "Pilih layar dari docs/screens.md yang dipakai di luar meja kerja", result: "Cek pesanan, foto produk, dan pindai resi. Pengaturan rumit tetap di web." },
+		{ action: "Tulis perilaku setiap aksi saat tidak ada sinyal", result: "Bisa dilihat, bisa ditunda, atau harus online." },
+		{ action: "Daftar izin perangkat", result: "Untuk fitur apa, kapan diminta, dan apa jadinya kalau ditolak." },
+		{ action: "Tentukan push, link, dan versi", result: "Kejadian yang dikabari, path yang sama dengan web, dan versi minimal." },
+		{ action: "Simpan sebagai docs/mobile.md", result: "Jadi acuan setiap tugas, untukmu dan untuk AI." },
 	]}
+	mistake={"Tanpa dokumen ini: semua izin diminta saat dibuka, dan checkout diantrekan saat offline."}
 />
 
 <Deliverable

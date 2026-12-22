@@ -11,14 +11,25 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Client", "API", "Database"]}
-	steps={[
-		{ from: "Client", to: "API", text: "POST /products dengan body JSON." },
-		{ from: "API", text: "Cek login, izin, dan validasi body." },
-		{ from: "API", to: "Database", text: "Simpan produk baru." },
-		{ from: "API", to: "Client", text: "201 Created, kirim produk yang baru dibuat." },
-		{ from: "Client", to: "API", failed: true, text: "GET /deleteProduct?id=42: kata kerja di URL dan GET mengubah data. Hindari." },
+<Compare
+	title="Endpoint produk"
+	bad={{
+		code: `GET  /getProducts
+POST /createProduct
+POST /product/update/42
+GET  /deleteProduct?id=42`,
+		note: "Kata kerja di URL, dan GET yang menghapus data. Cukup dibuka robot atau preload browser, produknya hilang.",
+	}}
+	good={{
+		code: `GET    /products
+POST   /products      -> 201
+PATCH  /products/42
+DELETE /products/42   -> 204`,
+		note: "URL berisi bendanya, method berisi aksinya.",
+	}}
+	points={[
+		"Setiap request dicek login, izin, dan isinya sebelum menyentuh database.",
+		"Membuat data dibalas 201, berisi produk yang baru dibuat.",
 	]}
 />
 

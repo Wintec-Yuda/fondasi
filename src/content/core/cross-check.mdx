@@ -11,16 +11,16 @@
 	]}
 />
 
-<AnimatedFlow
+<Steps
 	title="Menelusuri satu story"
-	nodes={["Story", "Layar", "Endpoint", "Tabel"]}
-	steps={[
-		{ from: "Story", text: "S5: pembeli memesan isi keranjang ke satu alamat." },
-		{ from: "Story", to: "Layar", text: "Ada: /cart dan /checkout." },
-		{ from: "Layar", to: "Endpoint", text: "Checkout menampilkan alamat dan ongkir. Endpoint-nya: GET /me/addresses dan GET /me/cart." },
-		{ from: "Endpoint", to: "Tabel", text: "Datanya dari addresses, cart_items, dan stores.shipping_fee." },
-		{ from: "Tabel", failed: true, text: "Kalau tabel alamat tidak ada, bolongnya ketahuan sekarang: cukup menambah satu baris di dokumen, bukan migrasi setelah live." },
+	items={[
+		{ action: "Ambil satu story", result: "S5: pembeli memesan isi keranjang ke satu alamat." },
+		{ action: "Cari layarnya", result: "Ada: /cart dan /checkout." },
+		{ action: "Lihat data dan tombol di layar itu, lalu cari endpoint-nya", result: "GET /me/addresses, GET /me/cart, dan POST /orders." },
+		{ action: "Cari tabel yang menyimpan datanya", result: "addresses, cart_items, dan stores.shipping_fee." },
+		{ action: "Ada yang tidak ketemu? Perbaiki dokumennya", result: "Satu baris tambahan di dokumen. Lalu lanjut ke story berikutnya." },
 	]}
+	mistake={"Langsung coding: tabel alamat yang lupa baru ketahuan setelah live, dan harus lewat migrasi."}
 />
 
 <Deliverable

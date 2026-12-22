@@ -10,14 +10,18 @@
 	]}
 />
 
-<AnimatedFlow
-	nodes={["Client", "API"]}
-	steps={[
-		{ from: "Client", to: "API", text: "DELETE /products/42" },
-		{ from: "API", to: "Client", failed: true, text: "Tidak ada sesi login? 401." },
-		{ from: "API", to: "Client", failed: true, text: "Login, tapi tidak punya izin? 403, karena produknya memang tampil di katalog. Untuk pesanan orang lain: 404." },
-		{ from: "API", to: "Client", text: "Berhasil dihapus: 204 No Content." },
+<Questions
+	title="DELETE /products/42, dicek berurutan"
+	questions={[
+		{ ask: "Sudah login?", exit: "no", pick: "401" },
+		{ ask: "Datanya ada, dan boleh ia ketahui?", exit: "no", pick: "404", why: "Pesanan orang lain dijawab sama dengan yang tidak ada" },
+		{ ask: "Punya izin untuk aksi ini?", exit: "no", pick: "403", why: "Produknya tampil di katalog, tapi bukan milik tokonya" },
+		{ ask: "Isi request-nya valid?", exit: "no", pick: "422", why: "Dengan pesan per field" },
+		{ ask: "Keadaan datanya mengizinkan?", exit: "no", pick: "409", why: "Misalnya pesanan yang sudah dibatalkan" },
+		{ ask: "Selesai dikerjakan saat itu juga?", exit: "no", pick: "202", why: "Diterima, dikerjakan di belakang layar" },
 	]}
+	otherwise={{ pick: "200, 201, atau 204", why: "201 kalau membuat data baru, 204 kalau tanpa isi" }}
+	mistake={"Semua dibalas 200 dengan isi \"error\": aplikasi dan monitoring mengira semuanya baik-baik saja."}
 />
 
 <DoDont
