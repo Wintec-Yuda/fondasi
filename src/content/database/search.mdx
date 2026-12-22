@@ -5,7 +5,7 @@
 		{ when: "Artikel atau teks panjang", use: "Full-text search dengan konfigurasi indonesian. \"menjual\" dan \"penjualan\" dianggap satu kata dasar" },
 		{ when: "Kode, nomor pesanan, email", use: "Cocok persis dengan index biasa. Bukan pencarian mirip" },
 		{ when: "Banyak filter, sinonim, dan saran saat mengetik", use: "Meilisearch, Typesense, atau Elasticsearch. Datanya disalin lewat job, jadi bisa terlambat" },
-		{ when: "Mencari menurut arti, bukan kata", use: "pgvector. Tambahkan hanya kalau pencarian kata terbukti kurang" },
+		{ when: "Mencari menurut arti, bukan kata", use: "pgvector. Tambahkan hanya kalau pencarian kata terbukti kurang. Contohnya di kartu Jawaban dari dokumen (RAG)" },
 		{ when: "Laravel", use: "Scout dengan driver database, atau query di bawah lewat DB::select" },
 		{ when: "Next.js, NestJS, atau Go", use: "Query di bawah lewat Drizzle sql, $queryRaw, atau pgx" },
 	]}

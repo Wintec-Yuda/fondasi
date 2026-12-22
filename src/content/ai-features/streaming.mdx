@@ -1,0 +1,190 @@
+<QuickPick
+	items={[
+		{ when: "Jawaban lebih dari dua detik", use: "Streaming. Kata pertama muncul cepat, walau total waktunya sama" },
+		{ when: "Hasil berupa data untuk form", use: "Tidak perlu streaming. Tampilkan sedang memproses" },
+		{ when: "Teks per potong", use: "streamMode messages. Tampilkan hanya dari node agent" },
+		{ when: "Langkah dan kartu persetujuan", use: "streamMode updates. Keduanya bisa dipakai bersamaan" },
+		{ when: "Dari server ke browser", use: "SSE lewat fetch. EventSource tidak bisa mengirim POST" },
+		{ when: "Next.js di Vercel", use: "Atur maxDuration, dan hentikan proses sebelum batas itu" },
+		{ when: "Proses lebih dari satu menit", use: "Job di background, hasilnya dikabari. Lihat topik Background job" },
+		{ when: "Menampilkan Markdown dari model", use: "Pakai perender yang mematikan HTML, dan batasi gambar serta link" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Dari pertanyaan sampai selesai"
+	nodes={["Browser", "Server", "Model"]}
+	steps={[
+		{ from: "Browser", to: "Server", text: "POST pertanyaan. Tombol Kirim berubah jadi Berhenti." },
+		{ from: "Server", to: "Model", text: "Login, kuota, dan pemilik percakapan dicek dulu." },
+		{ from: "Model", to: "Browser", text: "Teks muncul sedikit demi sedikit." },
+		{ from: "Browser", to: "Server", text: "Tombol Berhenti atau halaman ditutup: prosesnya ikut dihentikan." },
+		{ from: "Server", to: "Browser", failed: true, text: "Koneksi putus tanpa tanda selesai, dan jawaban setengah jadi dianggap lengkap." },
+	]}
+/>
+
+<Deliverable
+	file="src/app/api/ai/chat/route.ts"
+	text={`import { type AIMessageChunk, HumanMessage } from "@langchain/core/messages";
+import { Command, INTERRUPT, isInterrupted } from "@langchain/langgraph";
+import { z } from "zod";
+import { graph } from "@/ai";
+import { MAX_STEPS } from "@/ai/graph";
+import { finishRun, startRun } from "@/ai/runs";
+import { Decision } from "@/ai/stock-approval";
+import { findThread } from "@/ai/threads";
+import { currentUser } from "@/modules/account/session";
+
+export const maxDuration = 60;
+
+const Body = z.object({
+  threadId: z.uuid(),
+  message: z.string().trim().min(1).max(4000).optional(),
+  decision: Decision.optional(), // jawaban kartu persetujuan
+});
+
+export async function POST(request: Request) {
+  const user = await currentUser(request);
+  if (!user) return new Response(null, { status: 401 });
+  const body = Body.safeParse(await request.json().catch(() => null));
+  if (!body.success || !body.data.message === !body.data.decision) return new Response(null, { status: 422 });
+  const { threadId, message, decision } = body.data;
+
+  const thread = await findThread(threadId, user.id); // percakapan orang lain dianggap tidak ada
+  if (!thread) return new Response(null, { status: 404 });
+
+  const config = { configurable: { thread_id: threadId } };
+  const run = await startRun(user.id, threadId); // kuota, dan satu proses per percakapan
+  if (!run.id) return new Response(null, { status: run.reason === "quota" ? 429 : 409 });
+
+  const waiting = (await graph.getState(config)).tasks.some((task) => task.interrupts.length > 0);
+  if (waiting !== Boolean(decision)) {
+    await finishRun(run.id, { status: "failed", inputTokens: 0, outputTokens: 0 });
+    return new Response(null, { status: 409 }); // kartunya belum dijawab, atau sudah
+  }
+
+  const encoder = new TextEncoder();
+  const usage = { inputTokens: 0, outputTokens: 0 };
+  const stop = new AbortController();
+  const closed = AbortSignal.any([request.signal, stop.signal]); // halaman ditutup: berhenti, supaya tidak terus membayar
+
+  const stream = new ReadableStream({
+    async start(controller) {
+      const send = (event: object) => {
+        if (!closed.aborted) controller.enqueue(encoder.encode("data: " + JSON.stringify(event) + "\\n\\n"));
+      };
+      let status: "done" | "failed" = "failed";
+      try {
+        const events = await graph.stream(decision ? new Command({ resume: decision }) : { messages: [new HumanMessage(message!)] }, {
+          ...config,
+          context: { userId: user.id, storeId: thread.storeId },
+          streamMode: ["messages", "updates"],
+          recursionLimit: MAX_STEPS,
+          signal: AbortSignal.any([closed, AbortSignal.timeout(50_000)]),
+        });
+        for await (const [mode, chunk] of events) {
+          if (mode === "messages") {
+            const [part, meta] = chunk;
+            if (meta.langgraph_node !== "agent") continue;
+            const tokens = (part as AIMessageChunk).usage_metadata;
+            usage.inputTokens += tokens?.input_tokens ?? 0;
+            usage.outputTokens += tokens?.output_tokens ?? 0;
+            if (part.text) send({ type: "text", text: part.text });
+          } else if (isInterrupted(chunk)) {
+            send({ type: "approval", items: chunk[INTERRUPT][0].value });
+          }
+        }
+        status = "done";
+        send({ type: "done" });
+      } catch (error) {
+        console.error("ai run gagal", run.id, (error as Error).name); // tanpa isi percakapan
+        send({ type: "error", message: "Asisten sedang bermasalah. Coba lagi sebentar." });
+      } finally {
+        await finishRun(run.id, { status, ...usage });
+        if (!closed.aborted) controller.close();
+      }
+    },
+    cancel: () => stop.abort(),
+  });
+
+  return new Response(stream, { headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" } });
+}`}
+/>
+
+<Deliverable
+	title="Contoh hasil: pembaca di browser"
+	file="src/shared/ask-assistant.ts"
+	text={`import type { StockApproval } from "@/ai/stock-approval";
+import { ApiError } from "@/shared/api-client";
+
+export type AssistantEvent =
+  | { type: "text"; text: string }
+  | { type: "approval"; items: StockApproval }
+  | { type: "error"; message: string }
+  | { type: "done" };
+type Question = { threadId: string; message: string } | { threadId: string; decision: { approved: boolean } };
+
+// EventSource hanya bisa GET, jadi alirannya dibaca lewat fetch.
+export async function* askAssistant(question: Question, signal: AbortSignal): AsyncGenerator<AssistantEvent> {
+  const response = await fetch("/api/ai/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(question),
+    signal, // tombol Berhenti
+  });
+  if (!response.ok || !response.body) throw new ApiError(response.status, "ai_failed", "Asisten tidak bisa menjawab");
+
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) throw new ApiError(0, "ai_disconnected", "Koneksi terputus"); // seharusnya berakhir dengan done atau error
+    buffer += value;
+    const parts = buffer.split("\\n\\n");
+    buffer = parts.pop()!; // potongan terakhir bisa belum lengkap
+    for (const part of parts) {
+      const event: AssistantEvent = JSON.parse(part.slice("data: ".length));
+      yield event;
+      if (event.type === "done" || event.type === "error") return;
+    }
+  }
+}`}
+/>
+
+<DoDont
+	dos={[
+		"Kirim tanda selesai atau gagal di akhir aliran",
+		"Hentikan panggilan model saat pengguna pergi",
+		"Tampilkan apa yang sedang dikerjakan: \"Mencari produk\"",
+		"Catat token dan status di akhir, juga saat gagal",
+	]}
+	donts={[
+		"Membalas 200 lalu diam saat gagal",
+		"Pesan error asli dari penyedia model tampil ke pengguna",
+		"dangerouslySetInnerHTML untuk jawaban model",
+		"Mengirim ulang otomatis saat putus. Tool-nya bisa jalan dua kali",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan endpoint streaming dan tampilan chat untuk graph LangGraph ini di [Next.js / NestJS / Python]: [tempel kode graph]
+
+Aturan:
+- Urutan pengecekan sebelum model dipanggil: login, input, pemilik percakapan, kuota, lalu apakah ada persetujuan yang menunggu.
+- Kirim event: teks, persetujuan, selesai, dan gagal. Koneksi yang berakhir tanpa selesai atau gagal dianggap putus.
+- Pengguna pergi atau menekan Berhenti: panggilan model ikut berhenti.
+- Ada batas waktu yang lebih pendek dari batas hosting.
+- Satu percakapan hanya boleh punya satu proses. Yang kedua dibalas 409.
+- Pesan error untuk pengguna umum saja. Log tidak memuat isi percakapan.
+- Markdown ditampilkan tanpa HTML. Teks baru diumumkan ke pembaca layar setelah selesai, bukan per kata.
+- Buat tes: dua tab bersamaan, berhenti di tengah, model mati, dan persetujuan yang sudah dijawab.`}
+/>
+
+<Sources
+	items={[
+		{ title: "LangGraph: Streaming", url: "https://docs.langchain.com/oss/javascript/langgraph/streaming" },
+		{ title: "LangChain: Frontend", url: "https://docs.langchain.com/oss/javascript/langchain/frontend/overview" },
+		{ title: "Vercel: Function duration", url: "https://vercel.com/docs/functions/configuring-functions/duration" },
+		{ title: "OWASP: Improper Output Handling", url: "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/" },
+	]}
+/>

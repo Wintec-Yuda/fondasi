@@ -1,0 +1,62 @@
+<QuickPick
+	items={[
+		{ when: "Aturannya bisa ditulis: ongkir, status, laporan", use: "Kode biasa. Lebih murah, cepat, dan hasilnya selalu sama" },
+		{ when: "Mencari atau menyaring data", use: "Pencarian database. Lihat kartu Pencarian" },
+		{ when: "Teks bebas jadi data rapi, ringkasan, kategori", use: "Satu panggilan model. Belum butuh LangGraph" },
+		{ when: "Langkahnya sudah pasti, sebagian memakai AI", use: "Alur tetap: LangGraph, atau fungsi biasa yang dipanggil berurutan" },
+		{ when: "Langkahnya tergantung pertanyaan", use: "Agent: model yang memilih tool. createAgent dari LangChain kalau alurnya standar" },
+		{ when: "Agent dengan alur sendiri: persetujuan, beberapa tahap", use: "StateGraph dari LangGraph" },
+		{ when: "Next.js atau NestJS", use: "LangChain dan LangGraph versi TypeScript, langsung di aplikasi" },
+		{ when: "Laravel", use: "Laravel AI SDK (laravel/ai) untuk satu panggilan dan agent sederhana. Butuh LangGraph: layanan kecil terpisah" },
+		{ when: "Go", use: "LangGraph resmi hanya ada untuk Python dan TypeScript. Panggil API modelnya langsung, atau layanan kecil terpisah" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Dari yang paling sederhana"
+	nodes={["Kebutuhan", "Kode", "Model", "Agent"]}
+	steps={[
+		{ from: "Kebutuhan", to: "Kode", text: "\"Stok di bawah 5\": satu query. Tidak perlu AI." },
+		{ from: "Kebutuhan", to: "Model", text: "\"Isi form dari teks WhatsApp\": satu panggilan, hasilnya diperiksa kode." },
+		{ from: "Kebutuhan", to: "Agent", text: "\"Produk apa yang perlu ditambah minggu ini?\": butuh beberapa data, urutannya berubah-ubah." },
+		{ from: "Agent", to: "Kode", text: "Agent tetap memanggil service yang sama. Izin dan hitungannya di kode." },
+		{ from: "Kebutuhan", to: "Agent", failed: true, text: "Agent untuk menghitung ongkir: mahal, lambat, dan kadang salah." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Coba dulu dengan 20 contoh asli di playground, sebelum menulis kode",
+		"Hitung biaya per pemakaian dan kalikan dengan jumlah pengguna",
+		"Sediakan jalan manual. Fitur tetap bisa dipakai saat AI mati",
+		"Ukur gunanya: berapa kali hasilnya dipakai tanpa diubah",
+	]}
+	donts={[
+		"Mulai dari multi-agent",
+		"Chatbot sebagai pengganti menu yang jelas",
+		"AI untuk hitungan uang, stok, dan izin",
+		"Menambah AI hanya supaya ada tulisan AI",
+	]}
+/>
+
+<AiPrompt
+	text={`Aku ingin menambah fitur ini ke aplikasi [Laravel / Next.js / NestJS / Go]: [jelaskan fiturnya dan siapa pemakainya]
+
+Aturan:
+- Tentukan dulu apakah butuh AI. Kalau query atau aturan biasa cukup, katakan begitu.
+- Kalau butuh, pilih yang paling sederhana: satu panggilan, alur tetap, atau agent. Jelaskan kenapa yang lebih sederhana tidak cukup.
+- Sebutkan bagian yang tetap dikerjakan kode: hitungan, izin, dan perubahan data.
+- Perkirakan token per pemakaian, lalu biaya per bulan. Ambil harganya dari halaman resmi dan sebutkan alamatnya.
+- Jelaskan apa yang terjadi kalau jawabannya salah, dan kalau layanannya mati.
+- Tulis 10 contoh input asli dan hasil yang benar.`}
+/>
+
+<Sources
+	items={[
+		{ title: "LangChain: Kapan memakai LangChain dan LangGraph", url: "https://docs.langchain.com/oss/javascript/concepts/products" },
+		{ title: "LangGraph: Workflow dan agent", url: "https://docs.langchain.com/oss/javascript/langgraph/workflows-agents" },
+		{ title: "LangChain: Agents", url: "https://docs.langchain.com/oss/javascript/langchain/agents" },
+		{ title: "Anthropic: Building effective agents", url: "https://www.anthropic.com/engineering/building-effective-agents" },
+		{ title: "Laravel AI SDK", url: "https://github.com/laravel/ai" },
+	]}
+/>

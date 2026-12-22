@@ -1,0 +1,110 @@
+<QuickPick
+	items={[
+		{ when: "Yang dibayar", use: "Token masuk dan keluar. Token keluar biasanya beberapa kali lebih mahal" },
+		{ when: "Biaya terus naik di percakapan panjang", use: "Seluruh riwayat dibayar lagi setiap pertanyaan. Potong atau ringkas" },
+		{ when: "Prompt panjang yang selalu sama", use: "Prompt caching. Bagian tetap di depan, yang berubah di belakang" },
+		{ when: "Tugas mudah: kategori, ringkasan", use: "Model kecil. Naik hanya kalau nilai evaluasinya kurang" },
+		{ when: "Tidak perlu hasil sekarang", use: "Batch API, biasanya setengah harga" },
+		{ when: "Pengguna memakai berlebihan", use: "Kuota per pengguna di database, dibalas 429" },
+		{ when: "Memakai createAgent", use: "modelCallLimitMiddleware dan toolCallLimitMiddleware" },
+		{ when: "Penyedia sedang mati atau 429", use: "Satu kali ulang, lalu model cadangan dari penyedia lain. LangChain: modelFallbackMiddleware" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Satu pertanyaan, dari kuota sampai catatan"
+	nodes={["Penjual", "Server", "Database", "Model"]}
+	steps={[
+		{ from: "Penjual", to: "Server", text: "Pertanyaan ke-12 hari ini." },
+		{ from: "Server", to: "Database", text: "Kuota dikunci dan dihitung. Masih ada, catat satu proses." },
+		{ from: "Server", to: "Model", text: "Paling banyak 12 langkah, 50 detik, dan 2000 token jawaban." },
+		{ from: "Server", to: "Database", text: "Simpan token masuk dan keluar, juga kalau gagal." },
+		{ from: "Penjual", to: "Model", failed: true, text: "Tanpa kuota: satu skrip semalaman menghabiskan anggaran sebulan." },
+	]}
+/>
+
+<Deliverable
+	file="start-run.sql"
+	text={`-- startRun. $1 user, $2 percakapan, $3 model. Semua dalam satu transaksi.
+SELECT pg_advisory_xact_lock(hashtextextended('ai:' || $1, 0)); -- dua tab tidak lolos kuota bersamaan
+
+-- Server mati di tengah jalan. 5 menit lebih lama dari batas waktu route.
+UPDATE ai_runs SET status = 'failed'
+WHERE thread_id = $2 AND status = 'running' AND created_at < now() - interval '5 minutes';
+
+-- 50 atau lebih: berhenti, balas 429.
+SELECT count(*) FROM ai_runs WHERE user_id = $1 AND created_at > now() - interval '1 day';
+
+-- Tidak ada baris yang kembali: masih ada proses berjalan, balas 409.
+INSERT INTO ai_runs (user_id, thread_id, model) VALUES ($1, $2, $3)
+ON CONFLICT (thread_id) WHERE status = 'running' DO NOTHING
+RETURNING id;
+
+-- finishRun, di luar transaksi tadi. $1 id, $2 status, $3 token masuk, $4 token keluar
+UPDATE ai_runs SET status = $2, input_tokens = $3, output_tokens = $4 WHERE id = $1 AND status = 'running';`}
+/>
+
+<Deliverable
+	title="Contoh hasil: model dan batasnya"
+	file="src/ai/model.ts"
+	text={`import { ChatOpenAI } from "@langchain/openai"; // atau ChatAnthropic, ChatGoogleGenerativeAI
+
+const required = (name: string) => {
+  const value = process.env[name];
+  if (!value) throw new Error(name + " belum diisi");
+  return value;
+};
+
+// Nama model di env, supaya bisa diganti tanpa mengubah kode.
+const create = (model: string) =>
+  new ChatOpenAI({
+    model,
+    apiKey: required("AI_API_KEY"),
+    configuration: { baseURL: process.env.AI_BASE_URL }, // kosong berarti langsung ke OpenAI
+    maxTokens: 2000, // batas panjang jawaban, sekaligus batas biaya
+    timeout: 30_000,
+    maxRetries: 1, // bawaannya lebih banyak, dan pengguna sudah keburu pergi
+  });
+
+export const mainModel = () => create(required("AI_MODEL"));
+export const backupModel = () => create(required("AI_MODEL_BACKUP")); // dari penyedia lain, supaya tidak mati bersamaan`}
+/>
+
+<DoDont
+	dos={[
+		"Catat token per pengguna dan per fitur sejak hari pertama",
+		"Pasang batas belanja di dashboard penyedia, selain di aplikasi",
+		"Cek harga di halaman resmi. Harganya sering berubah",
+		"Hitung biaya per tugas yang selesai, bukan per panggilan",
+	]}
+	donts={[
+		"Kuota hanya di browser",
+		"Mengulang otomatis tanpa batas",
+		"Memakai model terbesar untuk semua tugas",
+		"Baru melihat biaya saat tagihannya datang",
+	]}
+/>
+
+<AiPrompt
+	text={`Hitung dan batasi biaya fitur AI ini: [tempel kode, contoh percakapan, dan perkiraan jumlah pengguna]
+
+Aturan:
+- Hitung token masuk dan keluar per pemakaian, termasuk prompt, daftar tool, dan riwayat.
+- Ambil harga dari halaman resmi penyedia hari ini dan sebutkan alamatnya. Jangan dari ingatan.
+- Buat kuota per pengguna di database yang tidak bisa dilewati dengan dua tab bersamaan.
+- Pasang batas panjang input, panjang jawaban, jumlah langkah, dan waktu.
+- Catat token setiap proses, juga yang gagal.
+- Urutkan cara menghemat dari yang tidak mengurangi mutu: caching, memotong riwayat, mengecilkan hasil tool. Model yang lebih kecil terakhir, dan dibuktikan dengan evaluasi.
+- Buat peringatan di 50% dan penghentian di 100% anggaran bulanan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "LangChain: Batas panggilan dan cadangan", url: "https://docs.langchain.com/oss/javascript/langchain/middleware/built-in" },
+		{ title: "OWASP: Unbounded Consumption", url: "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/" },
+		{ title: "Claude Docs: Prompt caching", url: "https://platform.claude.com/docs/en/build-with-claude/prompt-caching" },
+		{ title: "Claude Docs: Harga", url: "https://platform.claude.com/docs/en/about-claude/pricing" },
+		{ title: "OpenAI: Harga", url: "https://openai.com/api/pricing/" },
+		{ title: "Gemini API: Harga", url: "https://ai.google.dev/gemini-api/docs/pricing" },
+	]}
+/>

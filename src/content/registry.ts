@@ -1,4 +1,16 @@
 import type { MDXContent } from "mdx/types";
+import aiFeaturesApproval from "./ai-features/approval.mdx";
+import aiFeaturesChatHistory from "./ai-features/chat-history.mdx";
+import aiFeaturesChoose from "./ai-features/choose.mdx";
+import aiFeaturesCost from "./ai-features/cost.mdx";
+import aiFeaturesDocumentAnswers from "./ai-features/document-answers.mdx";
+import aiFeaturesEvals from "./ai-features/evals.mdx";
+import aiFeaturesGraph from "./ai-features/graph.mdx";
+import aiFeaturesPlan from "./ai-features/plan.mdx";
+import aiFeaturesSafety from "./ai-features/safety.mdx";
+import aiFeaturesStreaming from "./ai-features/streaming.mdx";
+import aiFeaturesStructuredOutput from "./ai-features/structured-output.mdx";
+import aiFeaturesTools from "./ai-features/tools.mdx";
 import aiWorkflowAiAccess from "./ai-workflow/ai-access.mdx";
 import aiWorkflowDebugging from "./ai-workflow/debugging.mdx";
 import aiWorkflowProjectRules from "./ai-workflow/project-rules.mdx";
@@ -139,6 +151,18 @@ import uiVisualHierarchy from "./ui/visual-hierarchy.mdx";
 // Setiap kunci di sini harus punya `ready: true` di topics.ts (dicek saat render).
 // Import statis, bukan dinamis: validasi prefetch Next.js gagal memuat komponen client dari MDX yang di-import dinamis.
 export const contentRegistry: Record<string, MDXContent> = {
+	"ai-features/approval": aiFeaturesApproval,
+	"ai-features/chat-history": aiFeaturesChatHistory,
+	"ai-features/choose": aiFeaturesChoose,
+	"ai-features/cost": aiFeaturesCost,
+	"ai-features/document-answers": aiFeaturesDocumentAnswers,
+	"ai-features/evals": aiFeaturesEvals,
+	"ai-features/graph": aiFeaturesGraph,
+	"ai-features/plan": aiFeaturesPlan,
+	"ai-features/safety": aiFeaturesSafety,
+	"ai-features/streaming": aiFeaturesStreaming,
+	"ai-features/structured-output": aiFeaturesStructuredOutput,
+	"ai-features/tools": aiFeaturesTools,
 	"ai-workflow/ai-access": aiWorkflowAiAccess,
 	"ai-workflow/debugging": aiWorkflowDebugging,
 	"ai-workflow/project-rules": aiWorkflowProjectRules,

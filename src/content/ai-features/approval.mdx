@@ -1,0 +1,109 @@
+<QuickPick
+	items={[
+		{ when: "Membaca data", use: "Tanpa persetujuan" },
+		{ when: "Mengubah data yang bisa dikembalikan, misalnya stok", use: "Kartu persetujuan yang menampilkan perubahannya" },
+		{ when: "Uang, hapus, ganti rekening", use: "Jangan lewat AI. Arahkan ke halamannya" },
+		{ when: "Memakai createAgent", use: "humanInTheLoopMiddleware, dengan interruptMode per_call" },
+		{ when: "Memakai StateGraph", use: "interrupt() untuk berhenti, Command({ resume }) untuk melanjutkan" },
+		{ when: "Penjual baru menjawab besok", use: "Bisa. Alurnya tersimpan di checkpointer, asal bukan MemorySaver" },
+		{ when: "Mengirim pesan ke orang lain", use: "Tampilkan penerima dan isi lengkapnya sebelum dikirim" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Tambah stok Kopi 10"
+	nodes={["Penjual", "Asisten", "Service"]}
+	steps={[
+		{ from: "Penjual", to: "Asisten", text: "\"Kopi datang 10 bungkus.\"" },
+		{ from: "Asisten", to: "Penjual", text: "Berhenti. Kartu: Kopi, stok 5, ditambah 10. Setujui atau tolak?" },
+		{ from: "Penjual", to: "Asisten", text: "Setuju, dua jam kemudian. Alurnya dilanjutkan dari database." },
+		{ from: "Asisten", to: "Service", text: "Izin dan stok dicek lagi, lalu disimpan dengan key yang sama kalau diulang." },
+		{ from: "Asisten", to: "Service", failed: true, text: "Stok diubah sebelum interrupt(): node diulang saat dilanjutkan, stok bertambah dua kali." },
+	]}
+/>
+
+<Deliverable
+	file="src/ai/stock-approval.ts"
+	text={`import { type AIMessage, type BaseMessage, ToolMessage } from "@langchain/core/messages";
+import { interrupt, type Runtime } from "@langchain/langgraph";
+import { z } from "zod";
+import { changeStock, type Context } from "@/ai/tools";
+import { getStoreProduct } from "@/modules/catalog/service";
+import { adjustStock } from "@/modules/stock/service";
+
+export type StockApproval = { productId: string; name: string; stock: number; change: number; reason: string }[];
+export const Decision = z.object({ approved: z.boolean() });
+
+// Saat dilanjutkan, node ini diulang dari baris pertama. Jadi sebelum interrupt() hanya boleh membaca.
+export async function approveStock(state: { messages: BaseMessage[] }, runtime: Runtime<Context>) {
+  const { userId, storeId } = runtime.context!;
+  const calls = (state.messages.at(-1) as AIMessage).tool_calls ?? [];
+  const answers: ToolMessage[] = []; // setiap panggilan tool wajib dijawab
+  const answer = (id: string, result: object) => answers.push(new ToolMessage({ tool_call_id: id, content: JSON.stringify(result) }));
+
+  const items: (StockApproval[number] & { callId: string })[] = [];
+  for (const call of calls) {
+    const input = changeStock.schema.safeParse(call.args);
+    const product = call.name === changeStock.name && input.success ? await getStoreProduct({ userId, storeId, id: input.data.productId }) : null;
+    if (product && input.success) items.push({ callId: call.id!, ...input.data, name: product.name, stock: product.stock });
+    else answer(call.id!, { error: "Tidak dijalankan. Produk tidak ditemukan, input salah, atau dipanggil bersama tool lain." });
+  }
+  if (items.length === 0) return { messages: answers };
+
+  // Berhenti di sini, bisa berjam-jam. Yang ditampilkan data dari database, bukan kalimat dari model.
+  const approval: StockApproval = items.map(({ callId, ...item }) => item);
+  const { approved } = Decision.parse(interrupt(approval));
+
+  for (const { callId, productId, change, reason } of items) {
+    if (!approved) {
+      answer(callId, { status: "ditolak penjual" });
+      continue;
+    }
+    try {
+      // Izin dan stok dicek lagi di service. callId membuat pengulangan tidak dihitung dua kali.
+      const { stock } = await adjustStock({ userId, storeId, productId, change, reason, idempotencyKey: callId });
+      answer(callId, { status: "berhasil", stock });
+    } catch {
+      answer(callId, { error: "Gagal disimpan. Stok tidak berubah." });
+    }
+  }
+  return { messages: answers };
+}`}
+/>
+
+<DoDont
+	dos={[
+		"Kartunya dibuat dari data di database, bukan dari kalimat model",
+		"Cek izin dan keadaan data lagi setelah disetujui",
+		"Simpan dengan Idempotency-Key dari id panggilan tool",
+		"Catat siapa yang menyetujui di audit_events",
+	]}
+	donts={[
+		"Menulis data sebelum interrupt()",
+		"interrupt() di dalam try/catch",
+		"Menganggap \"ya\" di kolom chat sebagai persetujuan",
+		"Tombol \"setujui semua, selamanya\"",
+	]}
+/>
+
+<AiPrompt
+	text={`Tambahkan persetujuan pengguna untuk aksi ini di alur LangGraph: [aksi yang mengubah data, dan service-nya]
+
+Aturan:
+- Pakai interrupt() dan Command resume, dengan checkpointer PostgreSQL.
+- Sebelum interrupt() hanya membaca. Node diulang dari awal saat dilanjutkan.
+- Kartu menampilkan nama barang, nilai sekarang, dan perubahannya, diambil dari database.
+- Setelah disetujui, service mengecek izin dan keadaan data lagi.
+- Id panggilan tool dipakai sebagai Idempotency-Key.
+- Jawaban divalidasi. Hanya pemilik percakapan yang bisa menjawab, dan hanya satu kali.
+- Ditolak atau gagal dikabarkan ke model, supaya tidak mengaku berhasil.
+- Buat tes: disetujui, ditolak, ditekan dua kali, izin dicabut saat menunggu, data berubah saat menunggu, dan server mati setelah menyimpan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "LangGraph: Interrupts", url: "https://docs.langchain.com/oss/javascript/langgraph/interrupts" },
+		{ title: "LangChain: Human-in-the-loop", url: "https://docs.langchain.com/oss/javascript/langchain/human-in-the-loop" },
+		{ title: "OWASP: Excessive Agency", url: "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" },
+	]}
+/>

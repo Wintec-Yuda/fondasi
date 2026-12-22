@@ -1,0 +1,108 @@
+<QuickPick
+	items={[
+		{ when: "Riwayat satu percakapan", use: "Checkpointer LangGraph. Satu percakapan satu thread_id" },
+		{ when: "Penyimpanannya", use: "PostgresSaver di PostgreSQL yang sudah ada. MemorySaver hanya untuk tes, hilang saat server restart" },
+		{ when: "Tabel checkpointer", use: "checkpointer.setup() dijalankan sekali saat deploy, di schema sendiri" },
+		{ when: "Pemilik percakapan", use: "Tabel milikmu sendiri. LangGraph tidak mengecek siapa yang membuka thread_id" },
+		{ when: "Percakapan mulai panjang", use: "Kirim 10 pertanyaan terakhir saja, atau diringkas dengan summarizationMiddleware" },
+		{ when: "Ingat kebiasaan pengguna antar percakapan", use: "Store. Tunda, dan beri halaman untuk melihat serta menghapusnya" },
+		{ when: "Menghapus", use: "deleteThread(id) di checkpointer, lalu baris di tabelmu" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Membuka percakapan lama"
+	nodes={["Penjual", "Server", "Database"]}
+	steps={[
+		{ from: "Penjual", to: "Server", text: "Membuka percakapan 42." },
+		{ from: "Server", to: "Database", text: "Cek dulu: percakapan 42 milik pengguna ini?" },
+		{ from: "Database", to: "Server", text: "Ya. Ambil riwayatnya dari checkpointer." },
+		{ from: "Server", text: "Riwayat lengkap ditampilkan, tapi hanya 10 pertanyaan terakhir yang dikirim ke model." },
+		{ from: "Server", to: "Database", failed: true, text: "thread_id dari URL langsung dipakai: percakapan orang lain terbuka." },
+	]}
+/>
+
+<Deliverable
+	file="migrations/006_ai.sql"
+	text={`CREATE TABLE ai_threads (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), -- sekaligus thread_id di LangGraph
+  user_id uuid NOT NULL, -- REFERENCES users ON DELETE CASCADE
+  store_id uuid NOT NULL REFERENCES stores ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX ai_threads_user ON ai_threads (user_id, updated_at DESC);
+
+-- Satu baris per permintaan ke asisten: untuk kuota, biaya, dan mencari masalah. Tanpa isi percakapan.
+CREATE TABLE ai_runs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  thread_id uuid REFERENCES ai_threads ON DELETE SET NULL, -- percakapan dihapus, hitungan biayanya tetap
+  user_id uuid NOT NULL, -- REFERENCES users
+  status text NOT NULL DEFAULT 'running' CHECK (status IN ('running', 'done', 'failed')),
+  model text NOT NULL,
+  input_tokens int NOT NULL DEFAULT 0,
+  output_tokens int NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX ai_runs_user ON ai_runs (user_id, created_at);
+-- Satu percakapan hanya satu proses. Tombol Setujui yang ditekan dua kali tidak jalan dua kali.
+CREATE UNIQUE INDEX one_running_per_thread ON ai_runs (thread_id) WHERE status = 'running';`}
+/>
+
+<Deliverable
+	title="Contoh hasil: checkpointer dan pemotongan"
+	file="src/ai/history.ts"
+	text={`import { AIMessage, type BaseMessage, HumanMessage, ToolMessage } from "@langchain/core/messages";
+import { PostgresSaver } from "@langchain/langgraph-checkpoint-postgres";
+
+// Tabelnya dibuat sekali lewat langkah deploy: await checkpointer.setup()
+// Schema sendiri, supaya tidak tercampur dan tidak ikut terbuka lewat API Supabase.
+export const createCheckpointer = () => PostgresSaver.fromConnString(process.env.DATABASE_URL!, { schema: "ai" });
+
+// Riwayat lengkap tetap di database. Yang dikirim ke model hanya 10 pertanyaan terakhir,
+// dipotong tepat di awal pertanyaan, supaya hasil tool tidak terpisah dari panggilannya.
+export function recentMessages(messages: BaseMessage[], turns = 10) {
+  // Proses yang terputus meninggalkan panggilan tool tanpa jawaban. Kalau ikut terkirim, penyedia model menolaknya.
+  const answered = new Set(messages.flatMap((message) => (ToolMessage.isInstance(message) ? [message.tool_call_id] : [])));
+  const complete = messages.filter((message) => !AIMessage.isInstance(message) || (message.tool_calls ?? []).every((call) => answered.has(call.id!)));
+
+  const starts = complete.flatMap((message, i) => (HumanMessage.isInstance(message) ? [i] : []));
+  return complete.slice(starts.at(-turns) ?? 0);
+}`}
+/>
+
+<DoDont
+	dos={[
+		"Cek pemilik percakapan di setiap request",
+		"Hapus percakapan lama lewat job, misalnya 90 hari",
+		"Hapus akun ikut menghapus checkpoint-nya",
+		"Potong riwayat di awal pertanyaan, supaya hasil tool tidak terpisah dari panggilannya",
+	]}
+	donts={[
+		"MemorySaver di production",
+		"Email atau nama sebagai thread_id",
+		"Mengirim seluruh riwayat setiap kali. Biayanya terus naik",
+		"Menyimpan data rahasia di state. State tersimpan apa adanya di database",
+	]}
+/>
+
+<AiPrompt
+	text={`Simpan riwayat percakapan asisten LangGraph di PostgreSQL untuk aplikasi [Next.js / NestJS / Python]: [tempel skema database]
+
+Aturan:
+- Pakai PostgresSaver di schema terpisah. setup() dijalankan saat deploy, bukan di setiap request.
+- Percakapan punya tabel sendiri dengan pemiliknya. Setiap request mengecek pemilik sebelum memakai thread_id. Bukan miliknya dibalas 404.
+- Yang dikirim ke model hanya 10 pertanyaan terakhir. Panggilan tool dan hasilnya tidak boleh terpisah.
+- Panggilan tool tanpa jawaban, sisa proses yang terputus, tidak ikut dikirim.
+- Percakapan dihapus setelah 90 hari tidak dipakai, dan saat akun dihapus, termasuk checkpoint-nya.
+- Buat tes: percakapan orang lain, riwayat 25 pertanyaan, proses yang terputus di tengah tool, dan hapus akun.`}
+/>
+
+<Sources
+	items={[
+		{ title: "LangGraph: Persistence", url: "https://docs.langchain.com/oss/javascript/langgraph/persistence" },
+		{ title: "LangGraph: Checkpointers", url: "https://docs.langchain.com/oss/javascript/langgraph/checkpointers" },
+		{ title: "LangGraph: Memory", url: "https://docs.langchain.com/oss/javascript/langgraph/add-memory" },
+		{ title: "LangChain: Short-term memory", url: "https://docs.langchain.com/oss/javascript/langchain/short-term-memory" },
+	]}
+/>

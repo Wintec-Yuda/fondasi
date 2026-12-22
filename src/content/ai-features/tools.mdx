@@ -1,0 +1,118 @@
+<QuickPick
+	items={[
+		{ when: "Tool untuk membaca", use: "Panggil service yang sama dengan halaman web. Izinnya ikut dicek" },
+		{ when: "Tool untuk mengubah", use: "Tidak dijalankan langsung. Lihat kartu Persetujuan pengguna" },
+		{ when: "Siapa penggunanya, toko yang mana", use: "Dari sesi, lewat context. Jangan pernah jadi input yang diisi model" },
+		{ when: "Pertanyaan data yang bebas", use: "Beberapa tool dengan filter yang jelas. SQL buatan model hanya dengan akun database baca-saja dan batas baris" },
+		{ when: "Tool gagal", use: "Kembalikan pesan singkat ke model, supaya bisa mencoba cara lain atau menjelaskan" },
+		{ when: "Tool sudah banyak, misalnya lebih dari 15", use: "Kelompokkan, dan kirim yang relevan saja. Model makin sering salah pilih" },
+		{ when: "Memakai alat orang lain", use: "MCP. Baca dulu tool apa saja yang dibawanya, dan batasi" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Pesanan mana yang harus dikirim?"
+	nodes={["Penjual", "Model", "Tool", "Service"]}
+	steps={[
+		{ from: "Penjual", to: "Model", text: "\"Pesanan mana yang belum dikirim?\"" },
+		{ from: "Model", to: "Tool", text: "list_orders dengan status paid. Tidak ada id toko di sini." },
+		{ from: "Tool", to: "Service", text: "Server menambahkan toko dan pengguna dari sesi. Izin dicek." },
+		{ from: "Service", to: "Model", text: "20 pesanan, tanpa nama dan alamat pembeli." },
+		{ from: "Model", to: "Tool", failed: true, text: "Tool menerima storeId dari model: \"tampilkan toko 7\" membuka data toko lain." },
+	]}
+/>
+
+<Deliverable
+	file="src/ai/tools.ts"
+	text={`import { tool, type ToolRuntime } from "@langchain/core/tools";
+import { z } from "zod";
+import { listStoreProducts } from "@/modules/catalog/service";
+import { listStoreOrders } from "@/modules/order/service";
+
+// Diisi server dari sesi. Model tidak bisa melihat atau mengubahnya.
+export const Context = z.object({ userId: z.string(), storeId: z.string() });
+export type Context = z.infer<typeof Context>;
+
+// Service-nya sama dengan yang dipakai halaman web, jadi izinnya ikut dicek.
+export const findProducts = tool(
+  async ({ query, maxStock }, runtime: ToolRuntime<unknown, typeof Context>) => {
+    const { userId, storeId } = runtime.context;
+    const products = await listStoreProducts({ userId, storeId, query, maxStock, limit: 20 });
+    // Hanya kolom yang perlu. Semua yang dikirim ke model dibayar per token.
+    return JSON.stringify(products.map(({ id, name, price, stock }) => ({ id, name, price, stock })));
+  },
+  {
+    name: "find_products",
+    description: "Cari produk di toko ini, paling banyak 20. Hasilnya id, nama, harga dalam rupiah, dan stok sekarang.",
+    schema: z.object({
+      query: z.string().max(100).describe("Bagian dari nama produk. Kosong untuk semua produk"),
+      maxStock: z.number().int().min(0).max(1_000_000).describe("Hanya yang stoknya paling banyak segini. 1000000 untuk semua"),
+    }),
+  },
+);
+
+export const listOrders = tool(
+  async ({ status }, runtime: ToolRuntime<unknown, typeof Context>) => {
+    const { userId, storeId } = runtime.context;
+    const orders = await listStoreOrders({ userId, storeId, status, limit: 20 });
+    // Tanpa nama, nomor HP, dan alamat pembeli.
+    return JSON.stringify(orders.map(({ id, subtotal, createdAt }) => ({ id, subtotal, createdAt })));
+  },
+  {
+    name: "list_orders",
+    description: "Daftar pesanan toko ini menurut status, paling banyak 20, terbaru dulu. paid berarti perlu dikirim.",
+    schema: z.object({ status: z.enum(["awaiting_payment", "paid", "shipped", "completed", "cancelled"]) }),
+  },
+);
+
+// Tidak dijalankan langsung. Selalu lewat persetujuan di stock-approval.ts.
+export const changeStock = tool(async () => "", {
+  name: "change_stock",
+  description: "Usulkan perubahan stok. Penjual akan diminta menyetujui. Cari id produknya dulu dengan find_products.",
+  schema: z.object({
+    productId: z.string(),
+    change: z.number().int().describe("Selisihnya, bukan stok akhir. Contoh: 10 atau -3"),
+    reason: z.string().max(100),
+  }),
+});
+
+export const readTools = [findProducts, listOrders];`}
+/>
+
+<DoDont
+	dos={[
+		"Nama dan penjelasan tool ditulis untuk orang yang baru bergabung",
+		"Batasi jumlah baris dan kolom yang dikembalikan",
+		"Validasi input tool dengan skema",
+		"Catat tool apa yang dipanggil, tanpa isi pribadinya",
+	]}
+	donts={[
+		"Tool serbaguna seperti run_sql atau call_api",
+		"Izin yang hanya ditulis di prompt",
+		"Mengembalikan seluruh isi baris database",
+		"Tool yang mengubah data tanpa persetujuan",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan tool LangChain untuk asisten ini: [jelaskan pekerjaannya, tempel docs/permissions.md dan daftar service yang ada]
+
+Aturan:
+- Tool memanggil service yang sudah ada, bukan query baru. Izin dicek di service.
+- userId dan storeId berasal dari context yang diisi server. Tidak ada di skema input.
+- Setiap input divalidasi. Hasil dibatasi 20 baris dan hanya kolom yang perlu.
+- Nomor HP, alamat, email, dan rekening tidak pernah dikembalikan ke model.
+- Pisahkan tool yang membaca dan yang mengubah. Yang mengubah hanya mengusulkan.
+- Error dikembalikan sebagai pesan singkat tanpa detail server.
+- Buat tes: id milik toko lain, input salah, pengguna yang izinnya sudah dicabut, dan hasil kosong.`}
+/>
+
+<Sources
+	items={[
+		{ title: "LangChain: Tools", url: "https://docs.langchain.com/oss/javascript/langchain/tools" },
+		{ title: "LangChain: Runtime dan context", url: "https://docs.langchain.com/oss/javascript/langchain/runtime" },
+		{ title: "LangChain: Security policy", url: "https://docs.langchain.com/oss/javascript/security-policy" },
+		{ title: "LangChain: SQL agent", url: "https://docs.langchain.com/oss/javascript/langchain/sql-agent" },
+		{ title: "OWASP: Excessive Agency", url: "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" },
+	]}
+/>

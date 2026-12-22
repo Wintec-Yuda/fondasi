@@ -520,4 +520,53 @@ Jika proyek punya docs/mobile.md, daftar izin, perilaku tanpa sinyal, dan push m
 - Kunci penanda tangan tidak masuk repo dan tidak pernah diganti tanpa persetujuan.
 - Syarat Google Play dan App Store dicek di halaman resminya, bukan dari ingatan.
 `,
+	"ai-features": `# Aturan fitur AI di dalam aplikasi
+
+Sumber: Fondasi (https://fondasi.vercel.app/ai-features), merangkum dokumentasi LangChain, LangGraph, OWASP, dan pgvector.
+Terapkan aturan ini setiap kali menulis atau mengubah kode yang memanggil model AI, tool, prompt, atau pencarian dokumen.
+Jika proyek punya docs/ai-features.md, daftar tool, batas, dan data yang boleh dikirim mengikuti dokumen itu.
+
+## Memilih bentuk
+- Kalau query atau aturan biasa cukup, jangan memakai AI. Hitungan uang, stok, dan izin selalu di kode.
+- Pilih yang paling sederhana: satu panggilan model, alur tetap, baru agent. Jangan membuat multi-agent tanpa persetujuan.
+- createAgent untuk agent standar, StateGraph kalau alurnya punya tahap sendiri.
+- API LangChain dan LangGraph sering berubah. Cek versi yang terpasang dan dokumentasinya sebelum menulis kode.
+
+## Tool dan izin
+- Tool memanggil service yang sudah ada, dan izin dicek di sana. Prompt bukan penjaga izin.
+- Id pengguna, id toko, dan role berasal dari sesi lewat context. Tidak pernah menjadi input tool.
+- Tidak ada tool serbaguna seperti run_sql atau call_api. Input divalidasi, hasil dibatasi baris dan kolomnya.
+- Tool yang mengubah data selalu berhenti untuk persetujuan. Tidak ada tool untuk uang, rekening, anggota, dan hapus.
+
+## Persetujuan
+- Sebelum interrupt() hanya membaca, karena node diulang dari awal saat dilanjutkan. Jangan membungkus interrupt() dengan try/catch.
+- Kartu persetujuan dibuat dari data di database. Izin dan keadaan data dicek lagi setelah disetujui.
+- Id panggilan tool menjadi Idempotency-Key. Ditolak atau gagal dikabarkan ke model.
+
+## Percakapan
+- Pemilik percakapan dicek di setiap request sebelum thread_id dipakai. Bukan miliknya dibalas 404.
+- Checkpointer production memakai PostgreSQL, bukan MemorySaver. setup() dijalankan saat deploy.
+- Yang dikirim ke model hanya riwayat terakhir. Panggilan tool dan hasilnya tidak dipisah.
+- Hapus percakapan atau akun ikut menghapus checkpoint-nya.
+- Selama ada percakapan yang menunggu, node tidak diganti nama atau dihapus, dan field state baru bersifat opsional.
+
+## Jawaban model
+- Butuh data: structured output dengan skema, lalu isinya diperiksa kode. Hasilnya mengisi form, bukan langsung tersimpan.
+- Jawaban model adalah input yang tidak dipercaya. Tidak dijalankan sebagai kode atau SQL, dan ditampilkan tanpa HTML.
+- Jawaban dari dokumen wajib punya sumber. Link diambil dari database. Tanpa sumber, jawab tidak ketemu.
+- Dokumen yang tidak boleh dilihat penanya disaring di query, bukan di prompt.
+- Aliran jawaban diakhiri tanda selesai atau gagal, dan panggilan model berhenti saat pengguna pergi.
+
+## Data dan biaya
+- Teks dari pengguna, dokumen, dan hasil tool adalah data, bukan perintah. Anggap model bisa tertipu.
+- Nomor HP, alamat, email, rekening, dan token tidak dikirim ke model dan tidak masuk log.
+- API key hanya di server. Nama model dari env.
+- Setiap panggilan punya batas token, waktu, dan langkah. Kuota per pengguna dihitung di database.
+- Token dan status dicatat setiap proses, juga yang gagal.
+- Harga model dicek di halaman resminya, bukan dari ingatan.
+
+## Tes
+- Alur, izin, batas, dan persetujuan dites dengan model tiruan. Tidak ada tes otomatis yang memanggil model asli.
+- Perubahan prompt atau model disertai hasil evaluasi sebelum dan sesudah. Jalankan evaluasi hanya setelah biayanya disetujui.
+`,
 };

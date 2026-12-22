@@ -8,6 +8,7 @@
 		{ when: "NestJS", use: "@Sse untuk satu arah, Gateway untuk WebSocket" },
 		{ when: "Go", use: "http.Flusher untuk SSE, coder/websocket untuk WebSocket" },
 		{ when: "Server lebih dari satu", use: "Butuh penghubung: Redis pub/sub atau LISTEN/NOTIFY. LISTEN perlu koneksi langsung, bukan pooler mode transaction" },
+		{ when: "Jawaban AI yang muncul sedikit demi sedikit", use: "SSE lewat fetch, karena pertanyaannya dikirim dengan POST. Lihat kartu Streaming jawaban" },
 	]}
 />
 

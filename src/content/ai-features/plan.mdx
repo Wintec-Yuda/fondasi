@@ -1,0 +1,111 @@
+<QuickPick
+	items={[
+		{ when: "Data apa yang dikirim ke model", use: "Tulis per fitur. Data pribadi yang tidak perlu dibuang sebelum dikirim" },
+		{ when: "Apa yang boleh dilakukan AI", use: "Membaca: boleh langsung. Mengubah: selalu lewat persetujuan" },
+		{ when: "Kalau jawabannya salah", use: "Tentukan siapa yang memeriksa dan cara membatalkannya" },
+		{ when: "Kalau AI mati atau kuota habis", use: "Jalan manual yang sama hasilnya" },
+		{ when: "Memilih model", use: "Coba model kecil dulu dengan contoh asli. Naik kalau nilainya kurang" },
+		{ when: "Penyedia model", use: "Baca apakah datanya dipakai melatih model, dan disimpan berapa lama" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Dari ide ke rancangan"
+	nodes={["Ide", "docs", "Kode"]}
+	steps={[
+		{ from: "Ide", to: "docs", text: "Tulis input, keluaran, dan contoh yang benar." },
+		{ from: "docs", text: "Tandai yang mengubah data. Semuanya butuh persetujuan." },
+		{ from: "docs", text: "Isi batasnya: kuota, waktu, panjang, dan biaya." },
+		{ from: "docs", to: "Kode", text: "Baru pilih model dan menulis prompt." },
+		{ from: "Ide", to: "Kode", failed: true, text: "Langsung menulis prompt: tidak ada yang tahu kapan hasilnya cukup bagus." },
+	]}
+/>
+
+<Deliverable
+	file="docs/ai-features.md"
+	text={`# Marketplace: fitur AI
+Dipakai kalau fiturnya jadi dibuat. Aturan bisnis dan izin tetap di docs/rules.md dan docs/permissions.md.
+
+## Fitur
+| Fitur           | Untuk   | Bentuk         | Masuk                       | Keluar                        | Kalau AI mati        |
+| --------------- | ------- | -------------- | --------------------------- | ----------------------------- | -------------------- |
+| Isi form produk | penjual | satu panggilan | teks dari penjual           | nama, harga, kategori di form | isi form sendiri     |
+| Tanya bantuan   | pembeli | cari + jawab   | pertanyaan, artikel         | jawaban dan link sumber       | daftar artikel       |
+| Asisten toko    | penjual | agent          | pertanyaan, produk, pesanan | jawaban, usulan ubah stok     | halaman produk biasa |
+
+## Tool asisten toko
+| Tool          | Sifat    | Izin             | Aturan                                 |
+| ------------- | -------- | ---------------- | -------------------------------------- |
+| find_products | membaca  | product.list_own | hanya toko dari sesi, paling banyak 20 |
+| list_orders   | membaca  | store_order.list | tanpa nama, HP, dan alamat pembeli     |
+| change_stock  | mengubah | stock.adjust     | berhenti sampai penjual menyetujui     |
+
+Tidak ada tool untuk uang, rekening, anggota, dan hapus.
+
+## Batas
+| Hal                              | Nilai                                        |
+| -------------------------------- | -------------------------------------------- |
+| Asisten toko                     | 50 pertanyaan per hari per pengguna          |
+| Satu pertanyaan                  | 4000 huruf, 12 langkah, 50 detik             |
+| Percakapan yang dikirim ke model | 10 pertanyaan terakhir                       |
+| Percakapan disimpan              | 90 hari sejak terakhir dipakai               |
+| Biaya semua fitur                | peringatan di 50%, berhenti di 100% anggaran |
+
+## Endpoint tambahan
+| Endpoint                        | Izin               | Catatan                                          |
+| ------------------------------- | ------------------ | ------------------------------------------------ |
+| POST /stores/{id}/product-draft | product.create     | hanya mengisi form, tidak menyimpan              |
+| POST /help/ask                  | siapa saja         | dibatasi per IP                                  |
+| POST /stores/{id}/ai/threads    | product.list_own   | percakapan baru                                  |
+| GET /ai/threads                 | pemilik percakapan | hanya miliknya                                   |
+| POST /ai/chat                   | pemilik percakapan | pertanyaan atau jawaban persetujuan, dibalas SSE |
+| DELETE /ai/threads/{id}         | pemilik percakapan | checkpoint-nya ikut dihapus                      |
+Yang sudah bukan anggota toko tidak bisa memakai percakapannya, karena izin dicek lagi di setiap tool.
+
+## Data
+- Yang dikirim ke penyedia model: teks pengguna, nama produk, harga, stok, dan total pesanan.
+- Yang tidak dikirim: password, token, rekening, alamat, nomor HP, dan email.
+- Tambahkan penyedia modelnya ke kolom "Dikirim ke" di docs/privacy.md, dan percakapan ke docs/retention.md.
+- Hapus akun ikut menghapus percakapannya.
+
+## Tampilan
+- Hasil AI diberi tanda "Dibuat AI, periksa dulu".
+- Isian dari AI bisa diubah sebelum disimpan. Tidak ada yang tersimpan sendiri.`}
+/>
+
+<DoDont
+	dos={[
+		"Mulai dari satu fitur yang salahnya mudah terlihat",
+		"Tulis contoh benar dan salah sebelum menulis prompt",
+		"Beri tahu pengguna kalau jawabannya dari AI",
+		"Pakai endpoint dan izin yang sudah ada",
+	]}
+	donts={[
+		"Mengirim seluruh isi tabel ke model",
+		"AI yang bisa mengubah uang",
+		"Fitur yang tidak bisa dipakai saat AI mati",
+		"Memilih model dari nama besarnya",
+	]}
+/>
+
+<AiPrompt
+	text={`Rancang fitur AI ini sebelum ada kode: [jelaskan fiturnya, tempel docs/permissions.md dan docs/privacy.md]
+
+Aturan:
+- Buat tabel fitur: siapa pemakainya, bentuknya, apa yang masuk, apa yang keluar, dan apa jadinya kalau AI mati.
+- Buat tabel tool: membaca atau mengubah, dan izin mana yang dipakai. Yang mengubah selalu butuh persetujuan.
+- Tulis data yang dikirim ke penyedia model dan yang tidak boleh dikirim.
+- Tentukan kuota per pengguna, batas panjang, batas waktu, dan anggaran per bulan.
+- Tentukan berapa lama percakapan disimpan dan cara menghapusnya.
+- Tulis 10 contoh input dan hasil yang benar, termasuk tiga yang harus ditolak.
+Keluarkan docs/ai-features.md. Tanyakan yang belum jelas sebelum menulis.`}
+/>
+
+<Sources
+	items={[
+		{ title: "OWASP: Excessive Agency", url: "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" },
+		{ title: "LangChain: Security policy", url: "https://docs.langchain.com/oss/javascript/security-policy" },
+		{ title: "Anthropic: Building effective agents", url: "https://www.anthropic.com/engineering/building-effective-agents" },
+		{ title: "Claude Docs: Menentukan ukuran keberhasilan", url: "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests" },
+	]}
+/>
