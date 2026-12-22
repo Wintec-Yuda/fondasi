@@ -1,4 +1,5 @@
 import type { MDXContent } from "mdx/types";
+import apiCallingApis from "./api/calling-apis.mdx";
 import apiErrorFormat from "./api/error-format.mdx";
 import apiIdempotency from "./api/idempotency.mdx";
 import apiRequestValidation from "./api/request-validation.mdx";
@@ -27,6 +28,8 @@ import authorizationRbac from "./authorization/rbac.mdx";
 import authorizationServerSideChecks from "./authorization/server-side-checks.mdx";
 import backgroundJobsCron from "./background-jobs/cron.mdx";
 import backgroundJobsIdempotentJobs from "./background-jobs/idempotent-jobs.mdx";
+import backgroundJobsJobList from "./background-jobs/job-list.mdx";
+import backgroundJobsOutbox from "./background-jobs/outbox.mdx";
 import backgroundJobsQueues from "./background-jobs/queues.mdx";
 import backgroundJobsRetries from "./background-jobs/retries.mdx";
 import backgroundJobsWhenToUseWorkers from "./background-jobs/when-to-use-workers.mdx";
@@ -93,6 +96,7 @@ import testingWhatToTest from "./testing/what-to-test.mdx";
 // Setiap kunci di sini harus punya `ready: true` di topics.ts (dicek saat render).
 // Import statis, bukan dinamis: validasi prefetch Next.js gagal memuat komponen client dari MDX yang di-import dinamis.
 export const contentRegistry: Record<string, MDXContent> = {
+	"api/calling-apis": apiCallingApis,
 	"api/error-format": apiErrorFormat,
 	"api/idempotency": apiIdempotency,
 	"api/request-validation": apiRequestValidation,
@@ -121,6 +125,8 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"authorization/server-side-checks": authorizationServerSideChecks,
 	"background-jobs/cron": backgroundJobsCron,
 	"background-jobs/idempotent-jobs": backgroundJobsIdempotentJobs,
+	"background-jobs/job-list": backgroundJobsJobList,
+	"background-jobs/outbox": backgroundJobsOutbox,
 	"background-jobs/queues": backgroundJobsQueues,
 	"background-jobs/retries": backgroundJobsRetries,
 	"background-jobs/when-to-use-workers": backgroundJobsWhenToUseWorkers,

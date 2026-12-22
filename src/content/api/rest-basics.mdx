@@ -4,6 +4,10 @@
 		{ when: "Buat / ubah sebagian / ganti / hapus", use: "POST /products, PATCH /products/42, PUT /products/42, DELETE /products/42" },
 		{ when: "Data milik data lain", use: "GET /stores/7/products" },
 		{ when: "Go", use: "net/http Go 1.22+: mux.HandleFunc(\"GET /products/{id}\", …) dan r.PathValue(\"id\"), atau chi" },
+		{ when: "Aksi yang bukan sekadar mengubah data", use: "POST dengan nama aksinya: /orders/42/cancel. Lebih jelas daripada PATCH status, dan izinnya bisa dibedakan" },
+		{ when: "Laravel atau NestJS", use: "Resource controller dengan API Resource, atau controller dengan DTO respons" },
+		{ when: "Angka uang", use: "Kirim sebagai angka bulat rupiah: 50000, bukan \"Rp50.000\"" },
+		{ when: "Waktu", use: "ISO 8601 dalam UTC: 2026-01-31T10:00:00Z. Zona waktunya diatur di tampilan" },
 	]}
 />
 
@@ -27,7 +31,7 @@
 		"Kembalikan hanya field yang dibutuhkan",
 	]}
 	donts={[
-		"Kata kerja di URL: /createProduct, /getUsers",
+		"Kata kerja untuk hal yang sudah ada method-nya: /createProduct, /getUsers",
 		"Selalu membalas 200 walau gagal",
 		"Mengirim seluruh isi baris database, termasuk password hash",
 		"Bentuk respons yang berbeda-beda antar endpoint",
@@ -36,7 +40,7 @@
 
 <AiPrompt
 	text={`Rancang endpoint REST API untuk resource [nama resource] di [Laravel / Next.js Route Handler / NestJS / Go] dengan aturan berikut:
-- URL berupa kata benda jamak, method HTTP menentukan aksinya (GET, POST, PATCH, PUT, DELETE).
+- URL berupa kata benda jamak, method HTTP menentukan aksinya (GET, POST, PATCH, PUT, DELETE). Aksi bisnis seperti batalkan atau kirim memakai POST /orders/{id}/cancel.
 - GET tidak mengubah data.
 - Status code tepat: 200, 201 untuk data baru, 204 tanpa isi, 400/422 untuk input salah, 401, 403, 404.
 - Respons hanya berisi field yang aman dan dibutuhkan (pakai resource/DTO), dengan penamaan konsisten.

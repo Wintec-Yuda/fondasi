@@ -3,18 +3,47 @@
 		{ when: "Laravel", use: "Form Request, lalu $request->validated()" },
 		{ when: "Next.js / Node", use: "Zod: schema.safeParse(body) di Route Handler atau Server Action" },
 		{ when: "NestJS", use: "DTO dengan class-validator, ValidationPipe({ whitelist: true })" },
-		{ when: "Go", use: "json.Decoder dengan DisallowUnknownFields, http.MaxBytesReader, lalu go-playground/validator" },
+		{ when: "Go", use: "json.Decoder ke struct khusus request (field lain otomatis terabaikan), http.MaxBytesReader, lalu go-playground/validator" },
+		{ when: "Beda dengan Validasi input di Keamanan", use: "Aturannya sama. Di sini contoh skemanya per endpoint" },
+		{ when: "Query string", use: "Semuanya teks. Ubah dan batasi: limit jadi angka 1 sampai 50" },
+		{ when: "Yang dicek setelah skema", use: "Aturan yang butuh database: stok, izin, alamat miliknya. Itu tugas service, bukan skema" },
 	]}
 />
 
 <AnimatedFlow
 	nodes={["Client", "API", "Database"]}
 	steps={[
-		{ from: "Client", to: "API", text: "POST /orders { productId: \"abc\", qty: 0 }" },
+		{ from: "Client", to: "API", text: "POST /orders { product_id: \"abc\", qty: 0 }" },
 		{ from: "API", text: "Parse dengan skema: params, query, dan body." },
 		{ from: "API", to: "Client", failed: true, text: "Tidak valid: 422 dengan pesan per field." },
 		{ from: "API", to: "Database", text: "Valid: teruskan hanya data hasil parse, yang tipenya sudah benar." },
 	]}
+/>
+
+<Deliverable
+	file="src/modules/order/order.schema.ts"
+	text={`import { z } from "zod";
+
+// POST /orders. Tidak ada price, total, atau user_id: semuanya dihitung di server.
+export const createOrderSchema = z.object({
+  store_id: z.uuid(),
+  address_id: z.uuid(),
+  items: z
+    .array(z.object({ product_id: z.uuid(), qty: z.int().min(1).max(99) }))
+    .min(1)
+    .max(50)
+    .refine((items) => new Set(items.map((i) => i.product_id)).size === items.length, "Produk yang sama ditulis dua kali"),
+});
+export type CreateOrder = z.infer<typeof createOrderSchema>;
+
+// GET /products. Query string selalu teks, jadi diubah dulu.
+export const listProductsSchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  category: z.uuid().optional(),
+  store: z.uuid().optional(),
+  cursor: z.string().max(200).optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});`}
 />
 
 <DoDont

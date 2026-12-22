@@ -30,7 +30,7 @@ Yang dijaga: uang, akun, alamat dan telepon pembeli.
 | Akses data orang lain     | Mengganti ID pesanan di URL                   | Izin dicek bersama datanya                     | docs/access-tests.md             |
 | Akun direbut              | Mencoba password bocor dari situs lain        | Rate limit, password bocor ditolak, 2FA        | Percobaan login ke-6 dibalas 429 |
 | Harga diubah dari browser | Mengirim price: 1 saat memesan                | Harga dibaca dari database, bukan dari request | Total pesanan tidak berubah      |
-| Pembayaran palsu          | Mengirim webhook "sudah dibayar" sendiri      | Cek tanda tangan webhook                       | Tanda tangan salah dibalas 401   |
+| Pembayaran palsu          | Mengirim webhook "sudah dibayar" sendiri      | Cek tanda tangan webhook                       | Tanda tangan salah dibalas 400   |
 | Script di halaman orang   | Nama produk berisi <script>                   | Escape bawaan framework, CSP                   | Tampil sebagai teks              |
 | Perintah SQL dari input   | Pencarian berisi ' OR 1=1 --                  | Query dengan parameter                         | Hasil pencarian kosong           |
 | Aksi lewat situs lain     | Form tersembunyi ke /orders/{id}/confirm      | Cookie SameSite, cek asal request              | Origin asing dibalas 403         |

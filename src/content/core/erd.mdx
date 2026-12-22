@@ -214,16 +214,20 @@ Table payments {
 Table payouts {
   id uuid [pk]
   store_id uuid [not null, ref: > stores.id]
+  idempotency_key text [not null]
   amount bigint [not null]
   bank_account text [not null, note: 'snapshot']
   status text [not null, note: 'requested, paid']
+  indexes { (store_id, idempotency_key) [unique] }
 }
 Table balance_entries {
   id uuid [pk]
   store_id uuid [not null, ref: > stores.id]
   order_id uuid [ref: > orders.id]
   payout_id uuid [ref: > payouts.id]
+  kind text [not null, note: 'order_income, commission, payout']
   amount bigint [not null, note: 'plus: pesanan selesai, minus: komisi dan pencairan']
+  indexes { (order_id, kind) [unique] }
 }
 
 // ===== Pengiriman =====

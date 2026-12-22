@@ -4,6 +4,9 @@
 		{ when: "Job yang membuat data", use: "UNIQUE constraint pada kunci alami, lalu upsert" },
 		{ when: "Mencegah job ganda di antrean", use: "Laravel ShouldBeUnique, atau jobId tetap di BullMQ" },
 		{ when: "Go", use: "Asynq: asynq.TaskID atau asynq.Unique. River: UniqueOpts" },
+		{ when: "Job yang mengirim email", use: "Idempotency key ke layanan email (Resend menyimpannya 24 jam), ditambah kolom sent_at untuk pengulangan yang lebih lama" },
+		{ when: "Menambah saldo", use: "Satu baris per kejadian dengan UNIQUE (order_id, kind). Saldo adalah jumlahnya" },
+		{ when: "NestJS", use: "jobId tetap di BullMQ, misalnya refund-7" },
 	]}
 />
 
@@ -11,9 +14,9 @@
 	nodes={["Queue", "Worker", "Database"]}
 	steps={[
 		{ from: "Queue", to: "Worker", text: "Job \"kirim invoice pesanan 42\"." },
-		{ from: "Worker", to: "Database", text: "Invoice dibuat, lalu worker mati sebelum melapor selesai." },
+		{ from: "Worker", to: "Database", text: "Email invoice terkirim, lalu worker mati sebelum melapor selesai." },
 		{ from: "Queue", to: "Worker", failed: true, text: "Job dijalankan ulang. Tanpa pengaman, invoice terkirim dua kali." },
-		{ from: "Worker", to: "Database", text: "Dengan pengaman: cek invoice_sent_at dulu. Sudah terisi, jadi lewati." },
+		{ from: "Worker", to: "Database", text: "Dengan pengaman: kirim memakai idempotency key invoice-42. Layanan email mengenalinya dan tidak mengirim lagi." },
 	]}
 />
 
@@ -28,7 +31,7 @@
 	donts={[
 		"Menambah saldo atau stok tanpa pengaman",
 		"Mengandalkan job \"pasti cuma jalan sekali\"",
-		"Mengirim email sebelum menyimpan tanda sudah dikirim",
+		"Mengira satu kolom sent_at sudah cukup: mati di antara kirim dan simpan tetap membuat email dobel atau tidak terkirim",
 	]}
 />
 
@@ -46,5 +49,6 @@ Jelaskan apa yang terjadi jika job ini dijalankan dua kali setelah perbaikan.`}
 	items={[
 		{ title: "Laravel Unique Jobs", url: "https://laravel.com/docs/12.x/queues#unique-jobs" },
 		{ title: "Stripe Idempotent Requests", url: "https://docs.stripe.com/api/idempotent_requests" },
+		{ title: "Resend: Idempotency keys", url: "https://resend.com/docs/dashboard/emails/idempotency-keys" },
 	]}
 />

@@ -4,6 +4,8 @@
 		{ when: "Node.js", use: "BullMQ dengan Redis" },
 		{ when: "Serverless atau tanpa server worker", use: "Inngest, Trigger.dev, QStash, atau SQS" },
 		{ when: "Go", use: "Asynq dengan Redis, atau River di PostgreSQL (job bisa masuk dalam transaksi yang sama lewat InsertTx)" },
+		{ when: "NestJS", use: "@nestjs/bullmq, satu processor per antrean" },
+		{ when: "Job yang tidak boleh hilang", use: "Lihat Outbox. Dispatch setelah commit masih bisa hilang kalau server mati di antaranya" },
 	]}
 />
 
@@ -31,6 +33,7 @@
 		"Satu antrean untuk email penting dan proses lama",
 		"Worker tanpa proses pengawas (supervisor, systemd, atau layanan terkelola)",
 		"Data rahasia mentah di isi job",
+		"Mengubah isi job tanpa memikirkan job lama yang masih mengantre",
 	]}
 />
 

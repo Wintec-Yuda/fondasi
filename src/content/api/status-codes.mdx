@@ -4,6 +4,9 @@
 		{ when: "Salah dari client", use: "400 format salah, 401 belum login, 403 tidak punya izin, 404 tidak ada, 409 bentrok, 422 validasi gagal, 429 terlalu sering" },
 		{ when: "Salah dari server", use: "500 error tak terduga, 502/503 layanan di belakang sedang bermasalah" },
 		{ when: "Go", use: "Konstanta net/http: http.StatusCreated, http.StatusUnprocessableEntity, dan seterusnya" },
+		{ when: "Diterima, dikerjakan nanti", use: "202, dengan cara melihat statusnya" },
+		{ when: "Sedang membatasi atau perawatan", use: "429 atau 503, ditambah Retry-After" },
+		{ when: "Bukan pengguna yang memutuskan ulang", use: "401: coba login. 403: login ulang tidak akan membantu" },
 	]}
 />
 
@@ -12,7 +15,7 @@
 	steps={[
 		{ from: "Client", to: "API", text: "DELETE /products/42" },
 		{ from: "API", to: "Client", failed: true, text: "Tidak ada sesi login? 401." },
-		{ from: "API", to: "Client", failed: true, text: "Login, tapi bukan pemilik dan tidak punya izin? 403, atau 404 agar keberadaannya tidak bocor." },
+		{ from: "API", to: "Client", failed: true, text: "Login, tapi tidak punya izin? 403, karena produknya memang tampil di katalog. Untuk pesanan orang lain: 404." },
 		{ from: "API", to: "Client", text: "Berhasil dihapus: 204 No Content." },
 	]}
 />
@@ -35,7 +38,7 @@
 <AiPrompt
 	text={`Periksa status code di API [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - 200 untuk berhasil, 201 untuk data baru, 204 untuk berhasil tanpa isi.
-- 400 untuk format request salah, 422 untuk validasi gagal, 401 untuk belum login, 403 untuk tidak punya izin, 404 untuk tidak ditemukan atau bukan milik pengguna, 409 untuk bentrok, 429 untuk rate limit.
+- 400 untuk format request salah, 422 untuk validasi gagal, 401 untuk belum login, 403 untuk tidak punya izin, 404 untuk tidak ditemukan atau data yang tidak boleh diketahui pengguna itu, 409 untuk bentrok, 429 untuk rate limit.
 - 500 hanya untuk error tak terduga dari server, dan detail error tidak dikirim ke client.
 - Tidak ada respons 200 yang sebenarnya gagal.
 Tunjukkan endpoint yang status code-nya keliru dan perbaikannya.`}

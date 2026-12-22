@@ -4,6 +4,10 @@
 		{ when: "Proses yang berat", use: "Simpan event, balas 2xx cepat, proses lewat queue" },
 		{ when: "Mengirim webhook sendiri", use: "Tanda tangan HMAC, timestamp, ID event, dan retry" },
 		{ when: "Go", use: "Body mentah dengan io.ReadAll, HMAC dengan crypto/hmac, bandingkan dengan hmac.Equal (atau SDK resmi seperti stripe-go)" },
+		{ when: "Midtrans", use: "signature_key di dalam body: SHA512 dari order_id, status_code, gross_amount, dan server key" },
+		{ when: "Xendit", use: "Bandingkan header x-callback-token dengan token di dashboard" },
+		{ when: "Laravel, NestJS, atau Next.js", use: "Butuh body mentah: getContent(), rawBody: true, atau await request.text()" },
+		{ when: "Webhook tidak pernah datang", use: "Job yang menanyakan status pembayaran pending ke penyedia, misalnya setiap 15 menit" },
 	]}
 />
 
@@ -11,7 +15,7 @@
 	nodes={["Penyedia", "Endpoint", "Queue"]}
 	steps={[
 		{ from: "Penyedia", to: "Endpoint", text: "POST /webhooks/payment dengan header tanda tangan." },
-		{ from: "Endpoint", text: "Hitung tanda tangan dari body mentah dan secret, lalu bandingkan. Cek juga timestamp." },
+		{ from: "Endpoint", text: "Hitung tanda tangan sesuai cara penyedianya, lalu bandingkan. Cek juga timestamp kalau ada." },
 		{ from: "Endpoint", to: "Penyedia", failed: true, text: "Tanda tangan tidak cocok? Tolak dengan 400." },
 		{ from: "Endpoint", to: "Queue", text: "Event ID sudah pernah diproses? Abaikan. Kalau belum, masukkan ke queue." },
 		{ from: "Endpoint", to: "Penyedia", text: "Balas 200 secepatnya." },
@@ -21,7 +25,8 @@
 <DoDont
 	dos={[
 		"Verifikasi tanda tangan dari body mentah",
-		"Tolak event yang timestamp-nya terlalu lama",
+		"Cocokkan jumlah uang dan ID pesanan dengan database, bukan hanya statusnya",
+		"Kebal urutan: event lama yang datang belakangan tidak memundurkan status",
 		"Simpan ID event untuk mencegah proses ganda",
 		"Balas cepat, proses berat lewat queue",
 		"Untuk status penting, cek ulang ke API penyedia",
@@ -38,7 +43,10 @@
 <AiPrompt
 	text={`Buatkan endpoint penerima webhook dari [Stripe / Midtrans / Xendit / layanan lain] di [Laravel / Next.js / NestJS / Go] dengan aturan berikut:
 - Verifikasi tanda tangan memakai body mentah dan secret dari environment variable, dengan cara resmi dari penyedia atau perbandingan waktu-konstan.
-- Tolak event dengan timestamp terlalu lama.
+- Jika penyedia mengirim timestamp, tolak event yang terlalu lama.
+- Cocokkan jumlah uang, mata uang, dan ID pesanan dengan data di database. Tidak cocok: jangan ubah status, kirim alert.
+- Event bisa datang terlambat atau tidak berurutan. Status hanya boleh berubah sesuai docs/rules.md.
+- Kalau gagal menyimpan event, balas 5xx supaya penyedia mengirim ulang.
 - Simpan ID event dengan UNIQUE supaya event yang sama tidak diproses dua kali.
 - Balas 2xx secepatnya dan proses isinya lewat queue.
 - Untuk perubahan status penting (misalnya pembayaran), cek ulang status ke API penyedia sebelum mengubah data.
@@ -49,5 +57,7 @@
 	items={[
 		{ title: "Stripe Webhooks", url: "https://docs.stripe.com/webhooks" },
 		{ title: "OWASP REST Security", url: "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html" },
+		{ title: "Midtrans: HTTP Notification", url: "https://docs.midtrans.com/docs/https-notification-webhooks" },
+		{ title: "Xendit: Webhooks", url: "https://docs.xendit.co/docs/handling-webhooks" },
 	]}
 />

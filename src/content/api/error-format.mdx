@@ -4,6 +4,8 @@
 		{ when: "Validasi gagal", use: "Tambahkan errors per field: { email: [\"Format email salah\"] }" },
 		{ when: "Laravel / NestJS", use: "Atur di exception handler atau exception filter global" },
 		{ when: "Go", use: "Satu fungsi writeProblem yang menulis application/problem+json, dipakai semua handler" },
+		{ when: "Next.js", use: "Satu fungsi pembungkus untuk Route Handler, dan nilai balik yang seragam untuk Server Action" },
+		{ when: "Membaca error di frontend", use: "Cek code, bukan kalimatnya. Kalimat boleh berubah kapan saja" },
 	]}
 />
 
@@ -17,11 +19,40 @@
 	]}
 />
 
+<Deliverable
+	file="docs/errors.md"
+	text={`# Marketplace: format error
+Content-Type: application/problem+json (RFC 9457). code, errors, dan requestId adalah tambahan kita.
+
+{
+  "type": "about:blank",
+  "title": "Stok tidak cukup",
+  "status": 422,
+  "detail": "Kopi Robusta 250 g tinggal 2.",
+  "code": "out_of_stock",
+  "errors": { "items.0.qty": ["Maksimal 2"] },
+  "requestId": "01JH8Z6V7Q"
+}
+
+| status | code              | Kapan                                  | Yang dilakukan frontend         |
+| ------ | ----------------- | -------------------------------------- | ------------------------------- |
+| 400    | bad_request       | JSON rusak, tanda tangan webhook salah | tampilkan pesan umum            |
+| 401    | unauthenticated   | belum login, sesi dicabut              | ke halaman masuk, lalu kembali  |
+| 403    | forbidden         | tidak punya izin                       | jelaskan, sembunyikan aksinya   |
+| 404    | not_found         | tidak ada, atau tidak boleh diketahui  | halaman tidak ditemukan         |
+| 409    | invalid_status    | statusnya sudah berubah                | muat ulang datanya              |
+| 409    | last_owner        | pemilik terakhir                       | minta tunjuk pemilik lain       |
+| 422    | validation_failed | input salah                            | tampilkan errors di dekat field |
+| 422    | out_of_stock      | stok kurang                            | tampilkan sisa stok             |
+| 429    | too_many_requests | melewati batas                         | tunggu sesuai Retry-After       |
+| 500    | internal_error    | tak terduga                            | pesan umum dan requestId        |`}
+/>
+
 <DoDont
 	dos={[
 		"Satu bentuk error untuk semua endpoint",
 		"Pesan yang bisa dipahami dan ditindaklanjuti pengguna",
-		"Kode error yang stabil untuk dicek aplikasi, misalnya \"email_taken\"",
+		"Kode error yang stabil untuk dicek aplikasi, misalnya \"out_of_stock\"",
 		"ID request di respons dan di log",
 		"Detail hanya di log server",
 	]}

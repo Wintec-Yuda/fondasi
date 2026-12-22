@@ -4,6 +4,10 @@
 		{ when: "Data yang tidak boleh ganda secara alami", use: "UNIQUE constraint, misalnya (user_id, external_id)" },
 		{ when: "Form di browser", use: "Matikan tombol saat dikirim, tetap dijaga di server" },
 		{ when: "Go", use: "Middleware yang membaca Idempotency-Key dan menyimpannya dengan UNIQUE (user_id, key)" },
+		{ when: "Hanya satu atau dua endpoint", use: "Cukup kolom idempotency_key di tabelnya, UNIQUE bersama user_id. Request kedua mengembalikan data yang sudah ada" },
+		{ when: "Banyak endpoint", use: "Tabel idempotency_keys tersendiri, berisi hash isi request dan responsnya" },
+		{ when: "Laravel, NestJS, atau Next.js", use: "Middleware atau interceptor untuk cara kedua. Cara pertama cukup di service" },
+		{ when: "Kapan client membuat kunci baru", use: "Saat halaman checkout dibuka atau isinya berubah, bukan setiap tombol ditekan" },
 	]}
 />
 
@@ -37,9 +41,10 @@
 	text={`Tambahkan idempotency ke endpoint [nama endpoint, misalnya POST /orders] di [Laravel / Next.js / NestJS / Go] dengan aturan berikut:
 - Client mengirim header Idempotency-Key (UUID) untuk setiap aksi.
 - Server menyimpan kunci beserta user_id, hash isi request, status, dan respons, dengan UNIQUE pada (user_id, kunci).
-- Request dengan kunci yang sama dan isi sama mendapat respons yang tersimpan. Isi berbeda ditolak dengan 422 atau 409.
+- Request dengan kunci yang sama dan isi sama mendapat respons yang tersimpan. Isi berbeda ditolak dengan 422.
 - Request yang masih diproses dengan kunci sama dibalas 409.
-- Kunci dihapus setelah 24 jam.
+- Hanya hasil yang berhasil yang disimpan. Kalau gagal validasi atau stok kurang, kunci yang sama boleh dicoba lagi.
+- Kunci dihapus setelah 24 jam, kecuali yang menempel di tabel datanya.
 - Proses pembuatan data dan penyimpanan kunci berada dalam satu transaksi.`}
 />
 

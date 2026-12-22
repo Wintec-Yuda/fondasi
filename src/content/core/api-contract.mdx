@@ -32,7 +32,7 @@
 	file="docs/api.md"
 	text={`# Marketplace: kontrak API (MVP)
 
-Auth: cookie sesi. Error: { "error": { "code": "...", "message": "...", "fields": {} } }
+Auth: cookie sesi. Error memakai RFC 9457, bentuk dan daftar code ada di docs/errors.md.
 Berlaku umum: 401 belum login, 422 input salah. Daftar memakai cursor, maksimal 50.
 Penjual = pemilik dan staf toko itu. Rincian izin dan balasan 403/404 ada di docs/permissions.md.
 
@@ -107,6 +107,7 @@ Penjual = pemilik dan staf toko itu. Rincian izin dan balasan 403/404 ada di doc
                 items:
                   type: array
                   minItems: 1
+                  maxItems: 50
                   items:
                     type: object
                     required: [product_id, qty]

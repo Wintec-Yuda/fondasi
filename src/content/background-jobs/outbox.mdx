@@ -1,0 +1,82 @@
+<QuickPick
+	items={[
+		{ when: "Masalahnya", use: "Data tersimpan, lalu server mati sebelum job masuk antrean. Email atau refund itu tidak pernah terjadi" },
+		{ when: "Antrean di PostgreSQL", use: "Masukkan job di transaksi yang sama. Selesai, tidak perlu cara lain: pg-boss, River, atau driver database di Laravel" },
+		{ when: "Antrean di Redis atau SQS", use: "Tulis dulu ke tabel outbox di transaksi yang sama, lalu worker memindahkannya ke antrean" },
+		{ when: "Job yang boleh hilang", use: "Tidak perlu. Dispatch setelah commit sudah cukup, misalnya untuk statistik" },
+		{ when: "Yang pasti perlu", use: "Refund, pencairan, dan email yang ditunggu orang" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Tidak ada yang hilang"
+	nodes={["Aplikasi", "Database", "Pengirim", "Queue"]}
+	steps={[
+		{ from: "Aplikasi", to: "Database", text: "Satu transaksi: pesanan jadi cancelled, dan satu baris di outbox: refund pembayaran 7." },
+		{ from: "Aplikasi", text: "Server mati tepat setelah COMMIT. Barisnya sudah aman di database." },
+		{ from: "Pengirim", to: "Database", text: "Setiap beberapa detik: ambil baris yang belum terkirim, dengan FOR UPDATE SKIP LOCKED." },
+		{ from: "Pengirim", to: "Queue", text: "Masukkan ke antrean, lalu tandai terkirim." },
+		{ from: "Pengirim", text: "Mati di antara keduanya? Baris itu dikirim lagi, jadi job-nya harus aman diulang." },
+		{ from: "Aplikasi", to: "Queue", failed: true, text: "Tanpa outbox: COMMIT berhasil, dispatch tidak sempat. Uang pembeli tidak pernah kembali." },
+	]}
+/>
+
+<Deliverable
+	file="outbox.sql"
+	text={`CREATE TABLE outbox (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  job text NOT NULL,
+  payload jsonb NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  sent_at timestamptz
+);
+CREATE INDEX outbox_unsent ON outbox (id) WHERE sent_at IS NULL;
+
+-- Di transaksi yang sama dengan perubahan datanya
+BEGIN;
+UPDATE payments SET status = 'refund_pending' WHERE id = $1 AND status = 'paid';
+INSERT INTO outbox (job, payload) VALUES ('refund-payment', jsonb_build_object('payment_id', $1));
+COMMIT;
+
+-- Pengirim, boleh jalan di beberapa server sekaligus
+BEGIN;
+SELECT id, job, payload FROM outbox
+WHERE sent_at IS NULL
+ORDER BY id LIMIT 100
+FOR UPDATE SKIP LOCKED;
+-- kirim ke antrean, pakai outbox.id sebagai ID job
+UPDATE outbox SET sent_at = now() WHERE id = ANY($1);
+COMMIT;`}
+/>
+
+<DoDont
+	dos={[
+		"Pilih antrean di database kalau belum butuh Redis",
+		"ID outbox dipakai sebagai ID job, supaya tidak masuk dua kali",
+		"Alert kalau ada baris yang belum terkirim lebih dari 5 menit",
+		"Hapus baris yang sudah terkirim setelah beberapa hari",
+	]}
+	donts={[
+		"Menganggap dispatch setelah commit tidak mungkin hilang",
+		"Dispatch di dalam transaksi ke Redis, karena job bisa jalan sebelum datanya tersimpan",
+		"Menaruh data pribadi di payload, cukup ID-nya",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa job penting di aplikasi [Laravel / Next.js / NestJS / Go] saya yang bisa hilang, dengan aturan berikut:
+- Cari tempat data disimpan lalu job di-dispatch. Jelaskan apa yang terjadi kalau server mati di antaranya.
+- Untuk job penting (refund, pencairan, email transaksional), pilih: antrean berbasis database yang job-nya masuk di transaksi yang sama, atau tabel outbox.
+- Jika memakai outbox: tulis di transaksi yang sama, pengirim memakai FOR UPDATE SKIP LOCKED, dan ID outbox menjadi ID job.
+- Semua job tetap harus aman dijalankan dua kali.
+- Tambahkan alert untuk baris yang terlalu lama belum terkirim, dan pembersihan baris lama.
+- Buat tes yang mensimulasikan server mati setelah commit.`}
+/>
+
+<Sources
+	items={[
+		{ title: "AWS: Transactional outbox", url: "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html" },
+		{ title: "pg-boss", url: "https://github.com/timgit/pg-boss" },
+		{ title: "River: Transactional enqueueing", url: "https://riverqueue.com/docs/transactional-enqueueing" },
+	]}
+/>

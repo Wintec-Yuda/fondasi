@@ -1,0 +1,58 @@
+<QuickPick
+	items={[
+		{ when: "Setiap panggilan keluar", use: "Batas waktu. fetch di Node.js menunggu sangat lama kalau tidak dibatasi: AbortSignal.timeout(5000)" },
+		{ when: "Boleh diulang otomatis", use: "GET, dan POST yang memakai idempotency key. Untuk error jaringan, 429, dan 5xx" },
+		{ when: "Jangan diulang", use: "400, 401, 403, 422. Hasilnya akan sama" },
+		{ when: "Layanannya sedang mati", use: "Berhenti memanggil sebentar (circuit breaker), lalu tampilkan jalan lain ke pengguna" },
+		{ when: "Prosesnya boleh menyusul", use: "Pindahkan ke job, jangan ditunggu di request" },
+		{ when: "Laravel", use: "Http::timeout(5)->retry(3, 200, throw: false)" },
+		{ when: "NestJS atau Next.js", use: "Satu file client per layanan, berisi batas waktu, header, dan pemetaan error" },
+		{ when: "Go", use: "http.Client dengan Timeout, dan ctx dari request diteruskan. http.DefaultClient tidak punya batas waktu" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Payment gateway lambat"
+	nodes={["Pengguna", "Server", "Gateway"]}
+	steps={[
+		{ from: "Pengguna", to: "Server", text: "Menekan Bayar." },
+		{ from: "Server", to: "Gateway", text: "Buat pembayaran, dengan batas 5 detik dan idempotency key dari ID pembayaran." },
+		{ from: "Gateway", failed: true, text: "Tidak menjawab. Tanpa batas waktu, request menumpuk sampai seluruh aplikasi macet." },
+		{ from: "Server", to: "Gateway", text: "Coba sekali lagi dengan key yang sama, supaya tidak jadi dua tagihan." },
+		{ from: "Server", to: "Pengguna", text: "Masih gagal: \"Pembayaran belum bisa dibuat. Pesananmu tersimpan, coba lagi sebentar.\"" },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Satu file per layanan luar, supaya mudah diganti dan dipalsukan saat test",
+		"Periksa isi balasannya dengan skema, jangan percaya bentuknya",
+		"Catat lama, status, dan ID request dari layanan itu",
+		"Pakai akun uji coba (sandbox) di development dan staging",
+	]}
+	donts={[
+		"Memanggil layanan luar di dalam transaksi database",
+		"Mengulang POST tanpa idempotency key",
+		"Menganggap timeout berarti gagal, padahal bisa saja sudah diproses",
+		"Menampilkan error mentah dari layanan luar ke pengguna",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa semua panggilan ke layanan luar di aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
+- Setiap panggilan punya batas waktu yang jelas. Sebutkan angkanya per layanan.
+- Pengulangan otomatis hanya untuk error jaringan, 429, dan 5xx, paling banyak 3 kali dengan jeda makin lama ditambah acak. POST hanya diulang jika memakai idempotency key.
+- Timeout pada pembayaran dianggap "belum diketahui": cek statusnya dulu, jangan langsung dianggap gagal.
+- Kode untuk satu layanan dikumpulkan di satu file. Balasannya divalidasi dengan skema.
+- Tidak ada panggilan keluar di dalam transaksi database.
+- Untuk setiap layanan, jelaskan apa yang dilihat pengguna saat layanan itu mati.
+Tunjukkan panggilan yang sebelumnya belum aman.`}
+/>
+
+<Sources
+	items={[
+		{ title: "AWS: Timeouts, retries, and backoff with jitter", url: "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/" },
+		{ title: "MDN AbortSignal.timeout", url: "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static" },
+		{ title: "Go net/http Client", url: "https://pkg.go.dev/net/http#Client" },
+	]}
+/>

@@ -186,4 +186,56 @@ Jika proyek punya docs/schema.dbml atau docs/rules.md, nama tabel, kolom, dan st
 - Satu pool untuk seluruh aplikasi. Di serverless, lewat pooler mode transaction.
 - Migrasi dan backup memakai koneksi langsung.
 `,
+	api: `# Aturan API
+
+Sumber: Fondasi (https://fondasi.vercel.app/api), merangkum RFC 9110, RFC 9457, dan OWASP REST Security.
+Terapkan aturan ini setiap kali menulis atau mengubah endpoint, webhook, atau panggilan ke layanan luar.
+Jika proyek punya docs/api.md, docs/errors.md, atau openapi.yaml, perubahan ditulis di sana dulu, baru di kode.
+
+## Bentuk
+- URL kata benda jamak. Aksi bisnis memakai POST /orders/{id}/cancel. GET tidak pernah mengubah data.
+- Penamaan field mengikuti yang sudah ada di proyek. Uang sebagai angka bulat, waktu ISO 8601 dalam UTC.
+- Respons hanya memuat field yang dipilih. Jangan mengirim baris database apa adanya.
+- Daftar selalu memakai pagination dengan batas maksimal.
+
+## Status dan error
+- 200, 201, 202, 204 untuk berhasil. 400 format rusak, 401 belum login, 403 tanpa izin, 404 tidak ada atau tidak boleh diketahui, 409 status bentrok, 422 validasi, 429 terlalu sering, 500 tak terduga.
+- Error memakai application/problem+json dengan code yang stabil, errors per field, dan requestId.
+- Stack trace, SQL, dan path file hanya masuk log.
+
+## Request
+- Params, query, dan body divalidasi dengan skema. Field asing dibuang, dan hanya hasil parse yang dipakai.
+- Harga, total, dan pemilik tidak diterima dari request.
+- POST yang membuat pesanan, pembayaran, atau pencairan wajib memakai Idempotency-Key dengan UNIQUE di database.
+
+## Webhook
+- Verifikasi tanda tangan dengan cara resmi penyedianya, dari body mentah jika itu yang diminta.
+- Cocokkan jumlah uang dan ID pesanan. Event ganda dibalas 200 tanpa diproses lagi, dan event yang datang terlambat tidak memundurkan status.
+- Balas cepat. Gagal menyimpan dibalas 5xx supaya dikirim ulang.
+
+## Panggilan keluar
+- Selalu ada batas waktu. Ulangi hanya untuk error jaringan, 429, dan 5xx, dengan jeda makin lama. POST diulang hanya dengan idempotency key.
+- Tidak ada panggilan keluar di dalam transaksi database.
+
+## Perubahan
+- Utamakan menambah. Menghapus, mengganti nama, atau mengubah arti field berarti versi baru.
+`,
+	"background-jobs": `# Aturan background job
+
+Sumber: Fondasi (https://fondasi.vercel.app/background-jobs), merangkum dokumentasi AWS, BullMQ, River, dan Vercel.
+Terapkan aturan ini setiap kali menulis job, cron, atau kode yang memicunya.
+Jika proyek punya docs/jobs.md, job baru ditambahkan ke sana dulu.
+
+- Pindahkan ke job semua yang lebih dari 1 sampai 2 detik atau bergantung pada layanan luar.
+- Isi job hanya ID. Data terbaru diambil di dalam job.
+- Anggap setiap job bisa jalan dua kali. Pakai UNIQUE, syarat status asal, atau idempotency key ke layanan luar.
+- Saldo dan stok tidak ditambah begitu saja: catat satu baris per kejadian dengan kunci unik.
+- Job penting (refund, pencairan, email transaksional) dimasukkan di transaksi yang sama dengan datanya, lewat antrean berbasis database atau outbox. Job lain di-dispatch setelah commit.
+- Setiap job punya timeout, batas percobaan, dan jeda makin lama ditambah acak. Error yang tidak akan sembuh langsung digagalkan.
+- Job yang gagal permanen disimpan, bisa dijalankan ulang, dan memicu alert.
+- Job berjadwal mengambil semua yang sudah lewat batas, per kelompok kecil, dan hanya satu yang jalan pada satu waktu.
+- Jadwal ditulis di kode dengan zona waktu yang jelas. Endpoint cron dilindungi secret.
+- Di serverless, jangan menjalankan pekerjaan setelah respons tanpa queue atau after().
+- Worker di-restart setiap deploy, dan perubahan isi job harus tetap bisa membaca job lama.
+`,
 };

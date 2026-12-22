@@ -4,6 +4,8 @@
 		{ when: "BullMQ", use: "attempts dan backoff: { type: \"exponential\" }" },
 		{ when: "SQS", use: "maxReceiveCount dan dead-letter queue" },
 		{ when: "Go", use: "Asynq: asynq.MaxRetry, job gagal permanen diarsipkan. River: MaxAttempts dengan backoff bawaan" },
+		{ when: "NestJS", use: "Sama dengan BullMQ. Lempar UnrecoverableError untuk langsung berhenti" },
+		{ when: "API membalas 429", use: "Ikuti Retry-After, jangan jeda sendiri" },
 	]}
 />
 
@@ -24,6 +26,7 @@
 		"Job gagal disimpan dan bisa dijalankan ulang",
 		"Alert saat ada job gagal permanen",
 		"Langsung gagalkan error yang tidak akan sembuh, misalnya data tidak valid",
+		"Timeout job lebih pendek daripada waktu antrean menganggapnya hilang, supaya tidak dikerjakan dua worker",
 	]}
 	donts={[
 		"Retry tanpa batas",

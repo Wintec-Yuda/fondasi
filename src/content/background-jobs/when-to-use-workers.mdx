@@ -4,6 +4,9 @@
 		{ when: "Node.js dengan server sendiri", use: "BullMQ dengan Redis" },
 		{ when: "Serverless (Vercel)", use: "Inngest, Trigger.dev, atau Upstash QStash" },
 		{ when: "Go", use: "Asynq (Redis) atau River (PostgreSQL). Goroutine biasa tidak cukup karena hilang saat restart" },
+		{ when: "Satu server, belum punya Redis", use: "Antrean di PostgreSQL: driver database (Laravel), pg-boss (Node.js), River (Go). Cukup untuk ribuan job per jam" },
+		{ when: "NestJS", use: "@nestjs/bullmq dengan Redis, dijalankan sebagai proses terpisah dari API" },
+		{ when: "Next.js: pekerjaan kecil setelah respons", use: "after(). Tidak diulang kalau gagal, jadi hanya untuk hal yang boleh hilang" },
 	]}
 />
 

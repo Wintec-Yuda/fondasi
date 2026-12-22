@@ -1,0 +1,85 @@
+<QuickPick
+	items={[
+		{ when: "Kapan dibuat", use: "Setelah docs/rules.md jadi. Setiap kata \"otomatis\" dan \"setelah X jam\" di sana adalah satu job" },
+		{ when: "Dipicu kejadian", use: "Email, refund, resize foto. Masuk antrean saat datanya berubah" },
+		{ when: "Dipicu waktu", use: "Batas bayar, batas kirim, bersih-bersih. Dicek berkala" },
+		{ when: "Batas waktu per pesanan", use: "Cek berkala lewat query lebih tahan banting daripada satu timer untuk setiap pesanan" },
+		{ when: "Terlambat jalan", use: "Tidak apa-apa selama query-nya memakai \"sudah lewat 24 jam\", bukan \"yang jatuh tempo hari ini\"" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Batas bayar 24 jam"
+	nodes={["Scheduler", "Worker", "Database"]}
+	steps={[
+		{ from: "Scheduler", to: "Worker", text: "Setiap 5 menit: cek pesanan yang lewat batas bayar." },
+		{ from: "Worker", to: "Database", text: "Ambil 100 pesanan awaiting_payment yang lebih tua dari 24 jam." },
+		{ from: "Worker", to: "Database", text: "Ubah satu per satu ke cancelled, dengan syarat statusnya masih awaiting_payment, dan kembalikan stoknya." },
+		{ from: "Database", to: "Worker", text: "Nol baris berubah? Pembeli baru saja membayar. Lewati, jangan kembalikan stok." },
+		{ from: "Scheduler", text: "Server mati dua jam: putaran berikutnya tetap menemukan semua yang terlewat." },
+		{ from: "Worker", failed: true, text: "Timer per pesanan di memori: hilang semua saat server restart." },
+	]}
+/>
+
+<Deliverable
+	file="docs/jobs.md"
+	text={`# Marketplace: daftar job
+
+## Dipicu kejadian
+| Job            | Kapan                        | Aman diulang karena                | Percobaan |
+| -------------- | ---------------------------- | ---------------------------------- | --------- |
+| send-email     | lihat docs/messages.md       | idempotency key ke layanan email   | 5         |
+| refund-payment | payments jadi refund_pending | idempotency key dari payments.id   | 10        |
+| resize-image   | foto selesai diunggah        | menimpa file dengan nama yang sama | 3         |
+
+## Dipicu waktu
+| Job                     | Jadwal          | Yang diambil                                    | Akibat                                   |
+| ----------------------- | --------------- | ----------------------------------------------- | ---------------------------------------- |
+| expire-unpaid-orders    | tiap 5 menit    | awaiting_payment lewat 24 jam                   | cancelled, stok kembali                  |
+| cancel-unshipped-orders | tiap jam        | paid lewat 3 hari                               | cancelled, stok kembali, refund_pending  |
+| complete-shipped-orders | tiap jam        | shipped lewat 7 hari                            | completed, uang masuk saldo toko         |
+| check-pending-payments  | tiap 15 menit   | payments pending lebih dari 15 menit            | tanya gateway, untuk webhook yang hilang |
+| delete-pending-accounts | tiap hari 02.00 | akun pending lewat 7 hari                       | dihapus                                  |
+| purge-deleted-accounts  | tiap hari 02.00 | akun deleted lewat 7 hari                       | identitas disamarkan                     |
+| delete-unused-files     | tiap hari 03.00 | foto tidak dirujuk lewat 30 hari                | dihapus dari bucket                      |
+| check-balance           | tiap hari 04.00 | jumlah saldo dibanding pembayaran dan pencairan | alert kalau tidak cocok                  |
+
+Jam dalam WIB. Setiap job mencatat kapan terakhir berhasil, dan alert menyala kalau terlewat dua kali.
+Angka 24 jam, 3 hari, dan 7 hari sama dengan docs/rules.md. Ubah di sana dulu.`}
+/>
+
+<DoDont
+	dos={[
+		"Satu tabel untuk semua job, termasuk siapa yang memicunya",
+		"Ambil sedikit demi sedikit, misalnya 100 baris sekali jalan",
+		"Setiap perubahan status memakai syarat status asalnya",
+		"Job uang dicek ulang oleh job lain yang mencocokkan jumlahnya",
+	]}
+	donts={[
+		"Satu timer di memori untuk setiap pesanan",
+		"Query \"yang dibuat kemarin\", yang melewatkan data kalau job absen sehari",
+		"Satu job besar yang gagal semua karena satu baris rusak",
+		"Mengubah batas waktu di kode tanpa mengubah docs/rules.md",
+	]}
+/>
+
+<AiPrompt
+	text={`Dari dokumen berikut, susun daftar background job aplikasi saya: [tempel docs/rules.md dan docs/api.md]
+
+Aturan:
+- Setiap perpindahan status "oleh sistem" dan setiap batas waktu menjadi satu job.
+- Pisahkan yang dipicu kejadian dan yang dipicu waktu.
+- Untuk setiap job tulis: pemicu, data yang diambil, akibatnya, kenapa aman dijalankan dua kali, jumlah percobaan, dan apa yang terjadi kalau terlambat.
+- Job berjadwal mengambil semua yang sudah lewat batas, bukan yang jatuh tempo hari ini saja.
+- Perubahan status memakai syarat status asalnya, supaya tidak menimpa aksi pengguna di saat yang sama.
+- Tambahkan job pengecek untuk webhook yang hilang dan saldo yang tidak cocok.
+Keluarkan docs/jobs.md. Tanyakan batas waktu yang belum ada di dokumen.`}
+/>
+
+<Sources
+	items={[
+		{ title: "PostgreSQL: SKIP LOCKED", url: "https://www.postgresql.org/docs/current/sql-select.html" },
+		{ title: "Vercel Cron: batas per paket", url: "https://vercel.com/docs/cron-jobs/usage-and-pricing" },
+		{ title: "River: Periodic jobs", url: "https://riverqueue.com/docs/periodic-jobs" },
+	]}
+/>

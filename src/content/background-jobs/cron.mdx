@@ -1,9 +1,12 @@
 <QuickPick
 	items={[
 		{ when: "Laravel", use: "Schedule di routes/console.php, satu cron: php artisan schedule:run tiap menit" },
-		{ when: "Next.js di Vercel", use: "Vercel Cron memanggil Route Handler yang dilindungi CRON_SECRET" },
+		{ when: "Next.js di Vercel", use: "Vercel Cron memanggil Route Handler yang dilindungi CRON_SECRET. Paket Hobby hanya sekali sehari, dan yang gagal tidak diulang" },
 		{ when: "Node.js dengan worker", use: "Job berulang di BullMQ, atau Inngest/Trigger.dev" },
 		{ when: "Go", use: "Periodic job di River atau Scheduler di Asynq. robfig/cron hanya jika satu instance" },
+		{ when: "Butuh tiap beberapa menit di paket gratis", use: "pg_cron di Supabase, atau QStash yang memanggil endpoint-mu" },
+		{ when: "NestJS", use: "@nestjs/schedule untuk satu instance. Lebih dari satu: job berulang di BullMQ" },
+		{ when: "Zona waktu", use: "Vercel memakai UTC. Jam 02.00 WIB ditulis 0 19 * * *, di hari sebelumnya" },
 	]}
 />
 
@@ -24,6 +27,7 @@
 		"Endpoint cron dilindungi secret",
 		"Catat kapan terakhir berhasil, dan alert jika terlewat",
 		"Sadari zona waktu (UTC atau WIB)",
+		"Ambil semua yang sudah lewat batas, jadi jadwal yang terlewat otomatis terkejar",
 	]}
 	donts={[
 		"Satu cron yang memproses jutaan data dalam satu kali jalan",

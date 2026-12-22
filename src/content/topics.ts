@@ -118,9 +118,10 @@ export const topics: Topic[] = [
 			{ slug: "status-codes", title: "Status code", summary: "2xx berhasil, 4xx salah client (401 belum login, 403 tanpa izin, 422 validasi), 5xx salah server.", level: "required", ready: true },
 			{ slug: "error-format", title: "Format error", summary: "Satu bentuk error untuk semua endpoint (RFC 9457). Detail teknis hanya di log, bukan di respons.", level: "important", ready: true },
 			{ slug: "request-validation", title: "Validasi request", summary: "Params, query, dan body di-parse dengan skema, lalu hanya data hasil parse yang dipakai.", level: "required", ready: true },
-			{ slug: "versioning", title: "Versioning", summary: "Utamakan perubahan yang kompatibel. Versi baru hanya untuk perubahan yang merusak klien lama.", level: "advanced", ready: true },
 			{ slug: "idempotency", title: "Idempotency", summary: "Request yang diulang dengan Idempotency-Key yang sama tidak membuat pesanan atau pembayaran ganda.", level: "important", ready: true },
 			{ slug: "webhooks", title: "Webhook", summary: "Verifikasi tanda tangan dari body mentah, cegah event ganda, balas cepat, dan proses lewat queue.", level: "important", ready: true },
+			{ slug: "calling-apis", title: "Memanggil API luar", summary: "Setiap panggilan keluar punya batas waktu, aturan kapan boleh diulang, dan rencana saat layanannya mati.", level: "required", ready: true },
+			{ slug: "versioning", title: "Versioning", summary: "Utamakan perubahan yang kompatibel. Versi baru hanya untuk perubahan yang merusak klien lama.", level: "advanced", ready: true },
 		],
 	},
 	{
@@ -129,10 +130,12 @@ export const topics: Topic[] = [
 		summary: "Pekerjaan yang dikerjakan di belakang layar supaya pengguna tidak menunggu.",
 		subtopics: [
 			{ slug: "when-to-use-workers", title: "Kapan butuh worker", summary: "Proses yang lebih dari 1–2 detik atau bergantung pada layanan luar dipindah ke worker lewat queue.", level: "required", ready: true },
+			{ slug: "job-list", title: "Daftar job", summary: "Setiap kata \"otomatis\" di aturan bisnis menjadi satu job: pemicunya, akibatnya, dan kenapa aman diulang.", level: "required", ready: true },
 			{ slug: "queues", title: "Queue", summary: "Aplikasi menaruh job di antrean, worker mengambil dan mengerjakannya. Dispatch setelah commit.", level: "important", ready: true },
+			{ slug: "outbox", title: "Outbox", summary: "Data dan job disimpan dalam satu transaksi, supaya refund atau email tidak hilang saat server mati.", level: "advanced", ready: true },
 			{ slug: "retries", title: "Retry & dead letter", summary: "Ulangi job gagal dengan jeda makin lama dan batas percobaan, lalu pindahkan ke dead letter dengan alert.", level: "important", ready: true },
+			{ slug: "idempotent-jobs", title: "Job idempoten", summary: "Anggap setiap job bisa jalan dua kali, jadi cek apakah sudah dikerjakan dan pakai upsert.", level: "required", ready: true },
 			{ slug: "cron", title: "Cron & scheduler", summary: "Jadwal ditulis di kode, hanya satu instance yang jalan, dan ada alert jika gagal atau terlewat.", level: "important", ready: true },
-			{ slug: "idempotent-jobs", title: "Job idempoten", summary: "Anggap setiap job bisa jalan dua kali, jadi cek apakah sudah dikerjakan dan pakai upsert.", level: "advanced", ready: true },
 		],
 	},
 	{
