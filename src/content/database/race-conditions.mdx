@@ -4,6 +4,9 @@
 		{ when: "Baca, hitung, lalu tulis", use: "SELECT … FOR UPDATE di dalam transaksi" },
 		{ when: "Form edit yang dibuka lama", use: "Optimistic lock dengan kolom version" },
 		{ when: "Go", use: "Update atomik lalu cek RowsAffected(). FOR UPDATE di dalam tx" },
+		{ when: "Mengubah status", use: "UPDATE orders SET status = 'shipped' WHERE id = ? AND status = 'paid'. Nol baris berarti 409" },
+		{ when: "Dua job mengambil baris yang sama", use: "SELECT … FOR UPDATE SKIP LOCKED" },
+		{ when: "Total dari banyak baris (saldo)", use: "Kunci satu baris induknya dulu, misalnya tokonya, baru jumlahkan" },
 	]}
 />
 

@@ -4,11 +4,13 @@
 		{ when: "Tidak boleh ganda (email, slug, kode)", use: "UNIQUE, atau unique gabungan seperti (store_id, sku)" },
 		{ when: "Aturan nilai (stok, harga, rating)", use: "CHECK, misalnya CHECK (stock >= 0) dan CHECK (rating BETWEEN 1 AND 5)" },
 		{ when: "Merujuk tabel lain", use: "FOREIGN KEY dengan ON DELETE yang dipilih sengaja: RESTRICT, CASCADE, atau SET NULL" },
-		{ when: "Uang", use: "bigint dalam rupiah atau sen, atau numeric(12,2). Jangan float" },
+		{ when: "Uang", use: "bigint dalam rupiah, atau numeric(12,2). Jangan float. int biasa berhenti di Rp2,1 miliar" },
 		{ when: "Waktu", use: "timestamptz, disimpan dalam UTC" },
 		{ when: "Status (pending, paid, shipped)", use: "Enum atau text dengan CHECK, bukan teks bebas" },
 		{ when: "Data bentuk bebas yang jarang dicari", use: "JSONB, tapi kolom penting tetap kolom biasa" },
 		{ when: "Go", use: "Tulis migrasi SQL, lalu sqlc membuat kode Go yang type-safe dari skemanya" },
+		{ when: "Node.js dan bigint", use: "Driver mengirim bigint sebagai teks, Prisma sebagai BigInt. Ubah ke number di satu tempat, dan jangan menjumlahkan teks" },
+		{ when: "Aturan yang butuh melihat baris lain", use: "Unique index parsial, misalnya hanya satu pembayaran paid per pesanan" },
 	]}
 />
 
@@ -23,6 +25,59 @@
 	]}
 />
 
+<Deliverable
+	file="migrations/001_marketplace.sql"
+	text={`-- Potongan dari docs/schema.dbml, ditambah aturan yang dijaga database.
+CREATE TABLE stores (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text NOT NULL CHECK (char_length(name) BETWEEN 3 AND 60),
+  shipping_fee bigint NOT NULL CHECK (shipping_fee >= 0),
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE products (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  store_id uuid NOT NULL REFERENCES stores ON DELETE RESTRICT,
+  name text NOT NULL,
+  price bigint NOT NULL CONSTRAINT price_positive CHECK (price > 0),
+  stock int NOT NULL CONSTRAINT stock_not_negative CHECK (stock >= 0),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE orders (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL, -- REFERENCES users
+  store_id uuid NOT NULL REFERENCES stores ON DELETE RESTRICT,
+  status text NOT NULL DEFAULT 'awaiting_payment'
+    CHECK (status IN ('awaiting_payment', 'paid', 'shipped', 'completed', 'cancelled')),
+  subtotal bigint NOT NULL CHECK (subtotal > 0),
+  shipping_fee bigint NOT NULL CHECK (shipping_fee >= 0),
+  idempotency_key text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT one_order_per_key UNIQUE (user_id, idempotency_key)
+);
+
+CREATE TABLE order_items (
+  order_id uuid NOT NULL REFERENCES orders ON DELETE CASCADE,
+  product_id uuid NOT NULL REFERENCES products ON DELETE RESTRICT,
+  name text NOT NULL,
+  price bigint NOT NULL CHECK (price > 0),
+  qty int NOT NULL CHECK (qty > 0),
+  PRIMARY KEY (order_id, product_id)
+);
+
+CREATE TABLE payments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id uuid NOT NULL REFERENCES orders ON DELETE RESTRICT,
+  gateway_ref text NOT NULL UNIQUE,
+  amount bigint NOT NULL CHECK (amount > 0),
+  status text NOT NULL CHECK (status IN ('pending', 'paid', 'failed', 'refund_pending', 'refunded'))
+);
+-- Satu pesanan hanya boleh punya satu pembayaran yang berhasil.
+CREATE UNIQUE INDEX one_paid_payment ON payments (order_id) WHERE status = 'paid';`}
+/>
+
 <DoDont
 	dos={[
 		"Foreign key untuk setiap relasi, dengan ON DELETE yang disengaja",
@@ -31,6 +86,7 @@
 		"Uang disimpan sebagai integer (sen/rupiah) atau numeric",
 		"Waktu disimpan sebagai timestamptz (UTC)",
 		"Kolom created_at dan updated_at",
+		"Beri nama constraint, supaya error-nya bisa diterjemahkan jadi pesan yang jelas",
 	]}
 	donts={[
 		"Uang pakai float",

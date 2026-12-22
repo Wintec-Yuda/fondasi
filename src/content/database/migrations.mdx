@@ -4,6 +4,9 @@
 		{ when: "Prisma", use: "prisma migrate dev di laptop, prisma migrate deploy saat deploy" },
 		{ when: "Drizzle", use: "drizzle-kit generate, lalu drizzle-kit migrate" },
 		{ when: "Go", use: "golang-migrate atau goose, file SQL up dan down di repo" },
+		{ when: "NestJS", use: "Migrasi dari ORM-nya, dijalankan sebagai langkah deploy. Matikan synchronize milik TypeORM di production" },
+		{ when: "Menambah constraint di tabel besar", use: "ADD CONSTRAINT … NOT VALID dulu, lalu VALIDATE CONSTRAINT" },
+		{ when: "Kode baru bermasalah", use: "Kembalikan kodenya saja. Migrasi yang menambah tidak perlu dibatalkan, karena kode lama tetap jalan" },
 	]}
 />
 
@@ -25,6 +28,8 @@
 		"Perubahan besar dipecah: tambah, isi, pindah kode, hapus",
 		"Backup sebelum migrasi besar di production",
 		"Coba dulu di staging dengan data mirip production",
+		"Pasang lock_timeout pendek, supaya migrasi yang menunggu tidak menahan semua query lain",
+		"Mengisi data lama dilakukan bertahap, misalnya 1.000 baris sekali jalan",
 	]}
 	donts={[
 		"Mengubah tabel production langsung lewat dashboard",
@@ -47,5 +52,6 @@ Jelaskan urutan deploy untuk setiap tahap.`}
 	items={[
 		{ title: "Prisma Migrate", url: "https://www.prisma.io/docs/orm/prisma-migrate" },
 		{ title: "Martin Fowler: Parallel Change", url: "https://martinfowler.com/bliki/ParallelChange.html" },
+		{ title: "PostgreSQL: ALTER TABLE", url: "https://www.postgresql.org/docs/current/sql-altertable.html" },
 	]}
 />

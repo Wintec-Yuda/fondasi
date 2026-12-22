@@ -3,6 +3,11 @@
 		{ when: "Kolom di WHERE, JOIN, atau ORDER BY yang sering dipakai", use: "Index B-tree biasa" },
 		{ when: "Filter beberapa kolom sekaligus", use: "Index gabungan, kolom yang difilter dengan = ditaruh di depan" },
 		{ when: "Hanya sebagian baris yang dicari (misalnya deleted_at IS NULL)", use: "Partial index" },
+		{ when: "Pencarian LIKE '%kata%'", use: "Ekstensi pg_trgm dengan index GIN" },
+		{ when: "Foreign key", use: "PostgreSQL tidak membuatkannya otomatis. Tidak perlu kalau kolomnya sudah paling depan di index lain" },
+		{ when: "Laravel", use: "$table->index([...]). CONCURRENTLY butuh migrasi tanpa transaksi: $withinTransaction = false" },
+		{ when: "Prisma atau Drizzle", use: "@@index di skema. Untuk partial atau CONCURRENTLY, tulis SQL-nya di file migrasi" },
+		{ when: "CONCURRENTLY gagal di tengah", use: "Meninggalkan index invalid. Hapus dulu, baru buat ulang" },
 	]}
 />
 
@@ -14,6 +19,27 @@
 		{ from: "Database", text: "Dengan index di user_id: langsung lompat ke baris yang cocok (Index Scan)." },
 		{ from: "Database", to: "Query", text: "Cek dengan EXPLAIN ANALYZE untuk memastikan index terpakai." },
 	]}
+/>
+
+<Deliverable
+	file="migrations/002_indexes.sql"
+	text={`-- Satu index untuk satu pertanyaan yang memang sering diajukan aplikasi.
+
+-- GET /orders: pesanan milik pembeli, terbaru dulu
+CREATE INDEX orders_user_recent ON orders (user_id, created_at DESC, id DESC);
+
+-- GET /stores/{id}/orders?status=paid
+CREATE INDEX orders_store_status ON orders (store_id, status, created_at DESC, id DESC);
+
+-- Job batas waktu: pesanan yang belum dibayar lewat 24 jam
+CREATE INDEX orders_unpaid ON orders (created_at) WHERE status = 'awaiting_payment';
+
+-- GET /stores/{id}/products
+CREATE INDEX products_store ON products (store_id, created_at DESC, id DESC);
+
+-- Foreign key yang belum tertutup index lain
+CREATE INDEX order_items_product ON order_items (product_id);
+CREATE INDEX payments_order ON payments (order_id);`}
 />
 
 <DoDont

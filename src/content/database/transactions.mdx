@@ -4,6 +4,8 @@
 		{ when: "Prisma", use: "prisma.$transaction(async (tx) => { … })" },
 		{ when: "Drizzle", use: "db.transaction(async (tx) => { … })" },
 		{ when: "Go", use: "pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error { … }), atau db.BeginTx dengan defer tx.Rollback()" },
+		{ when: "NestJS", use: "Transaksi dari ORM-nya (Prisma, Drizzle, atau TypeORM), tx diteruskan ke setiap repository" },
+		{ when: "Deadlock (40P01) atau gagal serialisasi (40001)", use: "Ulangi seluruh transaksinya, paling banyak 3 kali" },
 	]}
 />
 
@@ -17,12 +19,46 @@
 	]}
 />
 
+<Deliverable
+	title="Contoh hasil: checkout satu transaksi"
+	file="checkout.sql"
+	text={`-- Membuat pesanan: $1 user, $2 toko, $3 idempotency key, $4 id produk[], $5 jumlah[]
+BEGIN;
+
+-- 1. Kunci produknya, selalu urut id, supaya dua pembeli tidak saling menunggu.
+SELECT id, name, price, stock FROM products
+WHERE id = ANY($4) AND store_id = $2
+ORDER BY id FOR UPDATE;
+-- Baris yang kembali kurang dari yang dipesan? ROLLBACK: ada produk dari toko lain (422).
+
+-- 2. Buat pesanan. Harga dan ongkir dibaca dari database, bukan dari request.
+INSERT INTO orders (user_id, store_id, idempotency_key, subtotal, shipping_fee)
+SELECT $1, $2, $3, sum(p.price * i.qty), max(s.shipping_fee)
+FROM unnest($4::uuid[], $5::int[]) AS i(product_id, qty)
+JOIN products p ON p.id = i.product_id
+JOIN stores s ON s.id = p.store_id AND s.status = 'active'
+HAVING count(*) > 0
+ON CONFLICT (user_id, idempotency_key) DO NOTHING
+RETURNING id;
+-- Tidak ada baris? ROLLBACK, lalu kirim pesanan lama dengan key itu, atau 422 jika tokonya nonaktif.
+
+-- 3. Kurangi stok. CHECK stock_not_negative menggagalkan semuanya kalau kurang (422).
+UPDATE products p SET stock = p.stock - i.qty
+FROM unnest($4::uuid[], $5::int[]) AS i(product_id, qty)
+WHERE p.id = i.product_id;
+
+-- 4. Simpan isi pesanan (nama dan harga disalin), stock_movements, dan order_events.
+COMMIT;
+-- 5. Sesudah COMMIT: antrekan email dan pembayaran.`}
+/>
+
 <DoDont
 	dos={[
 		"Bungkus perubahan yang saling terkait dalam satu transaksi",
 		"Transaksi sesingkat mungkin",
 		"Semua query di dalamnya memakai objek transaksi (tx)",
 		"Kirim email dan panggil API luar setelah COMMIT",
+		"Kunci banyak baris selalu dalam urutan yang sama, misalnya ORDER BY id, supaya tidak saling menunggu",
 	]}
 	donts={[
 		"Memanggil API pihak ketiga atau mengirim email di dalam transaksi",

@@ -5,6 +5,9 @@
 		{ when: "Laravel", use: "paginate() untuk offset, cursorPaginate() untuk cursor" },
 		{ when: "Go", use: "WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT $3" },
 		{ when: "Infinite scroll di React atau Vue", use: "useInfiniteQuery dari TanStack Query (ada versi React dan Vue)" },
+		{ when: "NestJS atau Next.js", use: "Prisma: cursor dan take. Drizzle atau SQL: bandingkan pasangan (created_at, id)" },
+		{ when: "Cursor di JavaScript", use: "Kirim created_at sebagai teks. Date hanya menyimpan milidetik, jadi baris di milidetik yang sama bisa terlewat" },
+		{ when: "Tombol berikutnya ada atau tidak", use: "Ambil 21 baris untuk halaman berisi 20. Baris ke-21 berarti masih ada" },
 	]}
 />
 
@@ -36,9 +39,11 @@
 <AiPrompt
 	text={`Tambahkan pagination ke endpoint [nama endpoint] di aplikasi [Laravel / Next.js / NestJS / Go] saya dengan aturan berikut:
 - Pakai cursor pagination berdasarkan (created_at, id) untuk daftar yang besar atau infinite scroll. Pakai offset hanya untuk tabel admin kecil yang butuh nomor halaman.
-- Ukuran halaman default 20 dengan batas maksimal 100 yang dikunci di server.
+- Ukuran halaman default 20 dengan batas maksimal 50 yang dikunci di server.
 - Urutan selalu pasti dengan menambahkan id sebagai penentu terakhir.
 - Pastikan ada index yang cocok dengan urutan tersebut.
+- Cursor membawa nilai created_at persis seperti di database (sebagai teks), jangan lewat Date JavaScript yang membuang mikrodetik.
+- Filter dan urutan ikut dikunci: cursor dari filter lain ditolak.
 - Respons berisi data dan cursor berikutnya (atau null jika sudah habis).`}
 />
 

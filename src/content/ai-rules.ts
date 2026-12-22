@@ -150,4 +150,40 @@ Jika proyek punya docs/security.md atau docs/limits.md, dokumen itu yang berlaku
 ## Header
 - Strict-Transport-Security, Content-Security-Policy dengan frame-ancestors, X-Content-Type-Options: nosniff, dan Referrer-Policy dipasang di satu tempat untuk semua halaman.
 `,
+	database: `# Aturan database
+
+Sumber: Fondasi (https://fondasi.vercel.app/database), merangkum dokumentasi PostgreSQL.
+Terapkan aturan ini setiap kali menulis skema, migrasi, query, atau kode yang mengubah data.
+Jika proyek punya docs/schema.dbml atau docs/rules.md, nama tabel, kolom, dan statusnya mengikuti dokumen itu.
+
+## Skema
+- NOT NULL sebagai default. UNIQUE, CHECK, dan foreign key dengan ON DELETE yang dipilih sengaja.
+- Uang memakai bigint dalam rupiah atau numeric, tidak pernah float. Di JavaScript, bigint datang sebagai teks atau BigInt: ubah di satu tempat.
+- Waktu memakai timestamptz. Status memakai enum atau CHECK.
+- Harga dan nama di pesanan disalin, tidak dibaca ulang dari produk.
+
+## Mengubah data
+- Perubahan yang saling terkait ada dalam satu transaksi, dan semua query di dalamnya memakai objek transaksi.
+- Tidak ada panggilan API, email, atau upload di dalam transaksi.
+- Angka dihitung di database: SET stock = stock - 1 WHERE stock >= 1, lalu cek jumlah baris yang berubah.
+- Status diubah dengan syarat status asalnya: WHERE id = ? AND status = 'paid'. Nol baris berarti 409.
+- Mengunci banyak baris selalu urut id. Deadlock diulang paling banyak 3 kali.
+- "Cek dulu lalu insert" diganti UNIQUE dan penanganan error duplikat.
+
+## Membaca data
+- Setiap daftar punya batas, maksimal 50, dengan urutan yang pasti (created_at, id).
+- Cursor membawa created_at sebagai teks, bukan Date JavaScript.
+- Index dibuat untuk query yang nyata dan dibuktikan dengan EXPLAIN ANALYZE.
+- Tidak ada query di dalam loop.
+
+## Migrasi
+- Semua perubahan skema lewat file migrasi. File yang sudah dijalankan tidak diedit.
+- Rename, hapus, dan ubah tipe dipecah: tambah, isi, pindahkan kode, baru hapus.
+- Di tabel besar: CREATE INDEX CONCURRENTLY, constraint NOT VALID lalu VALIDATE, dan lock_timeout pendek.
+- Jangan menjalankan DROP, TRUNCATE, atau DELETE tanpa WHERE di database yang berisi data asli tanpa persetujuan.
+
+## Koneksi
+- Satu pool untuk seluruh aplikasi. Di serverless, lewat pooler mode transaction.
+- Migrasi dan backup memakai koneksi langsung.
+`,
 };

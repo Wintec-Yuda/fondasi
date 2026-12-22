@@ -1,0 +1,59 @@
+<QuickPick
+	items={[
+		{ when: "Kenapa penting", use: "PostgreSQL biasanya hanya menerima sekitar 100 koneksi. Setiap instance aplikasi membuka beberapa sekaligus" },
+		{ when: "Server biasa", use: "Satu pool per proses, 5 sampai 20 koneksi. Jumlah semua instance harus di bawah batas database" },
+		{ when: "Serverless (Vercel, Lambda)", use: "Pooler di depan database, mode transaction. Pool di aplikasi dibuat kecil" },
+		{ when: "Supabase", use: "Port 6543 untuk aplikasi serverless. Koneksi langsung (5432) untuk migrasi dan pg_dump" },
+		{ when: "Mode transaction", use: "Prepared statement bernama, SET biasa, dan advisory lock per sesi tidak bertahan. Pakai SET LOCAL di dalam transaksi" },
+		{ when: "Next.js saat development", use: "Simpan client di globalThis, supaya hot reload tidak membuka pool baru terus" },
+		{ when: "Go", use: "pgxpool satu untuk seluruh aplikasi, atur MaxConns" },
+		{ when: "Laravel", use: "PHP-FPM membuka satu koneksi per proses. Batasi jumlah prosesnya, atau pakai PgBouncer" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Koneksi habis"
+	nodes={["Pengguna", "Aplikasi", "Pooler", "Database"]}
+	steps={[
+		{ from: "Pengguna", to: "Aplikasi", text: "Ramai: 60 fungsi serverless jalan bersamaan, masing-masing membuka 5 koneksi." },
+		{ from: "Aplikasi", to: "Database", failed: true, text: "300 koneksi ke database yang batasnya 100: too many clients, semua halaman error." },
+		{ from: "Aplikasi", to: "Pooler", text: "Dengan pooler: 300 koneksi itu berhenti di sini." },
+		{ from: "Pooler", to: "Database", text: "Diteruskan bergantian lewat 20 koneksi asli, satu transaksi setiap kali." },
+	]}
+/>
+
+<DoDont
+	dos={[
+		"Satu pool untuk seluruh aplikasi, dibuat sekali",
+		"Hitung: jumlah instance × ukuran pool, ditambah worker dan cron",
+		"Pasang batas waktu menunggu koneksi dan batas waktu query",
+		"Migrasi memakai koneksi langsung",
+	]}
+	donts={[
+		"Membuat client database baru di setiap request",
+		"Menaikkan ukuran pool saat database lambat, karena antreannya hanya pindah",
+		"Memanggil API luar sambil memegang transaksi",
+		"Lupa mengembalikan koneksi saat error",
+	]}
+/>
+
+<AiPrompt
+	text={`Periksa koneksi database di aplikasi [Laravel / Next.js / NestJS / Go] saya yang di-hosting di [Vercel / server sendiri / lainnya], database di [Supabase / Neon / lainnya].
+
+Aturan:
+- Client atau pool dibuat sekali untuk seluruh aplikasi, bukan per request.
+- Hitung total koneksi: jumlah instance × ukuran pool, ditambah worker dan cron. Bandingkan dengan max_connections database saya.
+- Untuk serverless, pakai pooler mode transaction, dan matikan prepared statement bernama kalau pooler-nya tidak mendukung.
+- Migrasi dan backup memakai koneksi langsung.
+- Pasang batas waktu menunggu koneksi, statement_timeout, dan idle_in_transaction_session_timeout.
+- Cari koneksi yang tidak dikembalikan saat error, dan transaksi yang terbuka saat memanggil API luar.
+Tunjukkan hitungannya dan pengaturan yang kamu sarankan.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Supabase: Connecting to Postgres", url: "https://supabase.com/docs/guides/database/connecting-to-postgres" },
+		{ title: "PostgreSQL: Connections", url: "https://www.postgresql.org/docs/current/runtime-config-connection.html" },
+		{ title: "Prisma: Database connections", url: "https://www.prisma.io/docs/orm/prisma-client/setup-and-configuration/databases-connections" },
+	]}
+/>

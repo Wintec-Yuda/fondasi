@@ -39,6 +39,7 @@ import coreRequirements from "./core/requirements.mdx";
 import coreScreenFlow from "./core/screen-flow.mdx";
 import coreStatusRules from "./core/status-rules.mdx";
 import databaseBackups from "./database/backups.mdx";
+import databaseConnectionPool from "./database/connection-pool.mdx";
 import databaseConstraints from "./database/constraints.mdx";
 import databaseIndexes from "./database/indexes.mdx";
 import databaseMigrations from "./database/migrations.mdx";
@@ -132,6 +133,7 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"core/screen-flow": coreScreenFlow,
 	"core/status-rules": coreStatusRules,
 	"database/backups": databaseBackups,
+	"database/connection-pool": databaseConnectionPool,
 	"database/constraints": databaseConstraints,
 	"database/indexes": databaseIndexes,
 	"database/migrations": databaseMigrations,

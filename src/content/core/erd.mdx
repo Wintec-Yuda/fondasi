@@ -99,6 +99,7 @@
 	file="docs/schema.dbml"
 	text={`// Marketplace. Tempel ke dbdiagram.io untuk melihat gambarnya.
 // Sesi login dan token reset password memakai tabel dari library auth.
+// created_at dan updated_at ada di semua tabel. Di sini hanya ditulis kalau dipakai aturan bisnis.
 
 // ===== Akun =====
 Table users {
@@ -119,7 +120,7 @@ Table addresses {
 Table stores {
   id uuid [pk]
   name text [not null]
-  shipping_fee int [not null, note: 'satu tarif per toko']
+  shipping_fee bigint [not null, note: 'satu tarif per toko']
   bank_account text [not null]
   status text [not null, note: 'active, suspended']
 }
@@ -152,8 +153,9 @@ Table products {
   category_id uuid [not null, ref: > categories.id]
   name text [not null]
   image_url text
-  price int [not null]
+  price bigint [not null]
   stock int [not null, note: 'CHECK >= 0, riwayatnya di stock_movements']
+  deleted_at timestamptz [note: 'disembunyikan, karena pesanan lama masih merujuk']
 }
 
 // ===== Stok =====
@@ -177,8 +179,8 @@ Table orders {
   user_id uuid [not null, ref: > users.id]
   store_id uuid [not null, ref: > stores.id]
   status text [not null, note: 'lihat docs/rules.md']
-  subtotal int [not null]
-  shipping_fee int [not null, note: 'snapshot']
+  subtotal bigint [not null]
+  shipping_fee bigint [not null, note: 'snapshot']
   ship_to jsonb [not null, note: 'snapshot alamat']
   idempotency_key text [not null]
   created_at timestamptz [not null]
@@ -188,7 +190,7 @@ Table order_items {
   order_id uuid [not null, ref: > orders.id]
   product_id uuid [not null, ref: > products.id]
   name text [not null, note: 'snapshot']
-  price int [not null, note: 'snapshot']
+  price bigint [not null, note: 'snapshot']
   qty int [not null]
   indexes { (order_id, product_id) [pk] }
 }
@@ -206,13 +208,13 @@ Table payments {
   id uuid [pk]
   order_id uuid [not null, ref: > orders.id]
   gateway_ref text [unique, not null, note: 'mencegah webhook dobel']
-  amount int [not null]
+  amount bigint [not null]
   status text [not null, note: 'pending, paid, failed, refund_pending, refunded']
 }
 Table payouts {
   id uuid [pk]
   store_id uuid [not null, ref: > stores.id]
-  amount int [not null]
+  amount bigint [not null]
   bank_account text [not null, note: 'snapshot']
   status text [not null, note: 'requested, paid']
 }
@@ -221,7 +223,7 @@ Table balance_entries {
   store_id uuid [not null, ref: > stores.id]
   order_id uuid [ref: > orders.id]
   payout_id uuid [ref: > payouts.id]
-  amount int [not null, note: 'plus: pesanan selesai, minus: komisi dan pencairan']
+  amount bigint [not null, note: 'plus: pesanan selesai, minus: komisi dan pencairan']
 }
 
 // ===== Pengiriman =====

@@ -69,6 +69,7 @@ Penjual = pemilik dan staf toko itu. Rincian izin dan balasan 403/404 ada di doc
 | GET    | /stores/{id}/products           | penjual          | termasuk yang stoknya habis                               |
 | POST   | /stores/{id}/products           | penjual          | 201, 403 jika bukan anggota toko                          |
 | PATCH  | /products/{id}                  | penjual          | nama, foto, harga, kategori                               |
+| DELETE | /products/{id}                  | penjual          | 204, disembunyikan dari katalog                           |
 | POST   | /products/{id}/stock            | penjual          | change dan reason, 422 jika jadi minus                    |
 | POST   | /uploads                        | user             | link upload foto sekali pakai                             |
 | GET    | /stores/{id}/orders             | penjual          | filter status                                             |

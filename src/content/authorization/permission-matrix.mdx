@@ -50,6 +50,7 @@ admin     users.is_admin
 | product.list_own | GET /stores/{id}/products              | staf, pemilik          | -                                                  |
 | product.create   | POST /stores/{id}/products             | staf, pemilik          | -                                                  |
 | product.update   | PATCH /products/{id}                   | staf, pemilik          | -                                                  |
+| product.delete   | DELETE /products/{id}                  | staf, pemilik          | disembunyikan, pesanan lama tetap utuh             |
 | stock.adjust     | POST /products/{id}/stock              | staf, pemilik          | hasilnya tidak minus                               |
 | store_order.list | GET /stores/{id}/orders                | staf, pemilik          | -                                                  |
 | member.view      | GET /stores/{id}/members               | pemilik                | -                                                  |

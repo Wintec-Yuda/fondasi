@@ -3,6 +3,9 @@
 		{ when: "Laravel", use: "Trait SoftDeletes dan kolom deleted_at" },
 		{ when: "Prisma / Drizzle", use: "Kolom deleted_at, filter lewat fungsi akses data atau extension" },
 		{ when: "Hanya butuh riwayat atau bisa dikembalikan", use: "Tabel arsip atau audit log, data utama tetap dihapus" },
+		{ when: "NestJS (TypeORM)", use: "@DeleteDateColumn dan softRemove. Query builder dan SQL mentah tetap perlu dicek" },
+		{ when: "Produk yang pernah dipesan", use: "Soft delete, karena pesanan lama masih merujuk ke sana" },
+		{ when: "Pesanan dan uang", use: "Tidak dihapus sama sekali. Batalkan lewat status" },
 		{ when: "Go", use: "GORM: field gorm.DeletedAt. SQL biasa: filter deleted_at IS NULL di setiap fungsi repository" },
 	]}
 />
@@ -16,6 +19,27 @@
 		{ from: "Database", failed: true, text: "Ada query yang lupa filter? Produk terhapus muncul lagi di daftar." },
 		{ from: "Server", text: "Bisa dikembalikan, atau dihapus permanen setelah masa simpan berakhir." },
 	]}
+/>
+
+<Deliverable
+	file="docs/retention.md"
+	text={`# Marketplace: berapa lama data disimpan
+Angkanya contoh. Yang menyangkut pembukuan dan pajak, tanyakan ke ahlinya.
+
+| Data                              | Saat dihapus                          | Hilang permanen                      |
+| --------------------------------- | ------------------------------------- | ------------------------------------ |
+| Produk                            | deleted_at diisi, hilang dari katalog | tidak, selama ada pesanan            |
+| Pesanan, pembayaran, saldo        | tidak bisa dihapus                    | sesuai aturan pembukuan              |
+| Akun                              | status deleted, semua sesi dicabut    | 7 hari, lalu identitasnya disamarkan |
+| Akun yang tidak pernah diaktifkan | -                                     | 7 hari                               |
+| Alamat                            | langsung                              | langsung, pesanan lama punya salinan |
+| Foto produk                       | bersama produknya                     | 30 hari setelah tidak dirujuk        |
+| Log aplikasi                      | -                                     | 30 hari                              |
+| audit_events                      | tidak bisa dihapus                    | 1 tahun                              |
+| Backup                            | -                                     | 30 hari                              |
+
+Data yang sudah dihapus masih ada di backup sampai backup itu kedaluwarsa. Tulis ini di kebijakan privasi.
+Setelah restore, jalankan lagi penghapusan yang terjadi sesudah backup dibuat.`}
 />
 
 <DoDont

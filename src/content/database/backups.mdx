@@ -3,6 +3,9 @@
 		{ when: "Database terkelola (Supabase, Neon, RDS)", use: "Backup otomatis bawaan, aktifkan Point-in-Time Recovery jika tersedia" },
 		{ when: "Server sendiri", use: "pg_dump terjadwal, dikirim ke storage di tempat lain" },
 		{ when: "Data sangat penting", use: "Backup harian ditambah PITR, simpan salinan di akun atau region lain" },
+		{ when: "Supabase paket gratis", use: "Tidak ada backup harian yang bisa diandalkan. Jadwalkan supabase db dump ke tempat lain" },
+		{ when: "File di storage", use: "Tidak ikut backup database. Salin bucket-nya sendiri" },
+		{ when: "Salah hapus beberapa baris", use: "Restore ke database lain, lalu salin barisnya saja" },
 	]}
 />
 
@@ -14,6 +17,32 @@
 		{ from: "Backup", to: "Database uji", text: "Restore ke database terpisah dulu, lalu cek datanya." },
 		{ from: "Database uji", to: "Database", text: "Kembalikan data yang hilang ke production." },
 	]}
+/>
+
+<Deliverable
+	file="docs/restore.md"
+	text={`# Marketplace: cara memulihkan data
+Boleh hilang: paling banyak 24 jam (dengan PITR: beberapa menit). Kembali jalan: 2 jam.
+
+## Siapkan
+| Apa         | Jadwal                 | Disimpan di         | Umur    |
+| ----------- | ---------------------- | ------------------- | ------- |
+| Database    | setiap hari, 02.00 WIB | bucket di akun lain | 30 hari |
+| Bucket foto | setiap minggu          | bucket di akun lain | 30 hari |
+| Isi env     | setiap berubah         | secret manager      | -       |
+
+## Saat terjadi
+1. Hentikan yang merusak: matikan job atau pasang mode perawatan.
+2. Catat jam kejadiannya. Pilih backup terakhir sebelum itu.
+3. Restore ke database baru, jangan menimpa yang lama.
+4. Cek: jumlah pesanan hari itu, total saldo setiap toko, satu akun bisa masuk.
+5. Cocokkan pembayaran dengan dashboard gateway untuk jam yang hilang.
+6. Jalankan lagi penghapusan akun yang terjadi sesudah backup.
+7. Pindahkan aplikasi ke database baru, simpan yang lama 7 hari.
+
+## Latihan
+- Sebulan sekali: restore ke database uji, jalankan langkah 4, catat lamanya.
+- Alert kalau backup terakhir lebih tua dari 26 jam, atau ukurannya turun tajam.`}
 />
 
 <DoDont
