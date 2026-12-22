@@ -19,11 +19,11 @@ export default function Home() {
 				untuk AI.
 			</p>
 			<div className="mt-7 flex flex-wrap gap-3">
-				<Link href="/auth/login" className="rounded-lg bg-fg px-4 py-2.5 text-sm font-medium text-bg transition-opacity hover:opacity-85">
-					Mulai dari Login
+				<Link href="/core" className="rounded-lg bg-fg px-4 py-2.5 text-sm font-medium text-bg transition-opacity hover:opacity-85">
+					Mulai dari Core
 				</Link>
-				<Link href="/auth" className="rounded-lg border border-line px-4 py-2.5 text-sm font-medium transition-colors hover:border-accent hover:text-accent">
-					Lihat topik Auth
+				<Link href="/auth/login" className="rounded-lg border border-line px-4 py-2.5 text-sm font-medium transition-colors hover:border-accent hover:text-accent">
+					Lihat contoh: Login
 				</Link>
 			</div>
 
