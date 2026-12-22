@@ -1,5 +1,6 @@
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
+import path from "node:path";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -20,7 +21,8 @@ const nextConfig: NextConfig = {
 };
 
 const withMDX = createMDX({
-	options: { remarkPlugins: ["remark-gfm"] },
+	// Plugin harus berupa string (syarat Turbopack), jadi plugin sendiri ditulis dengan alamat lengkapnya.
+	options: { remarkPlugins: ["remark-gfm", path.join(process.cwd(), "src/mdx/keep-indentation.mjs")] },
 });
 
 export default withMDX(nextConfig);
