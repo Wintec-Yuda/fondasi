@@ -430,4 +430,38 @@ Jika proyek punya docs/payments.md dan docs/rules.md, metode, batas waktu, dan s
 ## Batas
 - Jangan memakai key production atau melakukan transaksi asli tanpa izin pengguna.
 `,
+	ui: `# Aturan tampilan
+
+Sumber: Fondasi (https://fondasi.vercel.app/ui), merangkum dokumentasi Tailwind CSS, shadcn/ui, WCAG 2.2, GOV.UK Design System, dan Nielsen Norman Group.
+Terapkan aturan ini setiap kali membuat atau mengubah halaman.
+Jika proyek punya docs/ui.md, docs/ui-text.md, dan docs/screen-focus.md, isinya yang berlaku.
+
+## Komponen
+- Cari komponen yang sudah ada sebelum membuat baru. Jangan menambah library komponen kedua.
+- Dialog, combobox, dan pemilih tanggal tidak dibuat sendiri.
+
+## Warna dan ukuran
+- Tidak ada kode warna di komponen. Pakai token menurut fungsinya.
+- Teks minimal 4,5:1, garis kolom isian dan tanda fokus minimal 3:1, di mode terang dan gelap.
+- Jarak kelipatan 4. Huruf di kolom isian minimal 16 piksel.
+
+## Susunan
+- Gaya untuk ponsel ditulis dulu. Halaman tidak bergeser ke samping di 320 piksel, kecuali di dalam tabel data.
+- Satu aksi utama per layar. Aksi berbahaya dipisahkan dan dikonfirmasi.
+- Kelompokkan dengan jarak dulu, baru garis atau kotak.
+- Tanpa gradasi, emoji, bayangan, atau kartu statistik yang tidak diminta.
+
+## Data
+- Angka rata kanan dengan tabular-nums. Uang, tanggal, dan status lewat satu file format.
+- Status selalu punya teks, bukan hanya warna.
+
+## Teks
+- Tombol berisi kata kerja dan bendanya. Tidak ada OK, Submit, Ya, atau Tidak.
+- Error menjelaskan apa yang terjadi dan langkah berikutnya.
+- Satu istilah untuk satu benda, dalam bahasa Indonesia sehari-hari.
+
+## Memeriksa
+- Buka hasilnya di 320, 375, 768, dan 1280 piksel, dengan teks panjang, data kosong, dan data banyak.
+- Jangan bilang tampilannya rapi tanpa melihatnya. Kalau tidak bisa membuka browser, katakan.
+`,
 };

@@ -1,0 +1,137 @@
+<QuickPick
+	items={[
+		{ when: "Tombol", use: "Kata kerja dan bendanya: Kirim pesanan, Simpan alamat. Bukan OK, Submit, atau Ya" },
+		{ when: "Pesan error", use: "Apa yang terjadi, lalu apa yang bisa dilakukan. Tanpa kode teknis" },
+		{ when: "Konfirmasi", use: "Hanya untuk yang tidak bisa dibatalkan. Tombolnya mengulang aksinya: Batalkan pesanan, dan Kembali" },
+		{ when: "Daftar kosong", use: "Satu kalimat dan satu tombol untuk memulai" },
+		{ when: "Istilah", use: "Satu benda, satu nama. Pesanan tidak kadang disebut order atau transaksi" },
+		{ when: "Uang dan tanggal", use: "Satu fungsi: Rp 110.000 dan 22 Des 2026, 14.30 WIB" },
+		{ when: "Lebih dari satu bahasa", use: "Simpan teks di file terpisah sejak awal. Kalau hanya Indonesia, tidak perlu" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Membatalkan pesanan"
+	nodes={["Penjual", "Aplikasi"]}
+	steps={[
+		{ from: "Penjual", to: "Aplikasi", text: "Menekan Batalkan pesanan." },
+		{ from: "Aplikasi", to: "Penjual", text: "Batalkan pesanan ini? Uang pembeli Rp 110.000 dikembalikan. Ini tidak bisa diurungkan." },
+		{ from: "Penjual", to: "Aplikasi", text: "Memilih antara Kembali dan Batalkan pesanan." },
+		{ from: "Aplikasi", to: "Penjual", failed: true, text: "Anda yakin ingin membatalkan? Batal atau Ya: tombol Batal bisa berarti dua-duanya." },
+	]}
+/>
+
+<Deliverable
+	file="docs/ui-text.md"
+	text={`# Marketplace: teks di layar
+
+## Istilah
+| Dipakai       | Jangan                      |
+| ------------- | --------------------------- |
+| pesanan       | order, transaksi            |
+| pencairan     | withdraw, penarikan, payout |
+| keranjang     | cart, troli                 |
+| masuk, keluar | login, sign in, logout      |
+
+Sapaan: kamu. Tanpa seru ganda, tanpa emoji.
+
+## Status pesanan
+Pembeli dan penjual melihat kata yang berbeda, karena yang harus mereka lakukan berbeda.
+| Status           | Pembeli             | Penjual        |
+| ---------------- | ------------------- | -------------- |
+| awaiting_payment | Menunggu pembayaran | Belum dibayar  |
+| paid             | Diproses penjual    | Perlu dikirim  |
+| shipped          | Sedang dikirim      | Sedang dikirim |
+| completed        | Selesai             | Selesai        |
+| cancelled        | Dibatalkan          | Dibatalkan     |
+
+## Pesan per code
+| code              | Teks                                                                           | Tombol             |
+| ----------------- | ------------------------------------------------------------------------------ | ------------------ |
+| bad_request       | Permintaan tidak bisa diproses. Muat ulang halaman, lalu coba lagi.            | Muat ulang         |
+| unauthenticated   | Sesi kamu sudah berakhir. Masuk lagi untuk melanjutkan.                        | Masuk              |
+| forbidden         | Kamu tidak punya akses ke bagian ini. Minta pemilik toko mengubah peranmu.     | Kembali            |
+| not_found         | Halaman ini tidak ada atau sudah dihapus.                                      | Ke beranda         |
+| invalid_status    | Status pesanan ini baru saja berubah.                                          | Lihat yang terbaru |
+| last_owner        | Toko harus punya minimal satu pemilik. Tunjuk pemilik lain dulu.               | Buka anggota       |
+| validation_failed | Teks per field, misalnya: Isi nomor HP penerima.                               | -                  |
+| out_of_stock      | Kopi Robusta 250 g tinggal 2. Kurangi jumlahnya.                               | Ubah jumlah        |
+| too_many_requests | Terlalu banyak percobaan. Coba lagi dalam 5 menit.                             | -                  |
+| internal_error    | Ada gangguan di sistem kami. Coba lagi, atau kirim kode 01JH8Z6V7Q ke bantuan. | Coba lagi          |
+| (koneksi putus)   | Tidak ada koneksi. Isianmu masih tersimpan.                                    | Coba lagi          |
+
+## Daftar kosong
+| Layar             | Teks                                 | Tombol        |
+| ----------------- | ------------------------------------ | ------------- |
+| /orders           | Belum ada pesanan.                   | Mulai belanja |
+| /orders, difilter | Tidak ada pesanan dengan status ini. | Hapus filter  |
+| /seller/products  | Toko kamu belum punya produk.        | Tambah produk |
+| /seller/orders    | Belum ada pesanan masuk.             | Lihat toko    |`}
+/>
+
+<Deliverable
+	title="Contoh hasil: format"
+	file="src/shared/format.ts"
+	text={`// Satu-satunya tempat mengubah angka, tanggal, dan status menjadi teks.
+const rupiah = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  maximumFractionDigits: 0,
+});
+
+// Zona waktu ditulis jelas, supaya hasil di server dan browser sama.
+const date = new Intl.DateTimeFormat("id-ID", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Asia/Jakarta",
+});
+
+export const formatRupiah = (amount: number) => rupiah.format(amount);
+export const formatDate = (iso: string) => date.format(new Date(iso)) + " WIB";
+
+export const orderStatus = {
+  awaiting_payment: { buyer: "Menunggu pembayaran", seller: "Belum dibayar", tone: "waiting" },
+  paid: { buyer: "Diproses penjual", seller: "Perlu dikirim", tone: "active" },
+  shipped: { buyer: "Sedang dikirim", seller: "Sedang dikirim", tone: "active" },
+  completed: { buyer: "Selesai", seller: "Selesai", tone: "done" },
+  cancelled: { buyer: "Dibatalkan", seller: "Dibatalkan", tone: "neutral" },
+} as const;
+
+export type OrderStatus = keyof typeof orderStatus;`}
+/>
+
+<DoDont
+	dos={[
+		"Baca keras-keras. Kalau terdengar kaku, tulis ulang",
+		"Error field menyebut cara memperbaikinya: Isi nomor HP, 10 sampai 13 angka",
+		"Yang hilang atau berubah disebutkan sebelum konfirmasi",
+		"Teks penting ada di awal kalimat",
+	]}
+	donts={[
+		"Hanya Terjadi kesalahan, tanpa langkah berikutnya",
+		"Menyalahkan pengguna: Kamu salah memasukkan data",
+		"Tombol Ya dan Tidak, atau Batal untuk aksi membatalkan",
+		"Teks Inggris yang tertinggal di tengah layar Indonesia",
+	]}
+/>
+
+<AiPrompt
+	text={`Rapikan teks di aplikasi ini: [sebutkan folder halaman, dan tempel docs/errors.md]
+
+Aturan:
+- Kumpulkan semua tombol, judul, pesan error, konfirmasi, dan daftar kosong ke satu tabel: lokasi, teks sekarang, usulan.
+- Tombol berisi kata kerja dan bendanya. Konfirmasi menyebut akibatnya, dan tombolnya mengulang aksinya.
+- Pesan error: apa yang terjadi dan langkah berikutnya. Setiap code di docs/errors.md punya teks.
+- Satu istilah untuk satu benda. Buat daftar istilahnya, dan tandai yang tidak konsisten.
+- Bahasa Indonesia sehari-hari, sapaan "kamu", tanpa istilah teknis.
+- Tunggu saya setuju dengan tabelnya sebelum mengubah kode. Tes yang mencari teks lama ikut diperbarui.
+Keluarkan docs/ui-text.md dan src/shared/format.ts.`}
+/>
+
+<Sources
+	items={[
+		{ title: "GOV.UK: Error message", url: "https://design-system.service.gov.uk/components/error-message/" },
+		{ title: "Nielsen Norman Group: Confirmation dialogs", url: "https://www.nngroup.com/articles/confirmation-dialog/" },
+		{ title: "MDN: Intl.NumberFormat", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat" },
+	]}
+/>

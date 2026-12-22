@@ -1,0 +1,121 @@
+<QuickPick
+	items={[
+		{ when: "Warna", use: "Satu warna utama, abu-abu, dan tiga warna arti: berhasil, peringatan, bahaya" },
+		{ when: "Nama warna", use: "Menurut fungsinya: primary, destructive. Bukan blue-600" },
+		{ when: "Huruf", use: "Satu keluarga huruf, dua ketebalan: 400 dan 600" },
+		{ when: "Ukuran huruf", use: "14 keterangan, 16 isi, 20 subjudul, 28 judul" },
+		{ when: "Jarak", use: "Kelipatan 4: 4, 8, 12, 16, 24, 32, 48" },
+		{ when: "Kolom isian", use: "Huruf minimal 16 piksel. Di bawah itu, iPhone memperbesar halaman saat kolom disentuh" },
+		{ when: "Mode gelap", use: "Boleh nanti, asal semua warna sudah lewat token" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Mengganti warna merek"
+	nodes={["Kamu", "globals.css", "Halaman"]}
+	steps={[
+		{ from: "Kamu", to: "globals.css", text: "Ubah satu baris: --primary." },
+		{ from: "globals.css", to: "Halaman", text: "Semua tombol, link, dan tanda fokus ikut berubah." },
+		{ from: "Kamu", to: "globals.css", text: "Cek kontrasnya: teks minimal 4,5:1, garis kolom isian minimal 3:1." },
+		{ from: "Kamu", to: "Halaman", failed: true, text: "Warna ditulis langsung: cari dan ganti di 40 file, dan tiga terlewat." },
+	]}
+/>
+
+<Deliverable
+	file="src/app/globals.css"
+	text={`@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --background: #ffffff;
+  --foreground: #16181d;
+  --muted: #f3f4f6;             /* latar kartu dan baris */
+  --muted-foreground: #565d6b;  /* keterangan */
+  --border: #dfe2e8;            /* garis pemisah, hanya hiasan */
+  --input: #858c9a;             /* garis kolom isian */
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --success: #166534;
+  --warning: #92400e;
+  --destructive: #b91c1c;
+  --ring: #1d4ed8;              /* tanda fokus */
+  --radius: 0.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0f1115;
+    --foreground: #e8eaee;
+    --muted: #1a1d24;
+    --muted-foreground: #a3aab7;
+    --border: #2b303a;
+    --input: #6f7787;
+    --primary: #8fb0ff;
+    --primary-foreground: #0f1115;
+    --success: #6ee7a0;
+    --warning: #fcd34d;
+    --destructive: #fca5a5;
+    --ring: #8fb0ff;
+  }
+}
+
+/* Jadi class: bg-primary, text-muted-foreground, border-input */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+  --radius-md: var(--radius);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  line-height: 1.5;
+}`}
+/>
+
+<DoDont
+	dos={[
+		"Tentukan token sebelum halaman pertama",
+		"Uji kontras untuk mode terang dan gelap",
+		"Batasi lebar paragraf sekitar 65 karakter",
+		"Lihat hasilnya di ponsel sungguhan, di bawah sinar matahari",
+	]}
+	donts={[
+		"Kode warna langsung di dalam komponen",
+		"Abu-abu muda untuk teks penting",
+		"Warna merek dipakai untuk semua hal sekaligus",
+		"Ukuran sembarang seperti 13px, 17px, atau 22px",
+	]}
+/>
+
+<AiPrompt
+	text={`Rapikan warna, huruf, dan jarak di proyek ini: [Tailwind / CSS biasa]
+
+Aturan:
+- Kumpulkan semua warna dan ukuran yang dipakai sekarang, urutkan dari yang paling sering. Tunjukkan dulu ke saya.
+- Usulkan token menurut fungsi: background, foreground, muted, border, input, primary, success, warning, destructive, ring.
+- Hitung kontras setiap pasangan di mode terang dan gelap. Teks minimal 4,5:1, garis kolom isian dan tanda fokus minimal 3:1. Tampilkan angkanya.
+- Ganti nilai langsung di komponen dengan token, satu folder per commit.
+- Tambahkan pemeriksaan yang gagal kalau ada kode warna baru di komponen.
+- Tampilan tidak berubah kecuali yang kontrasnya kurang. Sebutkan bagian yang berubah.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Tailwind CSS: Theme variables", url: "https://tailwindcss.com/docs/theme" },
+		{ title: "shadcn/ui: Theming", url: "https://ui.shadcn.com/docs/theming" },
+		{ title: "WCAG 2.2: Kontras teks", url: "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" },
+		{ title: "WCAG 2.2: Kontras selain teks", url: "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html" },
+		{ title: "CSS-Tricks: Huruf 16 piksel di iPhone", url: "https://css-tricks.com/16px-or-larger-text-prevents-ios-form-zoom/" },
+	]}
+/>

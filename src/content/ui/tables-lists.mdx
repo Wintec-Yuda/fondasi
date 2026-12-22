@@ -1,0 +1,105 @@
+<QuickPick
+	items={[
+		{ when: "Pembeli melihat pesanan", use: "Daftar kartu, satu kolom di ponsel" },
+		{ when: "Penjual atau admin membandingkan baris", use: "Tabel. Di ponsel boleh digeser ke samping, di dalam kotaknya sendiri" },
+		{ when: "Kolom angka", use: "Rata kanan, dengan tabular-nums supaya digitnya sejajar" },
+		{ when: "Banyak kolom", use: "Tampilkan 4 sampai 6. Sisanya di halaman detail" },
+		{ when: "Lebih dari satu halaman", use: "Tombol Muat lagi untuk pembeli, halaman bernomor atau berikutnya untuk admin" },
+		{ when: "Aksi per baris", use: "Satu yang utama terlihat, sisanya di menu titik tiga" },
+		{ when: "Mengurutkan dan memfilter banyak", use: "TanStack Table, untuk React dan Vue" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Tabel 8 kolom di ponsel"
+	nodes={["Penjual", "Halaman"]}
+	steps={[
+		{ from: "Penjual", to: "Halaman", text: "Membuka daftar pesanan di ponsel." },
+		{ from: "Halaman", to: "Penjual", text: "Setiap pesanan jadi dua baris: nomor dan status, lalu tanggal dan total." },
+		{ from: "Penjual", to: "Halaman", text: "Menekan baris mana pun untuk membuka detailnya." },
+		{ from: "Halaman", to: "Penjual", failed: true, text: "Tabel dipaksa muat: hurufnya 9 piksel dan total terpotong jadi Rp 1.2." },
+	]}
+/>
+
+<Deliverable
+	file="src/components/order-list.tsx"
+	text={`// Dua baris di tempat sempit, empat kolom di tempat lebar.
+// Memakai @container, karena di tablet menu samping sudah mengambil sebagian lebar.
+import { formatDate, formatRupiah, orderStatus, type OrderStatus } from "@/shared/format";
+
+type Order = { id: string; number: string; status: OrderStatus; total: number; createdAt: string };
+
+const tone = {
+  neutral: "text-muted-foreground",
+  waiting: "text-warning",
+  active: "text-primary",
+  done: "text-success",
+};
+
+export function OrderList({ orders, viewer }: { orders: Order[]; viewer: "buyer" | "seller" }) {
+  const base = viewer === "seller" ? "/seller/orders/" : "/orders/";
+
+  return (
+    <div className="@container">
+      <ul className="divide-y divide-border border-y border-border">
+        {orders.map((order) => {
+          const status = orderStatus[order.status];
+          return (
+            <li key={order.id}>
+              <a
+                href={base + order.id}
+                className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 px-2 py-3 hover:bg-muted @2xl:grid-cols-[minmax(0,1fr)_12rem_12rem_9rem] @2xl:items-center"
+              >
+                <span className="truncate font-semibold">{order.number}</span>
+                <span className={"text-right font-semibold @2xl:order-3 @2xl:text-left " + tone[status.tone]}>
+                  {status[viewer]}
+                </span>
+                <time dateTime={order.createdAt} className="text-sm text-muted-foreground @2xl:order-2">
+                  {formatDate(order.createdAt)}
+                </time>
+                <span className="text-right tabular-nums @2xl:order-4">{formatRupiah(order.total)}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}`}
+/>
+
+<DoDont
+	dos={[
+		"Yang perlu dikerjakan ada di paling atas",
+		"Seluruh baris bisa ditekan, bukan hanya nomornya",
+		"Judul kolom tetap terlihat saat tabel panjang digulir",
+		"Filter dan urutan tersimpan di URL",
+	]}
+	donts={[
+		"Mengecilkan huruf supaya tabel muat",
+		"Mengambil semua baris, lalu memfilternya di browser",
+		"Status hanya berupa titik warna",
+		"Memotong nominal dengan titik-titik",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan daftar atau tabel untuk data ini: [tempel bentuk respons API, dan siapa yang memakainya]
+
+Aturan:
+- Tentukan dulu: dibaca satu per satu (daftar) atau dibandingkan antar baris (tabel). Jelaskan alasannya.
+- Pilih paling banyak 6 kolom. Untuk ponsel, sebutkan mana yang di baris pertama dan mana yang di baris kedua.
+- Angka rata kanan dengan tabular-nums. Uang, tanggal, dan status lewat src/shared/format.ts.
+- Tabel memakai elemen table dengan caption dan scope. Kalau perlu digeser, hanya kotak tabelnya yang bergeser.
+- Pagination, filter, dan urutan dikerjakan server dan tersimpan di URL.
+- Siapkan keadaan memuat, belum ada data, hasil filter kosong, dan gagal.
+- Uji di 320 piksel dengan nama sangat panjang dan nominal ratusan juta.`}
+/>
+
+<Sources
+	items={[
+		{ title: "GOV.UK: Table", url: "https://design-system.service.gov.uk/components/table/" },
+		{ title: "MDN: tabular-nums", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric" },
+		{ title: "TanStack Table", url: "https://tanstack.com/table/latest/docs/overview" },
+	]}
+/>

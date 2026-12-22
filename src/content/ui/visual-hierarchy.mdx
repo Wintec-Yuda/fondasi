@@ -1,0 +1,79 @@
+<QuickPick
+	items={[
+		{ when: "Aksi utama", use: "Satu tombol berwarna penuh per layar. Yang lain garis atau teks" },
+		{ when: "Yang paling penting", use: "Dibuat besar atau tebal. Yang lain dibuat lebih pudar, bukan semuanya diperbesar" },
+		{ when: "Mengelompokkan", use: "Jarak di dalam kelompok lebih kecil daripada jarak antar kelompok" },
+		{ when: "Kartu dan garis", use: "Coba pakai jarak dulu. Kotak di dalam kotak membuat ramai" },
+		{ when: "Tampilan terlihat buatan AI", use: "Hapus gradasi, emoji, bayangan, dan kartu statistik yang tidak menjawab apa pun" },
+		{ when: "Mencari contoh", use: "Lihat tiga aplikasi sejenis yang dipakai penggunamu. Tiru susunannya, bukan mereknya" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Halaman detail pesanan"
+	nodes={["Pembeli", "Halaman"]}
+	steps={[
+		{ from: "Pembeli", to: "Halaman", text: "Bertanya: pesananku sampai mana?" },
+		{ from: "Halaman", to: "Pembeli", text: "Paling atas dan paling besar: Sedang dikirim, dengan nomor resi." },
+		{ from: "Halaman", to: "Pembeli", text: "Satu tombol penuh: Barang sudah diterima." },
+		{ from: "Halaman", to: "Pembeli", text: "Rincian harga dan alamat di bawahnya, lebih pudar." },
+		{ from: "Halaman", to: "Pembeli", failed: true, text: "Enam kartu sama besar, empat tombol sama warna: harus dibaca semua dulu." },
+	]}
+/>
+
+<Deliverable
+	file="docs/screen-focus.md"
+	text={`# Marketplace: fokus setiap layar
+
+| Layar                      | Pertanyaan pengguna     | Paling menonjol       | Aksi utama              |
+| -------------------------- | ----------------------- | --------------------- | ----------------------- |
+| /products/:id              | Berapa, dan masih ada?  | harga dan stok        | Tambah ke keranjang     |
+| /cart                      | Totalnya berapa?        | total per toko        | Checkout                |
+| /checkout                  | Sudah benar semua?      | total yang dibayar    | Buat pesanan            |
+| /orders/:id, belum dibayar | Sampai kapan?           | sisa waktu dan total  | Bayar                   |
+| /orders/:id, dikirim       | Sampai mana?            | status dan resi       | Barang sudah diterima   |
+| /seller/orders             | Apa yang harus dikirim? | pesanan perlu dikirim | Kirim                   |
+| /seller/balance            | Bisa cair berapa?       | saldo                 | Cairkan                 |
+| /admin/payouts             | Siapa yang menunggu?    | pencairan paling lama | Tandai sudah ditransfer |
+
+## Tes 5 detik
+Tunjukkan layarnya 5 detik ke orang yang belum pernah melihat, lalu tutup. Tanya:
+1. Ini halaman apa?
+2. Kamu akan menekan apa?
+Kalau dua dari tiga orang salah, ubah susunannya, bukan warnanya.`}
+/>
+
+<DoDont
+	dos={[
+		"Tulis satu pertanyaan pengguna untuk setiap layar",
+		"Aksi berbahaya dijauhkan dari aksi utama",
+		"Coba lihat dalam hitam putih: yang penting tetap menonjol",
+		"Kurangi isi sebelum mempercantik",
+	]}
+	donts={[
+		"Tiga tombol berwarna penuh berdampingan",
+		"Semua teks tebal",
+		"Animasi yang memperlambat pekerjaan harian",
+		"Menilai dari data contoh yang pendek dan rapi",
+	]}
+/>
+
+<AiPrompt
+	text={`Rapikan susunan halaman ini: [tempel komponen dan tangkapan layarnya]
+
+Aturan:
+- Mulai dari pertanyaan utama pengguna di halaman ini. Tulis jawabannya dalam satu kalimat, dan tunggu saya setuju.
+- Tentukan satu hal yang paling menonjol dan satu aksi utama. Sisanya diturunkan: lebih kecil, lebih pudar, atau pindah halaman.
+- Hapus hiasan yang tidak membawa informasi: gradasi, emoji, bayangan, dan kartu yang hanya mengulang judul.
+- Kelompokkan dengan jarak. Garis dan kotak hanya kalau jarak tidak cukup.
+- Pakai token dan komponen yang ada. Jangan menambah warna.
+- Sebutkan setiap informasi yang kamu pindahkan atau hapus.`}
+/>
+
+<Sources
+	items={[
+		{ title: "GOV.UK: Button", url: "https://design-system.service.gov.uk/components/button/" },
+		{ title: "Nielsen Norman Group: Visual hierarchy", url: "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/" },
+		{ title: "Nielsen Norman Group: Proximity", url: "https://www.nngroup.com/articles/gestalt-proximity/" },
+	]}
+/>

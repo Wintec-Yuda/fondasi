@@ -203,6 +203,19 @@ export const topics: Topic[] = [
 		],
 	},
 	{
+		slug: "ui",
+		title: "Tampilan (UI)",
+		summary: "Tampilan yang rapi, seragam, dan mudah dipakai di ponsel, tanpa harus jadi desainer.",
+		subtopics: [
+			{ slug: "component-library", title: "Pilih library komponen", summary: "Satu library untuk seluruh aplikasi, dan aturannya ditulis supaya AI tidak membuat tombol baru di setiap halaman.", level: "required", ready: true },
+			{ slug: "design-tokens", title: "Warna, huruf & jarak", summary: "Semua warna dan ukuran di satu file, dinamai menurut fungsinya, dan kontrasnya sudah diuji.", level: "required", ready: true },
+			{ slug: "layout", title: "Susunan dari ponsel", summary: "Rancang untuk layar 360 piksel dulu, lalu tambah ruang untuk layar yang lebih lebar.", level: "required", ready: true },
+			{ slug: "visual-hierarchy", title: "Susunan & penekanan", summary: "Satu pertanyaan pengguna, satu hal yang menonjol, dan satu aksi utama di setiap layar.", level: "important", ready: true },
+			{ slug: "tables-lists", title: "Tabel & daftar", summary: "Daftar untuk dibaca, tabel untuk dibandingkan. Angka rata kanan, dan tetap terbaca di ponsel.", level: "important", ready: true },
+			{ slug: "ui-text", title: "Teks tombol & pesan", summary: "Tombol menyebut aksinya, error menyebut jalan keluarnya, dan satu benda punya satu nama.", level: "required", ready: true },
+		],
+	},
+	{
 		slug: "frontend",
 		title: "Frontend Dasar",
 		summary: "Hal mendasar di sisi tampilan yang sering terlewat saat ngoding cepat.",

@@ -1,0 +1,102 @@
+<QuickPick
+	items={[
+		{ when: "Mulai dari mana", use: "Lebar 360 piksel dulu, baru ditambah untuk layar besar" },
+		{ when: "Tailwind", use: "Class tanpa awalan untuk ponsel, md: dan lg: untuk yang lebih lebar" },
+		{ when: "Menu di ponsel", use: "Paling banyak 5 tujuan di bawah layar. Sisanya di halaman Akun" },
+		{ when: "Menu di laptop", use: "Di samping kiri untuk panel penjual, di atas untuk toko" },
+		{ when: "Daftar kartu produk", use: "Dua kolom di ponsel, lalu grid yang menghitung jumlah kolomnya sendiri" },
+		{ when: "Komponen di tempat sempit dan lebar", use: "Container query: @container, lalu @md:" },
+		{ when: "Tinggi satu layar penuh", use: "min-h-dvh, bukan h-screen. Tingginya ikut saat bilah browser muncul" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Tombol Bayar di ponsel"
+	nodes={["Pembeli", "Halaman"]}
+	steps={[
+		{ from: "Pembeli", to: "Halaman", text: "Membuka checkout. Total dan tombol Bayar menempel di bawah layar." },
+		{ from: "Halaman", text: "Isi diberi ruang kosong di bawah, supaya baris terakhir tidak tertutup." },
+		{ from: "Pembeli", to: "Halaman", text: "Tombol mudah dijangkau jempol, dan tidak tertutup garis home iPhone." },
+		{ from: "Pembeli", to: "Halaman", failed: true, text: "Dibuat di laptop dulu: tombolnya di kolom kanan, dan di ponsel ada di bawah sekali." },
+	]}
+/>
+
+<Deliverable
+	file="src/components/app-shell.tsx"
+	text={`// Menu di bawah untuk ponsel, di samping untuk layar lebar. Satu <nav>, bukan dua.
+import type { ReactNode } from "react";
+
+type Item = { href: string; label: string; icon: ReactNode };
+
+export function AppShell({ items, current, children }: { items: Item[]; current: string; children: ReactNode }) {
+  return (
+    <div className="min-h-dvh md:grid md:grid-cols-[14rem_minmax(0,1fr)]">
+      <nav
+        aria-label="Menu utama"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:h-dvh md:border-t-0 md:border-r md:p-4"
+      >
+        <ul className="flex md:flex-col md:gap-1">
+          {items.map((item) => (
+            <li key={item.href} className="min-w-0 flex-1 md:flex-none">
+              <a
+                href={item.href}
+                aria-current={item.href === current ? "page" : undefined}
+                className="flex min-h-14 flex-col items-center justify-center gap-1 text-xs text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-primary md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:text-base"
+              >
+                {item.icon}
+                <span className="max-w-full truncate">{item.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {/* Ruang di bawah setinggi menu, supaya isi terakhir tidak tertutup */}
+      <main className="min-w-0 px-4 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-8 md:pb-8">
+        <div className="mx-auto max-w-5xl">{children}</div>
+      </main>
+    </div>
+  );
+}
+
+// Dua kolom di ponsel, lalu jumlahnya dihitung sendiri dari lebar yang ada.
+export function ProductGrid({ children }: { children: ReactNode }) {
+  return <ul className="grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]">{children}</ul>;
+}`}
+/>
+
+<DoDont
+	dos={[
+		"Coba di 320, 375, 768, dan 1280 piksel",
+		"Uji dengan nama produk yang sangat panjang dan nominal besar",
+		"Pasang viewport-fit=cover supaya safe-area terbaca",
+		"Coba saat keyboard ponsel terbuka",
+	]}
+	donts={[
+		"Lebar tetap seperti width: 600px",
+		"Geser ke samping untuk seluruh halaman",
+		"Fitur penting yang hanya muncul saat hover",
+		"Menyembunyikan data penting di ponsel supaya muat",
+	]}
+/>
+
+<AiPrompt
+	text={`Perbaiki susunan halaman ini supaya nyaman di ponsel: [tempel komponen atau sebutkan path-nya]
+
+Aturan:
+- Tulis gaya untuk ponsel dulu, lalu tambahkan untuk layar lebar. Jangan sebaliknya.
+- Buka di 320, 375, 768, dan 1280 piksel. Tidak boleh ada geser ke samping, kecuali di dalam tabel data.
+- Aksi utama terlihat tanpa menggulir jauh. Yang menempel di bawah tidak menutupi isi dan menghormati safe-area.
+- Uji dengan teks panjang, daftar kosong, dan 50 baris.
+- Area sentuh minimal 44 piksel untuk aksi utama. Tidak ada yang bergantung pada hover.
+- Pakai komponen yang sudah ada. Tunjukkan tangkapan layar sebelum dan sesudah di tiap ukuran.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Tailwind CSS: Responsive design", url: "https://tailwindcss.com/docs/responsive-design" },
+		{ title: "WCAG 2.2: Reflow", url: "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html" },
+		{ title: "MDN: env() dan safe area", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/env" },
+		{ title: "MDN: Satuan viewport", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/length" },
+	]}
+/>

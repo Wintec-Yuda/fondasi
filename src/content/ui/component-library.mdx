@@ -1,0 +1,92 @@
+<QuickPick
+	items={[
+		{ when: "React atau Next.js", use: "shadcn/ui. Kodenya disalin ke proyekmu, jadi AI bisa membaca dan mengubahnya" },
+		{ when: "Vue atau Nuxt", use: "shadcn-vue, atau Nuxt UI" },
+		{ when: "Laravel dengan Livewire", use: "Flux untuk aplikasi, Filament untuk panel admin" },
+		{ when: "NestJS atau Go", use: "Ikut frontend-nya. Backend tidak menentukan pilihan ini" },
+		{ when: "Panel admin penuh tabel dan form", use: "Ant Design atau MUI. Banyak yang sudah jadi, tapi gayanya sulit diubah" },
+		{ when: "Hanya landing page", use: "Tailwind saja, tanpa library" },
+		{ when: "Ikon", use: "Satu set saja, misalnya Lucide" },
+	]}
+/>
+
+<AnimatedFlow
+	title="Tombol keempat yang berbeda"
+	nodes={["Kamu", "AI", "Proyek"]}
+	steps={[
+		{ from: "Kamu", to: "AI", text: "Buatkan halaman produk. Tombolnya ditulis dari nol, warna biru." },
+		{ from: "Kamu", to: "AI", text: "Buatkan checkout. Tombol baru lagi, birunya sedikit berbeda." },
+		{ from: "Kamu", to: "Proyek", text: "Tulis docs/ui.md: satu library, satu folder komponen." },
+		{ from: "AI", to: "Proyek", text: "Halaman berikutnya memakai Button yang sudah ada." },
+		{ from: "AI", to: "Proyek", failed: true, text: "Tanpa aturan itu: dua puluh halaman, dan mengubah warna tombol berarti mengedit semuanya." },
+	]}
+/>
+
+<Deliverable
+	file="docs/ui.md"
+	text={`# Marketplace: aturan tampilan
+
+## Bahan
+- Komponen: shadcn/ui di src/components/ui. Cari di sana dulu sebelum membuat baru.
+- Warna dan ukuran: src/app/globals.css. Tidak ada kode warna di dalam komponen.
+- Ikon: Lucide, ukuran 16 atau 20.
+- Teks: docs/ui-text.md. Angka dan tanggal lewat src/shared/format.ts.
+
+## Tombol
+| Jenis       | Untuk                            | Jumlah per layar           |
+| ----------- | -------------------------------- | -------------------------- |
+| default     | aksi utama: Bayar, Kirim pesanan | satu                       |
+| outline     | aksi lain: Ubah alamat           | secukupnya                 |
+| ghost       | aksi kecil di baris daftar       | secukupnya                 |
+| destructive | hapus, batalkan pesanan          | di dalam dialog konfirmasi |
+
+## Pilih komponen
+| Kebutuhan                                 | Pakai                                                |
+| ----------------------------------------- | ---------------------------------------------------- |
+| Konfirmasi hal yang tidak bisa dibatalkan | alert-dialog                                         |
+| Isian pendek, 1 sampai 3 field            | dialog                                               |
+| Isian panjang                             | halaman sendiri, supaya tombol Kembali berfungsi     |
+| Berhasil menyimpan                        | toast                                                |
+| Gagal                                     | pesan yang menetap di dekat penyebabnya, bukan toast |
+| Pilihan 2 sampai 5                        | radio, semuanya terlihat                             |
+| Pilihan lebih dari 5                      | select, atau combobox kalau perlu dicari             |
+
+## Menambah komponen
+Dipakai di dua tempat atau lebih: masuk src/components. Dipakai sekali: tetap di folder halamannya.`}
+/>
+
+<DoDont
+	dos={[
+		"Pilih satu library sebelum halaman pertama",
+		"Tulis aturannya di docs/ui.md, lalu sebutkan di AGENTS.md",
+		"Buat satu halaman contoh berisi semua komponen, untuk dilihat sekaligus",
+		"Periksa lisensi dan kapan terakhir diperbarui",
+	]}
+	donts={[
+		"Dua library komponen dalam satu aplikasi",
+		"Membuat sendiri dialog, combobox, atau pemilih tanggal",
+		"Mengubah gaya langsung di setiap halaman",
+		"Memasang library hanya untuk satu komponen",
+	]}
+/>
+
+<AiPrompt
+	text={`Siapkan komponen tampilan untuk proyek ini: [Next.js / Vue / Nuxt / Laravel Livewire]
+
+Aturan:
+- Periksa dulu apakah sudah ada library komponen. Kalau ada, pakai itu dan jangan menambah yang kedua.
+- Pasang hanya komponen yang dibutuhkan docs/screens.md, dan sebutkan paket yang ikut terpasang.
+- Tulis docs/ui.md: lokasi komponen, jenis tombol, dan komponen mana untuk kebutuhan apa.
+- Cari komponen yang dibuat ulang di halaman. Laporkan daftarnya dulu, jangan langsung diganti.
+- Buat satu halaman contoh berisi semua komponen dalam keadaan biasa, fokus, mati, dan error. Halaman ini tidak ikut ke production.`}
+/>
+
+<Sources
+	items={[
+		{ title: "shadcn/ui: Introduction", url: "https://ui.shadcn.com/docs" },
+		{ title: "shadcn-vue: Introduction", url: "https://www.shadcn-vue.com/docs/introduction" },
+		{ title: "Filament: Documentation", url: "https://filamentphp.com/docs" },
+		{ title: "Flux: Installation", url: "https://fluxui.dev/docs/installation" },
+		{ title: "Nuxt UI", url: "https://ui.nuxt.com" },
+	]}
+/>

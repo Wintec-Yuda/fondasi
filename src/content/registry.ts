@@ -111,6 +111,12 @@ import testingTestData from "./testing/test-data.mdx";
 import testingTestPlan from "./testing/test-plan.mdx";
 import testingUnit from "./testing/unit.mdx";
 import testingWhatToTest from "./testing/what-to-test.mdx";
+import uiComponentLibrary from "./ui/component-library.mdx";
+import uiDesignTokens from "./ui/design-tokens.mdx";
+import uiLayout from "./ui/layout.mdx";
+import uiTablesLists from "./ui/tables-lists.mdx";
+import uiUiText from "./ui/ui-text.mdx";
+import uiVisualHierarchy from "./ui/visual-hierarchy.mdx";
 
 // Peta subtopik yang sudah ditulis ke file MDX-nya. Kunci: "<topic>/<subtopic>". Dibuat ulang oleh skrip, urut abjad.
 // Setiap kunci di sini harus punya `ready: true` di topics.ts (dicek saat render).
@@ -228,4 +234,10 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"testing/test-plan": testingTestPlan,
 	"testing/unit": testingUnit,
 	"testing/what-to-test": testingWhatToTest,
+	"ui/component-library": uiComponentLibrary,
+	"ui/design-tokens": uiDesignTokens,
+	"ui/layout": uiLayout,
+	"ui/tables-lists": uiTablesLists,
+	"ui/ui-text": uiUiText,
+	"ui/visual-hierarchy": uiVisualHierarchy,
 };
