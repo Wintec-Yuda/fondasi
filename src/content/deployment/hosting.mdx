@@ -1,0 +1,68 @@
+<QuickPick
+	items={[
+		{ when: "Next.js", use: "Vercel. Server sendiri juga bisa, lihat kartu Docker" },
+		{ when: "Laravel", use: "Laravel Cloud, atau VPS kalau sudah biasa mengurus server. Worker dan scheduler ikut disiapkan" },
+		{ when: "NestJS atau Go", use: "Railway, atau VPS dengan Docker. Aplikasi dan worker jadi dua service dari repo yang sama" },
+		{ when: "SPA React atau Vue", use: "Hosting statis atau CDN. API-nya di tempat terpisah" },
+		{ when: "Database", use: "Layanan terkelola dengan backup otomatis, terpisah dari aplikasi. Jangan mengurus PostgreSQL sendiri untuk proyek pertama" },
+		{ when: "Wilayah server", use: "Singapura untuk pengguna di Indonesia. Aplikasi dan database di wilayah yang sama" },
+		{ when: "Vercel paket Hobby", use: "Hanya untuk pribadi dan nonkomersial. Aplikasi yang menghasilkan uang memakai Pro" },
+		{ when: "WebSocket di Vercel", use: "Bisa, tapi putus saat batas durasi function habis. Koneksi panjang lebih cocok di Railway, VPS, atau layanan realtime" },
+	]}
+/>
+
+<Questions
+	title="Untuk satu aplikasi web"
+	questions={[
+		{ ask: "Isinya hanya file statis, tanpa kode di server?", exit: "yes", pick: "Hosting statis atau CDN", why: "Cloudflare, Netlify, atau Vercel. Tidak ada server yang perlu dijaga" },
+		{ ask: "Next.js, dan tidak ada proses yang harus hidup terus?", exit: "yes", pick: "Vercel", why: "Pekerjaan di belakang layar lewat Inngest atau QStash" },
+		{ ask: "Ada yang rutin mengurus update, firewall, dan disk penuh?", exit: "no", pick: "Platform yang mengurus server", why: "Laravel Cloud untuk Laravel, Railway untuk NestJS dan Go" },
+		{ ask: "Butuh tagihan tetap, atau kendali penuh atas servernya?", exit: "yes", pick: "VPS dengan Docker dan Caddy", why: "Murah dan tetap, tapi semua masalahnya kamu yang urus" },
+	]}
+	otherwise={{ pick: "Platform yang mengurus server", why: "Waktumu lebih mahal daripada selisih harganya" }}
+	next={"Setelah itu: tulis pilihannya di docs/architecture.md beserta alasannya, lalu pasang batas biaya sebelum aplikasinya dibuka."}
+	mistake={"Database di Singapura, aplikasinya di Washington karena itu bawaan Vercel: satu halaman dengan 20 query menyeberangi lautan 20 kali."}
+/>
+
+<DoDont
+	dos={[
+		"Hitung semua prosesnya dulu: web, worker, cron, database, dan Redis",
+		"Cek wilayah aplikasi dan database, jangan pakai bawaannya begitu saja",
+		"Pasang batas biaya, dan tahu apa yang terjadi saat batasnya kena",
+		"Baca batas paket: durasi, jadwal cron, dan boleh tidaknya untuk usaha",
+		"Simpan file unggahan di object storage, bukan di disk server",
+	]}
+	donts={[
+		"Memilih VPS hanya karena murah, lalu tidak pernah di-update",
+		"Kubernetes untuk satu aplikasi",
+		"Satu server untuk aplikasi, database, dan satu-satunya backup",
+		"Aplikasi usaha di paket yang khusus untuk pribadi",
+		"Pindah hosting sebelum tahu bagian mana yang lambat",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya memilih hosting untuk aplikasi [Laravel / Next.js / NestJS / Go] ini: [tempel docs/architecture.md dan docs/jobs.md, atau jelaskan aplikasinya]
+
+Pengguna di [Indonesia]. Anggaran [Rp... per bulan]. Yang mengurus server: [tidak ada / saya sendiri].
+Aturan:
+- Daftar dulu semua proses yang harus jalan: web, worker, cron, koneksi yang lama terbuka, database, Redis, dan penyimpanan file.
+- Bandingkan paling banyak tiga pilihan. Untuk setiap proses, tulis bisa jalan di sana atau tidak.
+- Aplikasi dan database harus di wilayah yang sama, paling dekat dengan pengguna.
+- Cek harga dan batas paket di halaman resminya, dan sebutkan tanggal kamu melihatnya. Jangan dari ingatan.
+- Tulis perkiraan biaya saat sepi dan saat ramai, dan apa yang terjadi kalau batas biayanya kena.
+- Pilih satu, jelaskan alasannya dalam tiga kalimat, dan tulis kapan pilihan itu perlu ditinjau lagi.
+- Jangan membuat akun atau mengubah konfigurasi apa pun dulu.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Vercel: Batas functions", url: "https://vercel.com/docs/functions/limitations" },
+		{ title: "Vercel: WebSocket", url: "https://vercel.com/docs/functions/websockets" },
+		{ title: "Vercel: Wilayah", url: "https://vercel.com/docs/regions" },
+		{ title: "Vercel: Syarat paket Hobby", url: "https://vercel.com/legal/terms" },
+		{ title: "Laravel Cloud: Compute", url: "https://cloud.laravel.com/docs/compute" },
+		{ title: "Railway: Batas biaya", url: "https://docs.railway.com/guides/optimize-usage" },
+		{ title: "Docker Compose di production", url: "https://docs.docker.com/compose/how-tos/production/" },
+	]}
+/>

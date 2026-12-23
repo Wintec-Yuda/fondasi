@@ -48,7 +48,7 @@ export const topics: Topic[] = [
 			{ slug: "architecture", title: "Arsitektur", summary: "Monolith atau microservice, modul per domain, dan layer controller, service, repository. Hasilnya diagram modul dan struktur folder.", areas: ["general"], level: "required", ready: true },
 			{ slug: "api-contract", title: "Kontrak API", summary: "Daftar endpoint dengan input, output, dan format error yang disepakati sebelum backend dan frontend dikerjakan.", areas: ["general"], level: "required", ready: true },
 			{ slug: "cross-check", title: "Periksa silang", summary: "Telusuri setiap story sampai ke layar, endpoint, dan tabelnya. Bolongnya ditambal di dokumen, sebelum jadi kode.", areas: ["general"], level: "required", ready: true },
-			{ slug: "release-plan", title: "Rencana rilis", summary: "Urutan pengerjaan dengan yang paling berisiko lebih dulu, checklist deploy (env, migrasi), dan cara memantau aplikasi setelah live.", areas: ["general"], level: "important", ready: true },
+			{ slug: "release-plan", title: "Rencana rilis", summary: "Urutan pengerjaan dengan yang paling berisiko lebih dulu, milestone yang bisa didemokan, dan cara memantau aplikasi setelah live.", areas: ["general"], level: "important", ready: true },
 		],
 	},
 	{
@@ -62,6 +62,7 @@ export const topics: Topic[] = [
 			{ slug: "review-output", title: "Memeriksa hasil AI", summary: "Lihat daftar file, baca bagian uang dan izin, coba jalur gagal, dan minta bukti, bukan janji.", areas: ["general"], level: "required", ready: true },
 			{ slug: "safe-git", title: "Git yang aman", summary: "Commit sebelum AI mengubah sesuatu, dan tahu cara membatalkan di setiap keadaan.", areas: ["general"], level: "required", ready: true },
 			{ slug: "debugging", title: "Mencari bug", summary: "Munculkan dulu, buktikan penyebabnya, tulis tes yang gagal, baru perbaiki.", areas: ["general"], level: "important", ready: true },
+			{ slug: "refactoring", title: "Merapikan kode", summary: "Tes dulu, rapikan satu hal, dan hasilnya tetap sama. Commit-nya terpisah dari fitur dan perbaikan bug.", areas: ["general"], level: "important", ready: true },
 		],
 	},
 	{
@@ -286,6 +287,7 @@ export const topics: Topic[] = [
 		title: "Deployment & Operasional",
 		summary: "Membawa aplikasi ke production, lalu menjaganya tetap hidup.",
 		subtopics: [
+			{ slug: "hosting", title: "Pilih hosting", summary: "Hosting statis, Vercel, platform yang mengurus server, atau VPS. Ditentukan oleh proses yang harus hidup terus dan siapa yang mengurus servernya.", areas: ["general"], level: "required", ready: true },
 			{ slug: "environments", title: "Environment", summary: "Development, staging, dan production memakai kode yang sama, tapi database dan key yang terpisah.", areas: ["general"], level: "required", ready: true },
 			{ slug: "ci-cd", title: "CI/CD", summary: "Setiap pull request otomatis di-lint, dites, dan di-build. Main yang lolos langsung di-deploy.", areas: ["general"], level: "important", ready: true },
 			{ slug: "docker", title: "Docker", summary: "Multi-stage build, user non-root, versi image dikunci, dan secret tidak pernah masuk image.", areas: ["general"], level: "important", ready: true },

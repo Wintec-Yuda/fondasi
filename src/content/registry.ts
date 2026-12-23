@@ -14,6 +14,7 @@ import aiFeaturesTools from "./ai-features/tools.mdx";
 import aiWorkflowAiAccess from "./ai-workflow/ai-access.mdx";
 import aiWorkflowDebugging from "./ai-workflow/debugging.mdx";
 import aiWorkflowProjectRules from "./ai-workflow/project-rules.mdx";
+import aiWorkflowRefactoring from "./ai-workflow/refactoring.mdx";
 import aiWorkflowReviewOutput from "./ai-workflow/review-output.mdx";
 import aiWorkflowSafeGit from "./ai-workflow/safe-git.mdx";
 import aiWorkflowTaskBreakdown from "./ai-workflow/task-breakdown.mdx";
@@ -76,6 +77,7 @@ import deploymentDocker from "./deployment/docker.mdx";
 import deploymentDomainHttps from "./deployment/domain-https.mdx";
 import deploymentEnvironments from "./deployment/environments.mdx";
 import deploymentGoLive from "./deployment/go-live.mdx";
+import deploymentHosting from "./deployment/hosting.mdx";
 import deploymentIncidents from "./deployment/incidents.mdx";
 import deploymentLogging from "./deployment/logging.mdx";
 import deploymentMonitoring from "./deployment/monitoring.mdx";
@@ -166,6 +168,7 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"ai-workflow/ai-access": aiWorkflowAiAccess,
 	"ai-workflow/debugging": aiWorkflowDebugging,
 	"ai-workflow/project-rules": aiWorkflowProjectRules,
+	"ai-workflow/refactoring": aiWorkflowRefactoring,
 	"ai-workflow/review-output": aiWorkflowReviewOutput,
 	"ai-workflow/safe-git": aiWorkflowSafeGit,
 	"ai-workflow/task-breakdown": aiWorkflowTaskBreakdown,
@@ -228,6 +231,7 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"deployment/domain-https": deploymentDomainHttps,
 	"deployment/environments": deploymentEnvironments,
 	"deployment/go-live": deploymentGoLive,
+	"deployment/hosting": deploymentHosting,
 	"deployment/incidents": deploymentIncidents,
 	"deployment/logging": deploymentLogging,
 	"deployment/monitoring": deploymentMonitoring,

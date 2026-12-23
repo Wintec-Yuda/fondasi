@@ -10,6 +10,7 @@
 		{ when: "Fitur belum selesai tapi kode sudah di main", use: "Feature flag, bukan branch yang hidup berminggu-minggu" },
 		{ when: "Setelah live", use: "Error tracking (Sentry), uptime check, dan log terstruktur" },
 		{ when: "Rilis bermasalah", use: "Rollback ke deploy sebelumnya. Pastikan caranya diketahui sebelum rilis" },
+		{ when: "Checklist sebelum production", use: "Satu file saja, docs/go-live.md. Lihat kartu Sebelum dibuka" },
 		{ when: "Rilis pertama", use: "Soft launch ke sedikit pengguna, lalu dibuka bertahap" },
 	]}
 />
@@ -19,7 +20,7 @@
 	items={[
 		{ action: "Kerjakan satu jalur tipis sampai selesai", result: "Daftar, buka toko, satu produk, pesan, dan bayar di mode uji coba." },
 		{ action: "Push ke main", result: "CI menjalankan tes, lalu deploy otomatis ke staging." },
-		{ action: "Ikuti checklist rilis di staging", result: "Env, migrasi, backup, domain, dan HTTPS sudah dicek." },
+		{ action: "Ikuti docs/go-live.md", result: "Env, migrasi, backup, domain, dan HTTPS sudah dicek." },
 		{ action: "Deploy ke production untuk sedikit pengguna", result: "Commit yang sama dengan yang lolos di staging." },
 		{ action: "Pantau error dan uptime", result: "Error naik? Rollback ke deploy sebelumnya, perbaiki, lalu rilis ulang." },
 	]}
@@ -43,17 +44,8 @@ M3 Uang               batal sesudah dibayar dan refund, saldo, komisi, pencairan
 M4 Siap dibuka        admin toko dan akun, email pesanan, monitoring, kebijakan privasi (S11)
 Setiap milestone selesai = bisa didemokan di staging.
 
-## Checklist sebelum production
-- [ ] docs/cross-check.md tidak punya bolong lagi
-- [ ] Semua env terisi di hosting, sesuai .env.example
-- [ ] Migrasi diuji di staging dengan salinan data yang disamarkan
-- [ ] Backup otomatis aktif dan pernah dicoba restore
-- [ ] Domain dan HTTPS aktif
-- [ ] Payment gateway mode live, webhook terdaftar, satu transaksi asli dan refund-nya sudah dicoba
-- [ ] Akses yang salah sudah dites ditolak: pesanan orang lain, toko lain, halaman admin
-- [ ] Kebijakan privasi dan cara menghapus akun tersedia
-- [ ] Sentry dan uptime check aktif, notifikasi ke email atau chat
-- [ ] Cara rollback sudah dicoba
+## Sebelum production
+Semua baris di docs/go-live.md sudah dicentang.
 
 ## Setelah rilis
 - Pantau error 24 jam pertama
@@ -67,7 +59,7 @@ Setiap milestone selesai = bisa didemokan di staging.
 		"Kerjakan per alur utuh yang bisa didemokan",
 		"Dahulukan bagian yang paling berisiko",
 		"Staging yang mirip production",
-		"Checklist rilis tertulis dan diikuti",
+		"Satu checklist rilis (docs/go-live.md), dan benar-benar diikuti",
 		"Error tracking aktif sejak rilis pertama",
 		"Tahu cara rollback sebelum rilis",
 		"Rilis kecil dan sering",
@@ -92,7 +84,7 @@ Aturan:
 - Sebutkan apa saja yang harus didaftarkan ke pihak lain sejak hari pertama.
 - Setiap milestone berisi daftar tugas kecil yang masing-masing bisa selesai dalam sehari.
 - Lingkungan local, staging, production, dengan daftar env yang dibutuhkan (tanpa nilai rahasia).
-- Checklist sebelum production: env, migrasi, backup, domain dan HTTPS, tes hak akses, privasi, monitoring, dan cara rollback.
+- Checklist sebelum production ada di docs/go-live.md. Cukup rujuk ke sana, jangan ditulis ulang.
 - Fitur yang belum selesai disembunyikan dengan feature flag.
 Keluarkan docs/release-plan.md.`}
 />

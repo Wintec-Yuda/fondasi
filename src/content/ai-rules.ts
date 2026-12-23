@@ -348,6 +348,7 @@ Jika proyek punya docs/runbook.md dan docs/alerts.md, perubahan yang memengaruhi
 - Database, key, dan bucket terpisah per environment. Kode dan commit-nya sama.
 - Env divalidasi saat start. Yang berawalan NEXT_PUBLIC_ atau VITE_ terbaca semua orang dan ditanam saat build.
 - Data pribadi production tidak disalin ke tempat lain tanpa disamarkan.
+- Aplikasi dan database di wilayah yang sama. Harga dan batas paket hosting dicek di halaman resminya, bukan dari ingatan.
 
 ## Rilis
 - Semua perubahan lewat CI: lint, typecheck, migrasi dari kosong, tes, build.
@@ -362,6 +363,7 @@ Jika proyek punya docs/runbook.md dan docs/alerts.md, perubahan yang memengaruhi
 - Setiap alert punya tindakan. Job berjadwal memberi kabar saat berhasil.
 
 ## Saat ada masalah
+- Fitur yang menyentuh uang punya flag di database supaya bisa dimatikan tanpa deploy.
 - Kembalikan versi dulu, cari penyebab belakangan. Jangan mengubah kode atau data langsung di production.
 - HTTPS di semua halaman. HSTS dinaikkan bertahap.
 `,
@@ -404,6 +406,11 @@ Terapkan aturan ini di setiap tugas dalam proyek ini.
 - Munculkan bug-nya dan buktikan penyebabnya sebelum mengubah kode.
 - Tulis tes yang gagal lebih dulu, perbaiki di sumbernya, lalu hapus kode percobaan.
 - Setelah dua perbaikan gagal, berhenti dan rangkum yang sudah terbukti.
+
+## Merapikan kode
+- Hasilnya tidak boleh berubah: endpoint, bentuk respons, tabel, dan pesan error tetap sama.
+- Perilaku yang sekarang harus punya tes sebelum kodenya dipindah atau disatukan.
+- Satu jenis perubahan setiap kali, terpisah dari fitur dan perbaikan bug.
 
 ## Sebelum bilang selesai
 - Jalankan lint, typecheck, dan tes, lalu tunjukkan keluarannya. Yang belum dijalankan disebutkan.

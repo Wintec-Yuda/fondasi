@@ -1,0 +1,63 @@
+<QuickPick
+	items={[
+		{ when: "Kapan dirapikan", use: "Sebelum menambah fitur di bagian yang susah diubah, atau saat satu aturan harus diganti di beberapa tempat" },
+		{ when: "Kapan dibiarkan", use: "Kodenya jelek, tapi jalan dan jarang disentuh" },
+		{ when: "Dua potongan kode mirip", use: "Satukan kalau aturannya memang satu. Kalau hanya kebetulan mirip, biarkan terpisah" },
+		{ when: "Belum ada tesnya", use: "Tulis tes untuk perilaku yang sekarang dulu, termasuk yang terasa aneh" },
+		{ when: "Menemukan bug di tengah jalan", use: "Catat dan perbaiki terpisah. Merapikan tidak mengubah hasil" },
+		{ when: "Spasi, kutip, dan urutan import", use: "Bukan tugas AI. Pakai Prettier, Pint, atau gofmt, di commit sendiri" },
+		{ when: "Kode yang tidak dipakai", use: "Cari dengan Knip (TypeScript) atau deadcode (Go), pastikan, lalu hapus. Git masih menyimpannya" },
+	]}
+/>
+
+<Steps
+	title="Hitungan komisi ada di tiga tempat"
+	items={[
+		{ action: "Pilih satu hal, dan tulis alasannya", result: "Komisi 5% dihitung di tiga file. Kalau angkanya berubah, satu pasti terlewat." },
+		{ action: "Pastikan perilaku sekarang ada tesnya", result: "Subtotal 99.999, komisi 4.999. Tesnya hijau sebelum ada yang diubah." },
+		{ action: "Commit, lalu minta AI memindahkannya ke satu fungsi", result: "Satu fungsi di modul payment. Tiga tempat tadi memanggilnya." },
+		{ action: "Jalankan tes yang sama", result: "Tetap hijau, dan tidak ada file tes di daftar perubahan." },
+		{ action: "Baca perubahannya, lalu commit tersendiri", result: "Satu commit tanpa fitur baru, jadi mudah dibatalkan." },
+	]}
+	mistake={"Merapikan sambil menambah fitur: komisinya selisih Rp1, dan tidak ada yang tahu perubahan mana penyebabnya."}
+/>
+
+<DoDont
+	dos={[
+		"Satu jenis perubahan setiap kali: ganti nama, pindahkan, atau satukan",
+		"Sebutkan yang tidak boleh berubah: endpoint, bentuk respons, tabel, dan pesan error",
+		"Pakai fitur rename di editor untuk mengganti nama",
+		"Berhenti saat alasannya sudah terpenuhi",
+	]}
+	donts={[
+		"\"Rapikan kodenya\" tanpa menyebut bagian dan alasannya",
+		"Mencampur rapi-rapi, fitur, dan perbaikan bug dalam satu commit",
+		"Mengubah tes supaya cocok dengan kode yang baru",
+		"Menulis ulang dari nol karena kodenya kelihatan jelek",
+		"Membuat lapisan baru untuk kebutuhan yang belum ada",
+	]}
+/>
+
+<AiPrompt
+	text={`Rapikan bagian ini tanpa mengubah hasilnya: [sebutkan file atau fungsinya]
+Alasannya: [misalnya hitungan komisi ada di tiga tempat]
+
+Aturan:
+- Sebelum mengubah apa pun, tunjukkan semua tempat yang terkait dan bedanya satu sama lain. Kalau hasilnya ternyata berbeda, tanya saya mana yang benar.
+- Cek apakah perilaku sekarang sudah ada tesnya. Kalau belum, tulis tesnya dulu, pastikan hijau, lalu tunggu persetujuan saya.
+- Yang tidak boleh berubah: endpoint, bentuk respons, tabel, pesan error, dan file tes yang sudah ada.
+- Satu jenis perubahan setiap kali. Jalankan tes setelah setiap langkah.
+- Jangan menambah fitur, paket, atau lapisan baru. Bug yang ditemukan dilaporkan, bukan langsung diperbaiki.
+- Kalau perubahannya terlalu banyak untuk dibaca sekali duduk, berhenti dan usulkan pembagiannya.
+Di akhir, tunjukkan hasil tes dan daftar file yang berubah.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Martin Fowler: Definition of Refactoring", url: "https://martinfowler.com/bliki/DefinitionOfRefactoring.html" },
+		{ title: "Martin Fowler: Preparatory Refactoring", url: "https://martinfowler.com/articles/preparatory-refactoring-example.html" },
+		{ title: "Google: Small CLs", url: "https://google.github.io/eng-practices/review/developer/small-cls.html" },
+		{ title: "Knip", url: "https://knip.dev" },
+		{ title: "Go: deadcode", url: "https://go.dev/blog/deadcode" },
+	]}
+/>

@@ -2,6 +2,7 @@
 	items={[
 		{ when: "Urutannya", use: "Hentikan kerusakan, pulihkan layanan, kabari pengguna, baru cari penyebabnya" },
 		{ when: "Rusak setelah deploy", use: "Kembali ke versi sebelumnya dulu. Memperbaiki sambil panik biasanya menambah masalah" },
+		{ when: "Hanya satu fitur yang rusak", use: "Matikan lewat feature flag di database yang dicek server, misalnya checkout_enabled. Kalau flag-nya di env, biasanya harus deploy ulang" },
 		{ when: "Versi lama tidak cocok dengan database", use: "Inilah alasan migrasi dipecah: menambah dulu, menghapus belakangan" },
 		{ when: "Vercel", use: "Instant Rollback di dashboard. Env tetap memakai nilai saat build itu dibuat" },
 		{ when: "Docker di server sendiri", use: "Jalankan lagi image dengan tag commit sebelumnya" },
@@ -58,7 +59,7 @@ Kalau data pribadi bocor, ada kewajiban memberi tahu secara tertulis (docs/secur
 	dos={[
 		"Latihan sekali: kembalikan versi di staging dan catat berapa lama",
 		"Simpan runbook di tempat yang tetap terbuka saat aplikasimu mati",
-		"Punya cara mematikan satu fitur tanpa deploy",
+		"Punya flag untuk mematikan checkout, pencairan, dan fitur AI tanpa deploy, dan pernah dicoba",
 		"Simpan log sebelum dibersihkan otomatis",
 	]}
 	donts={[
@@ -84,6 +85,7 @@ Keluarkan docs/runbook.md yang muat dibaca di HP.`}
 	items={[
 		{ title: "Google SRE: Managing incidents", url: "https://sre.google/sre-book/managing-incidents/" },
 		{ title: "Google SRE: Postmortem culture", url: "https://sre.google/sre-book/postmortem-culture/" },
+		{ title: "Martin Fowler: Feature Toggles", url: "https://martinfowler.com/articles/feature-toggles.html" },
 		{ title: "Vercel: Instant Rollback", url: "https://vercel.com/docs/instant-rollback" },
 	]}
 />
