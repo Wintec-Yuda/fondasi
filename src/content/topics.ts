@@ -238,10 +238,12 @@ export const topics: Topic[] = [
 		summary: "Hal mendasar di sisi tampilan yang sering terlewat saat ngoding cepat.",
 		subtopics: [
 			{ slug: "rendering", title: "Rendering", summary: "Static untuk yang sama bagi semua orang, server untuk data per pengguna, client hanya untuk bagian interaktif.", areas: ["frontend"], level: "required", ready: true },
+			{ slug: "component-structure", title: "Memecah komponen", summary: "Halaman mengambil data dan menyusun, setiap bagian punya satu tugas, dan hanya yang interaktif dikirim ke browser.", areas: ["frontend"], level: "required", ready: true },
 			{ slug: "api-client", title: "Menghubungi API", summary: "Satu fungsi untuk semua request, dan satu cara menangani 401, 403, 409, 422, serta koneksi putus.", areas: ["frontend"], level: "required", ready: true },
 			{ slug: "state", title: "State", summary: "Data server lewat fetching, filter di URL, state lokal untuk tampilan, store global hanya jika perlu.", areas: ["frontend"], level: "important", ready: true },
 			{ slug: "forms", title: "Form & validasi", summary: "Label jelas, error di dekat field, tombol mati saat mengirim, dan validasi ulang di server.", areas: ["frontend"], level: "required", ready: true },
 			{ slug: "loading-error-states", title: "Loading & error state", summary: "Selalu siapkan empat keadaan: loading (skeleton), kosong, error dengan Coba lagi, dan berhasil.", areas: ["frontend"], level: "required", ready: true },
+			{ slug: "javascript-size", title: "Memperkecil JavaScript", summary: "Ukur per halaman, cari library terbesar, lalu pindahkan ke server atau muat saat dibutuhkan.", areas: ["frontend"], level: "important", ready: true },
 			{ slug: "accessibility", title: "Aksesibilitas", summary: "Elemen HTML asli, bisa dipakai dengan keyboard, fokus terlihat, kontras cukup, dan ada alt.", areas: ["frontend"], level: "important", ready: true },
 			{ slug: "seo-sharing", title: "SEO & pratinjau link", summary: "Judul, keterangan, dan gambar sudah ada di HTML dari server, supaya terbaca Google dan WhatsApp.", areas: ["frontend"], level: "important", ready: true },
 		],

@@ -96,7 +96,9 @@ import fileStorageSecureUploads from "./file-storage/secure-uploads.mdx";
 import fileStorageSignedUrls from "./file-storage/signed-urls.mdx";
 import frontendAccessibility from "./frontend/accessibility.mdx";
 import frontendApiClient from "./frontend/api-client.mdx";
+import frontendComponentStructure from "./frontend/component-structure.mdx";
 import frontendForms from "./frontend/forms.mdx";
+import frontendJavascriptSize from "./frontend/javascript-size.mdx";
 import frontendLoadingErrorStates from "./frontend/loading-error-states.mdx";
 import frontendRendering from "./frontend/rendering.mdx";
 import frontendSeoSharing from "./frontend/seo-sharing.mdx";
@@ -252,7 +254,9 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"file-storage/signed-urls": fileStorageSignedUrls,
 	"frontend/accessibility": frontendAccessibility,
 	"frontend/api-client": frontendApiClient,
+	"frontend/component-structure": frontendComponentStructure,
 	"frontend/forms": frontendForms,
+	"frontend/javascript-size": frontendJavascriptSize,
 	"frontend/loading-error-states": frontendLoadingErrorStates,
 	"frontend/rendering": frontendRendering,
 	"frontend/seo-sharing": frontendSeoSharing,

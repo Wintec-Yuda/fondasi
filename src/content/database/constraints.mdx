@@ -4,7 +4,7 @@
 		{ when: "Tidak boleh ganda (email, slug, kode)", use: "UNIQUE, atau unique gabungan seperti (store_id, sku)" },
 		{ when: "Aturan nilai (stok, harga, rating)", use: "CHECK, misalnya CHECK (stock >= 0) dan CHECK (rating BETWEEN 1 AND 5)" },
 		{ when: "Merujuk tabel lain", use: "FOREIGN KEY dengan ON DELETE yang dipilih sengaja: RESTRICT, CASCADE, atau SET NULL" },
-		{ when: "Uang", use: "bigint dalam rupiah, atau numeric(12,2). Jangan float. int biasa berhenti di Rp2,1 miliar" },
+		{ when: "Uang", use: "bigint dalam rupiah, atau numeric(12,2). Jangan float. int biasa berhenti di Rp 2,1 miliar" },
 		{ when: "Waktu", use: "timestamptz, disimpan dalam UTC" },
 		{ when: "Status (pending, paid, shipped)", use: "Enum atau text dengan CHECK, bukan teks bebas" },
 		{ when: "Data bentuk bebas yang jarang dicari", use: "JSONB, tapi kolom penting tetap kolom biasa" },

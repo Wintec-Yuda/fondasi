@@ -16,6 +16,7 @@
 	file="src/components/order-list.tsx"
 	text={`// Dua baris di tempat sempit, empat kolom di tempat lebar.
 // Memakai @container, karena di tablet menu samping sudah mengambil sebagian lebar.
+// Ganti <a> dengan Link dari framework-mu, supaya membuka pesanan tidak memuat ulang seluruh halaman.
 import { formatDate, formatRupiah, orderStatus, type OrderStatus } from "@/shared/format";
 
 type Order = { id: string; number: string; status: OrderStatus; total: number; createdAt: string };

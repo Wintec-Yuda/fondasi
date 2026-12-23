@@ -325,6 +325,13 @@ Jika proyek punya docs/screens.md dan docs/errors.md, keadaan layar dan tindakan
 - Nilai yang bisa dihitung tidak disimpan. Tidak ada useEffect untuk menyamakan dua state.
 - Token login tidak disimpan di localStorage.
 
+## Komponen
+- Halaman hanya mengambil data, mengecek akses, dan menyusun bagian. Setiap bagian punya satu tugas dan nama yang jelas.
+- "use client" hanya di komponen interaktif sekecil mungkin. Propsnya hanya field yang dipakai.
+- Komponen yang dipakai satu halaman tetap di folder halaman itu. Tidak ada komponen yang didefinisikan di dalam komponen lain.
+- Pindah halaman memakai komponen Link dari framework, bukan <a> biasa.
+- Library besar yang baru dipakai setelah ditekan dimuat saat itu. Bagian yang langsung terlihat diimpor biasa.
+
 ## Tampilan
 - Setiap daftar dan detail punya keadaan memuat, kosong, gagal, dan berhasil. Hasil filter kosong dibedakan dari belum ada data.
 - Form: label terlihat, error di dekat field, isian tidak hilang saat gagal, tombol mati saat mengirim, paste diizinkan.

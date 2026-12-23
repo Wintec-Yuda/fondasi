@@ -1,0 +1,152 @@
+<QuickPick
+	items={[
+		{ when: "Halaman (page.tsx atau setara)", use: "Mengambil data, mengecek akses, lalu menyusun bagian-bagiannya. Tidak berisi detail tampilan" },
+		{ when: "Kapan dipecah", use: "Bagian itu punya nama yang jelas, punya state sendiri, atau dipakai di tempat lain. Bukan karena jumlah barisnya" },
+		{ when: "Butuh klik, isian, atau state", use: "Hanya bagian itu yang diberi \"use client\", misalnya form resi. Sisanya tetap di server" },
+		{ when: "Letak file", use: "Dipakai satu halaman: di folder halaman itu. Dipakai dua tempat atau lebih: src/components" },
+		{ when: "Props sudah banyak", use: "Kirim isinya lewat children, bukan menambah showHeader, hideFooter, dan isCompact" },
+		{ when: "Data dioper lewat banyak lapisan", use: "Susun ulang dengan children dulu. Context hanya kalau memang dipakai di banyak tempat" },
+		{ when: "Vue atau Nuxt", use: "Aturannya sama: useFetch di pages/, isinya di components/, dan slot sebagai children" },
+		{ when: "Laravel dengan Blade", use: "Komponen Blade untuk bagian yang berulang. Query tetap di controller, bukan di view" },
+	]}
+/>
+
+<Compare
+	title="Halaman detail pesanan penjual"
+	bad={{
+		code: `"use client";
+
+export default function Page() {
+  const { id } = useParams();
+  const [order, setOrder] = useState();
+  const [courier, setCourier] =
+    useState("");
+
+  useEffect(() => {
+    api("/orders/" + id).then(setOrder);
+  }, [id]);
+
+  // Lalu 600 baris: status, barang,
+  // alamat, form resi, dialog batal
+}`,
+		note: "Semuanya dikirim ke browser, dan mengubah form resi berisiko merusak bagian lain.",
+	}}
+	good={{
+		code: `// page.tsx, tetap di server
+export default async function Page(
+  { params }: Props
+) {
+  const { id } = await params;
+  const order = await getOrder(id);
+
+  return (
+    <main>
+      <OrderSummary order={order} />
+      <OrderItems items={order.items} />
+      {order.status === "paid" &&
+        <ShipOrderForm orderId={id} />}
+    </main>
+  );
+}`,
+		note: "Isi halamannya terbaca sekali lihat. Yang dikirim ke browser hanya ShipOrderForm.",
+	}}
+	points={[
+		"File yang memakai \"use client\" membawa semua yang diimpornya ke browser. Pasang di ujung, bukan di halaman.",
+		"Kirim ke komponen client hanya yang dipakai, misalnya orderId. Bukan seluruh pesanan.",
+	]}
+/>
+
+<Deliverable
+	file="src/app/seller/orders/[id]/ship-order-form.tsx"
+	text={`"use client";
+
+// Satu tugas: mengisi kurir dan resi. Status, barang, dan alamat ada di komponen lain.
+import { useRouter } from "next/navigation";
+import { useState, useTransition, type ComponentProps } from "react";
+import { api, ApiError } from "@/shared/api-client";
+
+export function ShipOrderForm({ orderId }: { orderId: string }) {
+  const router = useRouter();
+  const [error, setError] = useState<ApiError | null>(null);
+  const [sending, startTransition] = useTransition();
+
+  function ship(form: FormData) {
+    startTransition(async () => {
+      setError(null);
+      try {
+        await api("/orders/" + orderId + "/ship", { method: "POST", body: Object.fromEntries(form) });
+      } catch (cause) {
+        if (!(cause instanceof ApiError)) throw cause;
+        startTransition(() => setError(cause));
+        if (cause.status !== 409) return; // 409: statusnya sudah berubah, jadi halaman tetap dimuat ulang
+      }
+      startTransition(() => router.refresh());
+    });
+  }
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault(); // isian tidak dikosongkan saat gagal
+        ship(new FormData(event.currentTarget));
+      }}
+    >
+      <Field label="Kurir" name="courier" errors={error?.errors.courier} />
+      <Field label="Nomor resi" name="trackingNumber" autoComplete="off" errors={error?.errors.trackingNumber} />
+      {error && error.status !== 422 && <p role="alert">{error.message}</p>}
+      <button disabled={sending}>{sending ? "Mengirim…" : "Kirim pesanan"}</button>
+    </form>
+  );
+}
+
+// Baru dipakai di sini, jadi tetap di file ini. Pindahkan ke src/components saat form kedua butuh.
+function Field({ label, name, errors, ...input }: ComponentProps<"input"> & { label: string; name: string; errors?: string[] }) {
+  return (
+    <div>
+      <label htmlFor={name}>{label}</label>
+      <input id={name} name={name} aria-invalid={!!errors} aria-describedby={errors && name + "-error"} {...input} />
+      {errors && <p id={name + "-error"}>{errors[0]}</p>}
+    </div>
+  );
+}`}
+/>
+
+<DoDont
+	dos={[
+		"Beri nama menurut isinya: OrderItems, ShipOrderForm. Bukan Section2 atau Wrapper",
+		"Satu komponen satu tugas, dan bisa dijelaskan dalam satu kalimat",
+		"Biarkan dulu di satu file sampai batasnya terlihat jelas",
+		"Pecah tanpa mengubah perilaku, di commit yang terpisah dari fitur baru",
+	]}
+	donts={[
+		"\"use client\" di halaman hanya karena ada satu tombol",
+		"Mendefinisikan komponen di dalam komponen lain. State-nya hilang setiap kali dirender ulang",
+		"Satu komponen dengan sepuluh props boolean",
+		"Membuat komponen umum untuk sesuatu yang baru dipakai sekali",
+		"Memecah sampai satu file isinya hanya satu div",
+	]}
+/>
+
+<AiPrompt
+	text={`Pecah halaman ini jadi komponen yang lebih kecil, tanpa mengubah tampilan dan perilakunya: [sebutkan path file]
+
+Aturan:
+- Sebelum mengubah kode, tampilkan susunannya: nama komponen, tugasnya dalam satu kalimat, di server atau di browser, dan letak filenya. Tunggu persetujuan saya.
+- Halaman hanya mengambil data, mengecek akses, dan menyusun bagian. Data diambil di server, bukan di useEffect.
+- "use client" hanya di komponen yang memakai state, event, atau API browser, sekecil mungkin.
+- Kirim ke komponen client hanya field yang dipakai.
+- Cek src/components dulu. Jangan membuat komponen yang sudah ada.
+- Yang dipakai satu halaman tetap di folder halaman itu. Jangan membuat komponen umum untuk satu pemakaian.
+- Pindahkan satu bagian setiap kali, lalu jalankan lint, typecheck, dan tes.
+- Di akhir, sebutkan perilaku yang sudah kamu coba di browser: kirim berhasil, gagal, dan dimuat ulang.`}
+/>
+
+<Sources
+	items={[
+		{ title: "React: Thinking in React", url: "https://react.dev/learn/thinking-in-react" },
+		{ title: "React: Passing props", url: "https://react.dev/learn/passing-props-to-a-component" },
+		{ title: "React: use client", url: "https://react.dev/reference/rsc/use-client" },
+		{ title: "Next.js: Server and Client Components", url: "https://nextjs.org/docs/app/getting-started/server-and-client-components" },
+		{ title: "Vue: Style guide", url: "https://vuejs.org/style-guide/" },
+	]}
+/>

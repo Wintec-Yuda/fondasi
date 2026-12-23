@@ -1,0 +1,99 @@
+<QuickPick
+	items={[
+		{ when: "Melihat isinya di Next.js", use: "npx next analyze (16.1 ke atas). Pilih halamannya, lalu lihat kotak terbesar di sisi client" },
+		{ when: "Melihat isinya di Vite atau Nuxt", use: "rollup-plugin-visualizer untuk Vite, npx nuxt analyze untuk Nuxt" },
+		{ when: "Library hanya mengubah data jadi tampilan", use: "Jalankan di server, misalnya Markdown dan pewarna kode. Browser cukup menerima HTML-nya" },
+		{ when: "Baru dipakai setelah ditekan", use: "Muat saat itu: next/dynamic, React.lazy, atau defineAsyncComponent di Vue. Misalnya peta, editor, dan pemindai" },
+		{ when: "Langsung terlihat saat halaman dibuka", use: "Impor biasa. Kalau dimuat belakangan, isinya malah terlambat muncul" },
+		{ when: "Per halaman", use: "Next.js dan Nuxt sudah memisahkannya. Dengan Vite saja, pakai lazy di React Router atau import() di Vue Router" },
+		{ when: "Tanggal, angka, dan uang", use: "Intl bawaan browser. Biasanya tidak perlu library" },
+		{ when: "Huruf", use: "next/font atau @nuxt/fonts: disajikan dari domain sendiri, dan ukurannya disesuaikan supaya teks tidak bergeser. Satu keluarga huruf cukup" },
+	]}
+/>
+
+<Steps
+	title="Halaman yang JavaScript-nya terlalu besar"
+	items={[
+		{ action: "Ukur satu halaman dari hasil build, bukan dari npm run dev", result: "Angka awal dalam KB terkompresi, dicatat di docs/performance.md." },
+		{ action: "Buka analyzer dan cari tiga kotak terbesar", result: "Tahu nama library-nya, dan file mana yang mengimpornya." },
+		{ action: "Pindahkan ke server yang tidak butuh klik atau state", result: "Library itu hilang dari sisi client." },
+		{ action: "Muat belakangan yang baru dipakai setelah ditekan", result: "Di tab Network, filenya baru diambil saat tombolnya ditekan. Contoh di bawah: dari 256 KB jadi 136 KB." },
+		{ action: "Ukur lagi halaman yang sama", result: "Angkanya turun. Kalau tidak, batalkan perubahannya." },
+	]}
+	mistake={"Semua komponen dimuat belakangan: puluhan request kecil, dan halamannya muncul sepotong-sepotong."}
+/>
+
+<Deliverable
+	file="src/app/seller/orders/[id]/scan-receipt-button.tsx"
+	text={`"use client";
+
+import dynamic from "next/dynamic";
+import { useState, useTransition } from "react";
+
+// Library pemindai besar dan tidak dipakai semua penjual, jadi diambil saat tombolnya ditekan.
+const BarcodeScanner = dynamic(() => import("./barcode-scanner"));
+
+export function ScanReceiptButton({ onScan }: { onScan: (trackingNumber: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [loading, startTransition] = useTransition();
+
+  if (open) {
+    return (
+      <BarcodeScanner
+        onScan={(text) => {
+          setOpen(false);
+          onScan(text);
+        }}
+        onClose={() => setOpen(false)}
+      />
+    );
+  }
+
+  // Kolom nomor resi tetap ada di form, jadi resi bisa diketik kalau kamera ditolak.
+  return (
+    <button type="button" disabled={loading} onClick={() => startTransition(() => setOpen(true))}>
+      {loading ? "Membuka kamera…" : "Pindai resi"}
+    </button>
+  );
+}`}
+/>
+
+<DoDont
+	dos={[
+		"Periksa ukuran library sebelum memasangnya, bukan sesudah",
+		"Coba di HP kelas menengah. JavaScript juga harus dijalankan, bukan hanya diunduh",
+		"Pasang batas ukuran di CI kalau angkanya sering naik lagi",
+		"Skrip pihak ketiga, seperti chat dan analitik, dimuat setelah halaman bisa dipakai",
+	]}
+	donts={[
+		"Library besar untuk satu fungsi kecil",
+		"Dua library untuk hal yang sama, misalnya dua pustaka tanggal",
+		"Font dari link Google Fonts dengan enam ketebalan",
+		"Memuat belakangan bagian yang terlihat pertama kali",
+	]}
+/>
+
+<AiPrompt
+	text={`Kecilkan JavaScript yang dikirim ke browser untuk halaman ini: [sebutkan alamat halaman]
+
+Aturan:
+- Ukur dulu dari build production: total JavaScript halaman itu, terkompresi. Tampilkan angkanya sebelum mengubah apa pun.
+- Jalankan analyzer milik framework-nya. Sebutkan tiga penyumbang terbesar dan file yang mengimpornya.
+- Untuk masing-masing, pilih satu: pindah ke server, muat saat ditekan, ganti dengan bawaan browser, atau biarkan. Jelaskan alasannya, lalu tunggu persetujuan saya.
+- Jangan memuat belakangan bagian yang langsung terlihat atau komponen kecil.
+- Jangan memasang paket baru, kecuali analyzer, dan itu pun sebagai devDependency.
+- Ubah satu hal setiap kali, lalu ukur ulang. Batalkan yang tidak berpengaruh.
+- Coba halamannya di browser: yang dimuat belakangan tetap berfungsi, dan ada pesan yang jelas saat gagal dimuat.
+- Akhiri dengan tabel sebelum dan sesudah.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Next.js: Package bundling", url: "https://nextjs.org/docs/app/guides/package-bundling" },
+		{ title: "Next.js: Lazy loading", url: "https://nextjs.org/docs/app/guides/lazy-loading" },
+		{ title: "Next.js: Font", url: "https://nextjs.org/docs/app/getting-started/fonts" },
+		{ title: "Nuxt: nuxt analyze", url: "https://nuxt.com/docs/4.x/api/commands/analyze" },
+		{ title: "Vue: Async components", url: "https://vuejs.org/guide/components/async" },
+		{ title: "web.dev: Code splitting", url: "https://web.dev/articles/reduce-javascript-payloads-with-code-splitting" },
+	]}
+/>

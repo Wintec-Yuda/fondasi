@@ -15,6 +15,7 @@
 <Deliverable
 	file="src/components/app-shell.tsx"
 	text={`// Menu di bawah untuk ponsel, di samping untuk layar lebar. Satu <nav>, bukan dua.
+// Ganti <a> dengan Link dari next/link atau React Router, supaya pindah menu tidak memuat ulang seluruh halaman.
 import type { ReactNode } from "react";
 
 type Item = { href: string; label: string; icon: ReactNode };
@@ -88,6 +89,7 @@ Aturan:
 		{ title: "Tailwind CSS: Responsive design", url: "https://tailwindcss.com/docs/responsive-design" },
 		{ title: "WCAG 2.2: Reflow", url: "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html" },
 		{ title: "MDN: env() dan safe area", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/env" },
+		{ title: "Next.js: Link", url: "https://nextjs.org/docs/app/api-reference/components/link" },
 		{ title: "MDN: Satuan viewport", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/length" },
 	]}
 />
