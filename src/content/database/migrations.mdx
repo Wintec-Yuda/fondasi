@@ -1,11 +1,12 @@
 <QuickPick
 	items={[
 		{ when: "Laravel", use: "php artisan make:migration, lalu php artisan migrate" },
-		{ when: "Prisma", use: "prisma migrate dev di laptop, prisma migrate deploy saat deploy" },
+		{ when: "Prisma 7", use: "prisma migrate dev di laptop, prisma migrate deploy saat deploy. Perintah di Prisma 8 berbeda, lihat kartu Pilih cara akses database" },
 		{ when: "Drizzle", use: "drizzle-kit generate, lalu drizzle-kit migrate" },
 		{ when: "Go", use: "golang-migrate atau goose, file SQL up dan down di repo" },
 		{ when: "NestJS", use: "Migrasi dari ORM-nya, dijalankan sebagai langkah deploy. Matikan synchronize milik TypeORM di production" },
 		{ when: "Menambah constraint di tabel besar", use: "ADD CONSTRAINT … NOT VALID dulu, lalu VALIDATE CONSTRAINT" },
+		{ when: "Data awal yang wajib ada, misalnya kategori", use: "INSERT dengan id tetap dan ON CONFLICT DO NOTHING di file migrasi, supaya sama di semua environment. Data contoh dipisah di seeder, dan tidak pernah jalan di production" },
 		{ when: "Kode baru bermasalah", use: "Kembalikan kodenya saja. Migrasi yang menambah tidak perlu dibatalkan, karena kode lama tetap jalan" },
 	]}
 />

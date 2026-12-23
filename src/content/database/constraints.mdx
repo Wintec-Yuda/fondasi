@@ -40,6 +40,7 @@ CREATE TABLE stores (
 CREATE TABLE products (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   store_id uuid NOT NULL REFERENCES stores ON DELETE RESTRICT,
+  category_id uuid NOT NULL, -- REFERENCES categories
   name text NOT NULL,
   price bigint NOT NULL CONSTRAINT price_positive CHECK (price > 0),
   stock int NOT NULL CONSTRAINT stock_not_negative CHECK (stock >= 0),

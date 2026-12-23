@@ -1,0 +1,121 @@
+<QuickPick
+	items={[
+		{ when: "Sebelum menulis query", use: "Tulis arti angkanya: status apa yang dihitung, tanggal yang mana, dan ongkir ikut atau tidak" },
+		{ when: "Hari ini, kemarin, bulan ini", use: "Batas harinya memakai WIB. Databasenya tetap menyimpan UTC" },
+		{ when: "Penjualan toko", use: "Dari orders yang paid, shipped, dan completed. Yang batal dan belum dibayar tidak dihitung" },
+		{ when: "Pesanan selesai per bulan", use: "Tanggal selesainya dari order_events, bukan dari created_at pesanan" },
+		{ when: "Saldo dan uang yang bisa dicairkan", use: "Dari balance_entries. Jangan dihitung dari laporan penjualan" },
+		{ when: "Produk terlaris", use: "Dari order_items: price × qty. Harga di products bisa sudah berubah" },
+		{ when: "Mulai lambat", use: "Batasi rentang tanggal dan cek index dulu. Baru buat tabel rekap harian yang diisi job, atau materialized view" },
+		{ when: "Laravel, Prisma, atau Drizzle", use: "SQL langsung dengan parameter. Laporan jarang enak ditulis lewat ORM" },
+	]}
+/>
+
+<Compare
+	title="Penjualan toko per hari"
+	bad={{
+		code: `SELECT
+  date(o.created_at) AS day,
+  sum(o.subtotal
+    + o.shipping_fee) AS sales
+FROM orders o
+JOIN order_items i
+  ON i.order_id = o.id
+WHERE o.store_id = $1
+GROUP BY day
+ORDER BY day`,
+		note: "Harinya UTC, pesanan berisi 2 produk terhitung 2 kali, dan yang batal ikut terjumlah.",
+	}}
+	good={{
+		code: `SELECT
+  date(created_at
+    AT TIME ZONE 'Asia/Jakarta') AS day,
+  count(*) AS orders,
+  sum(subtotal) AS sales
+FROM orders
+WHERE store_id = $1
+  AND status IN
+    ('paid', 'shipped', 'completed')
+GROUP BY day
+ORDER BY day`,
+		note: "Harinya WIB, satu pesanan satu baris, dan hanya yang sudah dibayar.",
+	}}
+	points={[
+		"Pesanan pukul 03.00 WIB masih tanggal kemarin dalam UTC. Tanpa AT TIME ZONE, ia masuk ke hari yang salah.",
+		"Butuh data dari order_items juga? Jumlahkan di query terpisah, jangan digabung ke total pesanan.",
+	]}
+/>
+
+<Deliverable
+	file="sales-report.sql"
+	text={`-- Penjualan per hari dalam WIB, termasuk hari yang kosong.
+-- $1 toko, $2 tanggal awal, $3 tanggal akhir (ikut dihitung)
+WITH days AS (
+  SELECT generate_series($2::date, $3::date, interval '1 day')::date AS day
+), sales AS (
+  SELECT date(created_at AT TIME ZONE 'Asia/Jakarta') AS day,
+         count(*) AS orders,
+         sum(subtotal) AS sales
+  FROM orders
+  WHERE store_id = $1
+    AND status IN ('paid', 'shipped', 'completed')
+    -- Batasnya yang diubah ke UTC, bukan kolomnya, supaya index created_at tetap terpakai.
+    AND created_at >= $2::date::timestamp AT TIME ZONE 'Asia/Jakarta'
+    AND created_at < ($3::date + 1)::timestamp AT TIME ZONE 'Asia/Jakarta'
+  GROUP BY day
+)
+SELECT day, coalesce(orders, 0) AS orders, coalesce(sales, 0) AS sales
+FROM days LEFT JOIN sales USING (day)
+ORDER BY day;
+
+-- Sepuluh produk terlaris di rentang yang sama. Harganya harga saat dipesan.
+SELECT i.product_id, sum(i.qty) AS qty, sum(i.price * i.qty) AS sales
+FROM order_items i
+JOIN orders o ON o.id = i.order_id
+WHERE o.store_id = $1
+  AND o.status IN ('paid', 'shipped', 'completed')
+  AND o.created_at >= $2::date::timestamp AT TIME ZONE 'Asia/Jakarta'
+  AND o.created_at < ($3::date + 1)::timestamp AT TIME ZONE 'Asia/Jakarta'
+GROUP BY i.product_id
+ORDER BY sales DESC, i.product_id
+LIMIT 10;`}
+/>
+
+<DoDont
+	dos={[
+		"Satu definisi untuk satu angka, dipakai di dashboard, ekspor, dan email",
+		"Rentang tanggal selalu dibatasi, misalnya paling lama satu tahun",
+		"Hari tanpa penjualan tetap tampil sebagai 0",
+		"Cocokkan dengan hitungan tangan dari 5 pesanan sebelum dipercaya",
+		"Izinnya sama dengan data aslinya: hanya anggota toko itu",
+	]}
+	donts={[
+		"Mengambil semua pesanan, lalu menjumlahkannya di kode",
+		"Memasang +7 jam dengan tangan di beberapa tempat",
+		"Membuat tabel rekap sebelum query aslinya terbukti lambat",
+		"Angka rekap tanpa jam terakhir diperbarui",
+	]}
+/>
+
+<AiPrompt
+	text={`Buatkan laporan [penjualan per hari / produk terlaris / lainnya] untuk aplikasi [Laravel / Next.js / NestJS / Go] saya di PostgreSQL: [tempel docs/schema.dbml dan docs/rules.md]
+
+Aturan:
+- Sebelum menulis query, tulis arti setiap angka: status yang dihitung, tanggal yang dipakai, dan yang tidak ikut. Tanya saya kalau belum jelas.
+- Batas hari memakai zona waktu Asia/Jakarta, kolomnya tetap timestamptz. Ubah batas tanggalnya, bukan kolomnya, supaya index terpakai.
+- Jangan menggabungkan tabel yang membuat satu pesanan muncul beberapa kali, lalu menjumlahkan total pesanannya.
+- Pakai SQL dengan parameter. Jumlahkan di database, bukan di kode.
+- Hari tanpa data tetap muncul sebagai 0, dan rentang tanggalnya dibatasi.
+- Saring pemilik datanya dari sesi, bukan dari input.
+- Tulis tes dengan: pesanan pukul 03.00 WIB, pesanan berisi dua produk, dan pesanan yang batal.
+- Tunjukkan EXPLAIN ANALYZE. Usulkan tabel rekap hanya kalau query-nya terbukti lambat.`}
+/>
+
+<Sources
+	items={[
+		{ title: "PostgreSQL: AT TIME ZONE", url: "https://www.postgresql.org/docs/current/functions-datetime.html#FUNCTIONS-DATETIME-ZONECONVERT" },
+		{ title: "PostgreSQL: Fungsi agregat", url: "https://www.postgresql.org/docs/current/functions-aggregate.html" },
+		{ title: "PostgreSQL: generate_series", url: "https://www.postgresql.org/docs/current/functions-srf.html" },
+		{ title: "PostgreSQL: Materialized view", url: "https://www.postgresql.org/docs/current/rules-materializedviews.html" },
+	]}
+/>

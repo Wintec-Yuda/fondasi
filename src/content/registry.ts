@@ -65,10 +65,12 @@ import coreStatusRules from "./core/status-rules.mdx";
 import databaseBackups from "./database/backups.mdx";
 import databaseConnectionPool from "./database/connection-pool.mdx";
 import databaseConstraints from "./database/constraints.mdx";
+import databaseDataAccess from "./database/data-access.mdx";
 import databaseIndexes from "./database/indexes.mdx";
 import databaseMigrations from "./database/migrations.mdx";
 import databasePagination from "./database/pagination.mdx";
 import databaseRaceConditions from "./database/race-conditions.mdx";
+import databaseReports from "./database/reports.mdx";
 import databaseSearch from "./database/search.mdx";
 import databaseSoftDelete from "./database/soft-delete.mdx";
 import databaseTransactions from "./database/transactions.mdx";
@@ -219,10 +221,12 @@ export const contentRegistry: Record<string, MDXContent> = {
 	"database/backups": databaseBackups,
 	"database/connection-pool": databaseConnectionPool,
 	"database/constraints": databaseConstraints,
+	"database/data-access": databaseDataAccess,
 	"database/indexes": databaseIndexes,
 	"database/migrations": databaseMigrations,
 	"database/pagination": databasePagination,
 	"database/race-conditions": databaseRaceConditions,
+	"database/reports": databaseReports,
 	"database/search": databaseSearch,
 	"database/soft-delete": databaseSoftDelete,
 	"database/transactions": databaseTransactions,

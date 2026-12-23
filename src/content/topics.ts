@@ -123,6 +123,7 @@ export const topics: Topic[] = [
 		title: "Database",
 		summary: "Menyimpan data supaya benar, konsisten, cepat dicari, dan tidak hilang.",
 		subtopics: [
+			{ slug: "data-access", title: "Pilih cara akses database", summary: "Eloquent, Drizzle, Prisma, atau sqlc. Satu alat untuk seluruh aplikasi, dan SQL langsung untuk bagian yang sulit.", areas: ["backend"], level: "important", ready: true },
 			{ slug: "constraints", title: "Constraint & tipe data", summary: "NOT NULL, UNIQUE, CHECK, dan foreign key menjaga data tetap benar walau kode lupa mengecek. Uang bigint atau numeric, waktu timestamptz.", areas: ["backend"], level: "required", ready: true },
 			{ slug: "indexes", title: "Index", summary: "Index membuat WHERE, JOIN, dan ORDER BY cepat. Pasang yang dipakai saja dan buktikan dengan EXPLAIN.", areas: ["backend"], level: "important", ready: true },
 			{ slug: "transactions", title: "Transaksi", summary: "Beberapa perubahan yang saling terkait: berhasil semua (COMMIT) atau batal semua (ROLLBACK).", areas: ["backend"], level: "required", ready: true },
@@ -130,6 +131,7 @@ export const topics: Topic[] = [
 			{ slug: "migrations", title: "Migrasi", summary: "Perubahan skema lewat file migrasi di Git, dan perubahan besar dipecah supaya kode lama tidak rusak.", areas: ["backend"], level: "required", ready: true },
 			{ slug: "pagination", title: "Pagination", summary: "Selalu batasi jumlah data. Offset untuk tabel kecil, cursor untuk data besar dan infinite scroll.", areas: ["frontend", "backend"], level: "required", ready: true },
 			{ slug: "search", title: "Pencarian", summary: "PostgreSQL sudah cukup untuk kebanyakan aplikasi: pg_trgm untuk nama, full-text search untuk teks panjang.", areas: ["backend"], level: "important", ready: true },
+			{ slug: "reports", title: "Laporan & ringkasan", summary: "Angka per hari dan per bulan yang benar: hari memakai WIB, status dipilih sengaja, dan tidak ada yang terhitung dua kali.", areas: ["backend"], level: "important", ready: true },
 			{ slug: "soft-delete", title: "Soft delete & masa simpan", summary: "Isi deleted_at alih-alih DELETE, dan tulis berapa lama setiap jenis data disimpan.", areas: ["backend"], level: "important", ready: true },
 			{ slug: "connection-pool", title: "Koneksi & pool", summary: "Database hanya menerima koneksi terbatas. Satu pool per aplikasi, dan pooler di depannya untuk serverless.", areas: ["backend"], level: "important", ready: true },
 			{ slug: "backups", title: "Backup", summary: "Backup otomatis di tempat terpisah, dan rutin dicoba restore. Backup yang belum pernah dicoba belum terbukti.", areas: ["backend"], level: "important", ready: true },

@@ -181,9 +181,12 @@ Jika proyek punya docs/schema.dbml atau docs/rules.md, nama tabel, kolom, dan st
 - Index dibuat untuk query yang nyata dan dibuktikan dengan EXPLAIN ANALYZE.
 - Pencarian nama memakai pg_trgm, teks panjang memakai full-text search indonesian. Jangan menambah mesin pencari tanpa bukti PostgreSQL kurang.
 - Tidak ada query di dalam loop.
+- Laporan dijumlahkan di database dengan SQL berparameter. Batas hari memakai Asia/Jakarta, status yang dihitung disebutkan, dan total pesanan tidak dijumlahkan setelah join ke isinya.
+- Pakai ORM atau query builder yang sudah ada di proyek, sesuai versi yang terpasang. Jangan menambah yang kedua.
 
 ## Migrasi
 - Semua perubahan skema lewat file migrasi. File yang sudah dijalankan tidak diedit.
+- Data awal yang wajib ada masuk lewat migrasi yang aman diulang. Data contoh tidak pernah jalan di production.
 - Rename, hapus, dan ubah tipe dipecah: tambah, isi, pindahkan kode, baru hapus.
 - Di tabel besar: CREATE INDEX CONCURRENTLY, constraint NOT VALID lalu VALIDATE, dan lock_timeout pendek.
 - Jangan menjalankan DROP, TRUNCATE, atau DELETE tanpa WHERE di database yang berisi data asli tanpa persetujuan.

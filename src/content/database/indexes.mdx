@@ -57,6 +57,7 @@ CREATE INDEX orders_unpaid ON orders (created_at) WHERE status = 'awaiting_payme
 CREATE INDEX products_store ON products (store_id, created_at DESC, id DESC);
 
 -- Foreign key yang belum tertutup index lain
+CREATE INDEX products_category ON products (category_id);
 CREATE INDEX order_items_product ON order_items (product_id);
 CREATE INDEX payments_order ON payments (order_id);
 CREATE INDEX addresses_user ON addresses (user_id);`}

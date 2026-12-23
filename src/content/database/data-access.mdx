@@ -1,0 +1,61 @@
+<QuickPick
+	items={[
+		{ when: "Laravel", use: "Eloquent. Untuk laporan, Query Builder atau DB::select" },
+		{ when: "Next.js atau NestJS", use: "Drizzle kalau kamu nyaman dengan SQL, Prisma kalau ingin query yang lebih pendek" },
+		{ when: "Go", use: "sqlc dengan pgx. Kamu menulis SQL, kode Go-nya dibuatkan. GORM kalau lebih suka gaya model" },
+		{ when: "TypeORM di proyek lama", use: "Tetap pakai. Matikan synchronize di production" },
+		{ when: "Laporan, pencarian, dan stok", use: "SQL langsung dengan parameter, apa pun ORM-nya" },
+		{ when: "supabase-js dari browser", use: "Hanya kalau RLS aktif di semua tabel. Perubahan yang butuh transaksi lewat fungsi database" },
+		{ when: "Prisma 8", use: "Terbit 22 Desember 2026, dan perintahnya berubah. Contoh di Fondasi memakai Prisma 7, yang didukung sampai Juni 2028. Kunci ke ^7" },
+	]}
+/>
+
+<Questions
+	title="Satu alat untuk seluruh aplikasi"
+	questions={[
+		{ ask: "Proyeknya sudah punya ORM yang jalan?", exit: "yes", pick: "Tetap pakai yang ada", why: "Bagian yang sulit ditulis dengan SQL. Pindah ORM jarang sepadan" },
+		{ ask: "Memakai Laravel?", exit: "yes", pick: "Eloquent", why: "Relasi, soft delete, dan factory untuk tes sudah menyatu" },
+		{ ask: "Memakai Go?", exit: "yes", pick: "sqlc dengan pgx", why: "Salah nama kolom ketahuan sebelum aplikasinya jalan" },
+		{ ask: "Kamu nyaman membaca dan menulis SQL?", exit: "yes", pick: "Drizzle", why: "Bentuknya mirip SQL. Kunci versinya, karena 1.0 masih kandidat rilis" },
+	]}
+	otherwise={{ pick: "Prisma 7", why: "Skemanya satu file yang mudah dibaca, dan query sehari-hari jadi pendek" }}
+	next={"Setelah itu: tulis pilihannya dan versinya di AGENTS.md, supaya AI tidak menambah ORM kedua atau memakai cara versi lain."}
+	mistake={"Dua ORM di satu proyek: dua skema, dua pool koneksi, dan tidak ada yang tahu mana yang benar."}
+/>
+
+<DoDont
+	dos={[
+		"Pastikan alatnya bisa transaksi, FOR UPDATE, dan SQL mentah berparameter",
+		"Query dikumpulkan di repository, bukan di controller atau komponen",
+		"Lihat SQL yang dihasilkan saat development",
+		"Kunci versi mayor di package.json, dan baca panduan pindahnya sebelum naik",
+	]}
+	donts={[
+		"Mengganti ORM karena lambat, sebelum melihat EXPLAIN ANALYZE",
+		"Memaksakan laporan rumit lewat ORM",
+		"Membuat pembungkus sendiri di atas ORM supaya mudah diganti nanti",
+		"Membiarkan ORM mengubah tabel production tanpa file migrasi",
+	]}
+/>
+
+<AiPrompt
+	text={`Bantu saya memilih cara mengakses PostgreSQL untuk aplikasi [Laravel / Next.js / NestJS / Go]: [tempel docs/architecture.md atau jelaskan aplikasinya]
+
+Aturan:
+- Cek dulu apakah proyek sudah memakai ORM atau query builder. Kalau sudah, jangan mengusulkan yang baru tanpa alasan kuat.
+- Bandingkan paling banyak dua pilihan. Untuk masing-masing, tulis contoh dari aplikasi ini: daftar pesanan milik pembeli, checkout dengan transaksi, dan laporan penjualan per hari.
+- Baca dokumentasi untuk versi yang terpasang, bukan dari ingatan. Sebutkan nomor versinya.
+- Pilih satu, jelaskan dalam tiga kalimat, dan sebutkan kapan memakai SQL langsung.
+- Tulis satu baris untuk AGENTS.md: alatnya, versi mayornya, dan letak file query.
+- Jangan memasang paket sebelum saya setuju.`}
+/>
+
+<Sources
+	items={[
+		{ title: "Prisma: Release status", url: "https://www.prisma.io/docs/orm/release-status" },
+		{ title: "Drizzle ORM: Overview", url: "https://orm.drizzle.team/docs/overview" },
+		{ title: "sqlc", url: "https://docs.sqlc.dev/en/stable/" },
+		{ title: "Laravel: Eloquent", url: "https://laravel.com/docs/eloquent" },
+		{ title: "NestJS: Database", url: "https://docs.nestjs.com/techniques/database" },
+	]}
+/>
